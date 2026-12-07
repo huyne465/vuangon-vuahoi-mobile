@@ -10,6 +10,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/info_row.dart';
 import '../../../../core/widgets/loading_skeleton.dart';
 import '../../../../core/widgets/status_message.dart';
+import '../../../catalog/presentation/widgets/directions_button.dart';
 import '../../domain/entities/reservation.dart';
 import '../bloc/ticket_bloc.dart';
 import '../reservation_labels.dart';
@@ -168,6 +169,7 @@ class _TicketBody extends StatelessWidget {
           title: '${vnDay(r.pickupStart, now: now)}, ${vnRange(r.pickupStart, r.pickupEnd)}',
         ),
         InfoRow(icon: Icons.place_outlined, title: r.store.fullAddress),
+        if (r.isReserved) DirectionsButton(store: r.store), // only useful before pickup
         InfoRow(icon: Icons.shopping_bag_outlined, title: r.isPickedUp ? '${r.pickedUpQuantity ?? r.quantity} túi đã nhận' : '${r.quantity} túi'),
         if (!r.isPickedUp) InfoRow(icon: Icons.payments_outlined, title: 'Trả ${formatVnd(r.totalPrice)} tại quán khi nhận túi'),
         if (r.canCancel(now)) ...[

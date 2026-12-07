@@ -1,16 +1,23 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/location/geo.dart';
+
 class Store extends Equatable {
-  const Store({required this.id, required this.name, required this.address, this.district});
+  const Store({required this.id, required this.name, required this.address, this.district, this.lat, this.lng});
   final String id;
   final String name;
   final String address;
   final String? district;
+  final double? lat;
+  final double? lng;
+
+  /// Null when the store has no coordinates yet.
+  GeoPoint? get point => lat == null || lng == null ? null : GeoPoint(lat!, lng!);
 
   String get fullAddress => district == null ? address : '$address, $district';
 
   @override
-  List<Object?> get props => [id, name, address, district];
+  List<Object?> get props => [id, name, address, district, lat, lng];
 }
 
 /// A surplus bag on sale today. Prices are whole VND; times are instants (UTC).

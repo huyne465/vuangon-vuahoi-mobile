@@ -15,7 +15,7 @@ class CatalogRemoteDataSourceImpl extends BaseRemoteDataSource implements Catalo
         () => dio.get('/catalog/bags', queryParameters: {
           'category': ?query.category,
           'sort': ?switch (query.sort) {
-            BagSort.soonest => null, // the API's default order
+            BagSort.soonest || BagSort.nearest => null, // the API's default order; nearest is sorted locally
             BagSort.priceAsc => 'price_asc',
             BagSort.priceDesc => 'price_desc',
           },

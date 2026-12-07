@@ -14,5 +14,6 @@ extension BagSortLabel on BagSort {
         BagSort.soonest => 'Giờ nhận sớm nhất',
         BagSort.priceAsc => 'Giá thấp đến cao',
         BagSort.priceDesc => 'Giá cao đến thấp',
+        BagSort.nearest => 'Gần tôi',
       };
 }

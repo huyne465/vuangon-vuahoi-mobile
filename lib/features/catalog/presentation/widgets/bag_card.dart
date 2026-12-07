@@ -9,14 +9,17 @@ import 'price_block.dart';
 import 'stock_badge.dart';
 
 class BagCard extends StatelessWidget {
-  const BagCard({super.key, required this.bag, required this.onTap});
+  const BagCard({super.key, required this.bag, required this.onTap, this.distance});
   final Bag bag;
+
+  /// "850 m" when the phone's position is known.
+  final String? distance;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final store = bag.store.district == null ? bag.store.name : '${bag.store.name} · ${bag.store.district}';
+    final store = [bag.store.name, ?bag.store.district, ?distance].join(' · ');
     return Card(
       margin: EdgeInsets.only(bottom: 16.h),
       elevation: 0,

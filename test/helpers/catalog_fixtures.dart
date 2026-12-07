@@ -9,6 +9,9 @@ Map<String, dynamic> bagJson({
   String id = 'bag-1',
   String name = 'Túi bánh mì cuối ngày',
   String storeName = 'Lò Bánh Mây Chiều',
+  String storeId = 'store-1',
+  double? lat = 10.7781,
+  double? lng = 106.7019,
   int quantityLeft = 6,
   bool? available,
 }) =>
@@ -30,13 +33,13 @@ Map<String, dynamic> bagJson({
         'lg': 'https://cdn.test/$id/lg.webp',
       },
       'store': {
-        'id': 'store-1',
+        'id': storeId,
         'slug': 'lo-banh-may-chieu',
         'name': storeName,
         'address': '42 Lê Thánh Tôn, Phường Sài Gòn',
         'district': 'Quận 1',
-        'lat': 10.7781,
-        'lng': 106.7019,
+        'lat': lat,
+        'lng': lng,
       },
       'available': ?available,
     };

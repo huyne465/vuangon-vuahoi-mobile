@@ -39,6 +39,7 @@ import '../../features/store/domain/repositories/store_repository.dart';
 import '../../features/store/domain/usecases/get_store_usecase.dart';
 import '../../features/store/presentation/bloc/store_bloc.dart';
 import '../constants/config/env.dart';
+import '../location/device_location.dart';
 import '../network/dio_client.dart';
 
 final sl = GetIt.instance;
@@ -67,12 +68,16 @@ void initDependencies({String baseUrl = apiBaseUrl}) {
   sl.registerFactory(() => SignInBloc(sendCode: sl(), verifyCode: sl(), signInWithPassword: sl()));
   sl.registerFactory(() => ProfileBloc(saveProfile: sl()));
 
+  // Device location and links stay behind ports so tests can fake them
+  sl.registerLazySingleton<DeviceLocation>(() => GeolocatorDeviceLocation());
+  sl.registerLazySingleton<ExternalLauncher>(() => UrlExternalLauncher());
+
   // Catalog
   sl.registerLazySingleton<CatalogRemoteDataSource>(() => CatalogRemoteDataSourceImpl(sl()));
   sl.registerLazySingleton<CatalogRepository>(() => CatalogRepositoryImpl(remote: sl()));
   sl.registerLazySingleton(() => GetBagsUsecase(sl()));
   sl.registerLazySingleton(() => GetBagUsecase(sl()));
-  sl.registerFactory(() => DiscoverBloc(getBags: sl()));
+  sl.registerFactory(() => DiscoverBloc(getBags: sl(), location: sl()));
   // sl<BagDetailBloc>(param1: id, param2: bagFromTheList)
   sl.registerFactoryParam<BagDetailBloc, String, Bag?>(
     (id, initial) => BagDetailBloc(getBag: sl(), id: id, initial: initial),

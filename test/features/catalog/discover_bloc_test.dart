@@ -13,6 +13,7 @@ import 'package:vuangon_vuahoi/features/catalog/presentation/bloc/discover_bloc.
 import 'package:vuangon_vuahoi/features/catalog/presentation/bloc/discover_event.dart';
 
 import '../../helpers/catalog_fixtures.dart';
+import '../../helpers/fake_location.dart';
 
 /// Records what the bloc asked for; [answer] decides each reply.
 class _FakeCatalog implements CatalogRepository {
@@ -35,7 +36,7 @@ void main() {
 
   setUp(() {
     catalog = _FakeCatalog();
-    bloc = DiscoverBloc(getBags: GetBagsUsecase(catalog));
+    bloc = DiscoverBloc(getBags: GetBagsUsecase(catalog), location: FakeDeviceLocation());
   });
   tearDown(() => bloc.close());
 
@@ -74,8 +75,7 @@ void main() {
   test('typing fast sends one request, once the user pauses', () {
     fakeAsync((time) {
       // Built inside fakeAsync so the debounce timer runs on fake time.
-      final bloc = DiscoverBloc(getBags: GetBagsUsecase(catalog));
-      addTearDown(bloc.close);
+      final bloc = DiscoverBloc(getBags: GetBagsUsecase(catalog), location: FakeDeviceLocation());
       bloc.add(const DiscoverSearchChanged('b'));
       time.elapse(const Duration(milliseconds: 100));
       bloc.add(const DiscoverSearchChanged('ba'));
@@ -87,6 +87,8 @@ void main() {
       time.elapse(const Duration(milliseconds: 10));
       time.flushMicrotasks();
       expect(catalog.asked, [const BagQuery(q: 'banh')]);
+      bloc.close(); // inside fake time, or its cancel futures never complete
+      time.flushMicrotasks();
     });
   });
 

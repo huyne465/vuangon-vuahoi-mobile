@@ -41,3 +41,11 @@ class DiscoverSearchChanged extends DiscoverEvent {
   @override
   String toString() => 'DiscoverSearchChanged("$text")';
 }
+
+/// The map was opened: find the phone (asks for permission if needed).
+class DiscoverLocationRequested extends DiscoverEvent {
+  const DiscoverLocationRequested();
+
+  @override
+  String toString() => 'DiscoverLocationRequested';
+}

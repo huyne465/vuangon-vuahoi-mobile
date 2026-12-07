@@ -6,6 +6,8 @@ Store storeFromJson(Map<String, dynamic> s) => Store(
       name: s['name'] as String,
       address: s['address'] as String,
       district: s['district'] as String?,
+      lat: (s['lat'] as num?)?.toDouble(),
+      lng: (s['lng'] as num?)?.toDouble(),
     );
 
 /// [Bag] as `GET /catalog/bags[/:id]` returns it.

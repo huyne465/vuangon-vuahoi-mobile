@@ -49,6 +49,8 @@
 			</array>
 		</dict>
 	</dict>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Để sắp xếp túi theo khoảng cách. Vị trí chỉ dùng trên máy, không gửi đi.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

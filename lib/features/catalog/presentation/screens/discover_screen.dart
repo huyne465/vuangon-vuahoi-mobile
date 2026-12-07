@@ -8,19 +8,43 @@ import '../../../../core/constants/routes/app_routes.dart';
 import '../../../../core/constants/themes/app_theme.dart';
 import '../../../../core/widgets/loading_skeleton.dart';
 import '../../../../core/widgets/status_message.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/location/device_location.dart';
+import '../../../../core/location/geo.dart';
+import '../../../../core/utils/responsive.dart';
+import '../../domain/entities/bag.dart';
 import '../../domain/entities/bag_query.dart';
 import '../bloc/discover_bloc.dart';
 import '../bloc/discover_event.dart';
 import '../bloc/discover_state.dart';
 import '../catalog_labels.dart';
 import '../widgets/bag_card.dart';
+import '../widgets/bags_map.dart';
 import '../widgets/bag_placeholder.dart';
 import '../widgets/filter_sheet.dart';
 
 /// Today's bags: search, filter sheet, removable filter chips, pull to refresh.
 /// Reads [DiscoverBloc] and sends it events; holds no data of its own.
-class DiscoverScreen extends StatelessWidget {
+class DiscoverScreen extends StatefulWidget {
   const DiscoverScreen({super.key});
+
+  @override
+  State<DiscoverScreen> createState() => _DiscoverScreenState();
+}
+
+class _DiscoverScreenState extends State<DiscoverScreen> {
+  var _showMap = false;
+
+  Future<void> _openBag(Bag bag) async {
+    final bloc = context.read<DiscoverBloc>();
+    await context.push(AppRoutes.bag(bag.id), extra: bag);
+    bloc.add(const DiscoverRequested()); // stock moved while the bag was open, or the user just booked it
+  }
+
+  void _toggleMap() {
+    setState(() => _showMap = !_showMap);
+    if (_showMap) context.read<DiscoverBloc>().add(const DiscoverLocationRequested()); // asks only now
+  }
 
   @override
   Widget build(BuildContext context) => BlocListener<DiscoverBloc, DiscoverState>(
@@ -30,10 +54,20 @@ class DiscoverScreen extends StatelessWidget {
           ..hideCurrentSnackBar()
           ..showSnackBar(SnackBar(content: Text('Chưa tải được túi. ${failureHint(state.failure!)}'))),
         child: Scaffold(
-          appBar: AppBar(title: const Text('Khám phá')),
+          appBar: AppBar(
+            title: const Text('Khám phá'),
+            actions: [
+              IconButton(
+                tooltip: _showMap ? 'Danh sách' : 'Bản đồ',
+                icon: Icon(_showMap ? Icons.view_list_outlined : Icons.map_outlined),
+                onPressed: _toggleMap,
+              ),
+            ],
+          ),
           body: Column(children: [
             const _SearchBar(),
             const _ActiveFilters(),
+            _LocationNotice(showMap: _showMap),
             Expanded(
               child: BlocBuilder<DiscoverBloc, DiscoverState>(
                 builder: (context, state) => Column(children: [
@@ -48,7 +82,12 @@ class DiscoverScreen extends StatelessWidget {
                         final bloc = context.read<DiscoverBloc>()..add(const DiscoverRequested());
                         await bloc.stream.firstWhere((s) => s.status != Status.loading);
                       },
-                      child: _Results(state),
+                      // The map has its own empty/loading look: no list skeleton in map mode.
+                      child: _showMap && state.bags != null
+                          ? BagsMap(bags: state.bags!, position: state.position, onOpenBag: _openBag)
+                          : _showMap
+                              ? const Center(child: CircularProgressIndicator())
+                              : _Results(state, onOpenBag: _openBag),
                     ),
                   ),
                 ]),
@@ -136,8 +175,9 @@ class _ActiveFilters extends StatelessWidget {
 }
 
 class _Results extends StatelessWidget {
-  const _Results(this.state);
+  const _Results(this.state, {required this.onOpenBag});
   final DiscoverState state;
+  final Future<void> Function(Bag bag) onOpenBag;
 
   @override
   Widget build(BuildContext context) {
@@ -203,12 +243,62 @@ class _Results extends StatelessWidget {
             )
           : BagCard(
               bag: bags[i - 1],
-              onTap: () async {
-                final bloc = context.read<DiscoverBloc>();
-                await context.push(AppRoutes.bag(bags[i - 1].id), extra: bags[i - 1]);
-                bloc.add(const DiscoverRequested()); // stock moved while the bag was open, or the user just booked it
-              },
+              distance: _distanceLabel(state.position, bags[i - 1]),
+              onTap: () => onOpenBag(bags[i - 1]),
             ),
+    );
+  }
+}
+
+String? _distanceLabel(GeoPoint? from, Bag bag) {
+  final to = bag.store.point;
+  return from == null || to == null ? null : formatDistance(distanceMeters(from, to));
+}
+
+/// Says why there is no distance (location off or refused) and how to fix it.
+class _LocationNotice extends StatelessWidget {
+  const _LocationNotice({required this.showMap});
+  final bool showMap;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.select((DiscoverBloc b) => b.state);
+    final problem = state.locationProblem;
+    if (problem == null || !(showMap || state.query.sort == BagSort.nearest)) return const SizedBox.shrink();
+    final bloc = context.read<DiscoverBloc>();
+    final (message, action, onAction) = switch (problem) {
+      LocationProblem.off => (
+          'Chưa bật định vị trên máy nên chưa tính được khoảng cách.',
+          'Mở cài đặt',
+          () => sl<DeviceLocation>().openSettings(problem),
+        ),
+      LocationProblem.denied => (
+          'Chưa có quyền xem vị trí nên túi chưa xếp theo khoảng cách. Vị trí chỉ dùng trên máy, không gửi đi.',
+          'Cho phép',
+          () async => bloc.add(const DiscoverLocationRequested()),
+        ),
+      LocationProblem.deniedForever => (
+          'Quyền xem vị trí đang tắt nên túi chưa xếp theo khoảng cách. Bạn có thể bật lại trong cài đặt.',
+          'Mở cài đặt',
+          () => sl<DeviceLocation>().openSettings(problem),
+        ),
+    };
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16.w, 0.h, 16.w, 8.h),
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12.r)),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(12.w, 8.h, 4.w, 8.h),
+          child: Row(children: [
+            Expanded(child: Text(message, style: Theme.of(context).textTheme.bodySmall)),
+            TextButton(
+              onPressed: onAction,
+              style: TextButton.styleFrom(minimumSize: Size(0, buttonHeight(48))),
+              child: Text(action),
+            ),
+          ]),
+        ),
+      ),
     );
   }
 }

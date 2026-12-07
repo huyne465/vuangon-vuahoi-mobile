@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
-enum BagSort { soonest, priceAsc, priceDesc }
+/// [nearest] is sorted on the phone (the server never sees the location).
+enum BagSort { soonest, priceAsc, priceDesc, nearest }
 
 /// What the buyer is looking for on the Discover tab.
 class BagQuery extends Equatable {
