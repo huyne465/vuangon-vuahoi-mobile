@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/abstracts/base_state.dart';
-import '../../../../core/config/app_config.dart';
 import '../../../../core/constants/routes/app_routes.dart';
 import '../../../../core/constants/themes/app_theme.dart';
 import '../../../../core/widgets/loading_skeleton.dart';
@@ -372,27 +371,19 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     return Padding(
       padding: EdgeInsets.only(bottom: 12.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Pill('Hôm nay · Bữa tối cuối ngày', dot: true),
-          SizedBox(height: 12.h),
+          // Kept short so the first bag still shows on a 800 dp phone: how booking works is in onboarding.
+          Wrap(spacing: 8.w, runSpacing: 6.h, children: [
+            const Pill('Hôm nay · Bữa tối cuối ngày', dot: true),
+            if (count > 0) Pill('$count túi đang mở', tone: PillTone.success),
+          ]),
+          SizedBox(height: 10.h),
           const TwoToneHeading(lead: 'Túi ngon mở giữ', accent: 'tối nay.'),
-          SizedBox(height: 8.h),
-          ValueListenableBuilder<bool>(
-            valueListenable: sl<AppConfig>().paymentsOn,
-            builder: (context, paymentsOn, _) => Text(
-              paymentsOn
-                  ? 'Món còn ngon cuối ngày từ bếp quen, giữ chỗ và thanh toán online, nhận túi tại quán.'
-                  : 'Món còn ngon cuối ngày từ bếp quen, giữ miễn phí và trả tiền tại quán khi nhận túi.',
-              style: text.bodyMedium?.copyWith(color: AppColors.muted),
-            ),
-          ),
-          if (count > 0) ...[SizedBox(height: 12.h), Pill('$count túi đang mở', tone: PillTone.success)],
-          SizedBox(height: 16.h),
+          SizedBox(height: 14.h),
           _CategoryTiles(tileImages: tileImages),
         ],
       ),

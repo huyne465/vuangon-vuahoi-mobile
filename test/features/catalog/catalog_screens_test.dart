@@ -127,7 +127,8 @@ void main() {
       await useFakeApi(fakeCatalogApi([bread]));
       await tester.pumpWidget(const VnvhApp());
       await tester.pumpAndSettle();
-      await tester.drag(find.byType(ListView).first, const Offset(0, -900)); // past the header
+      // Past the header, however tall it is at this text size.
+      await tester.scrollUntilVisible(find.text('Tiết kiệm 41.000đ'), 200, scrollable: mainList);
       await tester.pumpAndSettle();
 
       expect(find.text('Tiết kiệm 41.000đ'), findsOneWidget);
@@ -238,7 +239,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Large text pushes the card below the fold; scroll to the stock badge at its top and open it.
-      await tester.drag(find.byType(ListView).first, const Offset(0, -900)); // past the header
+      await tester.scrollUntilVisible(find.text('Còn 6 túi'), 200, scrollable: mainList);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Còn 6 túi'));
       await tester.pumpAndSettle();

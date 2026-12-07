@@ -140,6 +140,7 @@ void main() {
     fakeAuth.token = 'saved-session';
     await tester.pumpWidget(const VnvhApp());
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Còn 6 túi'), 200, scrollable: mainList); // below the Discover header
     await tester.tap(find.text('Còn 6 túi'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Thanh toán'));

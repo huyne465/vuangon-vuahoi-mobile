@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vuangon_vuahoi/features/onboarding/data/onboarding_seen.dart';
@@ -19,6 +20,10 @@ import 'fake_pickup_reminders.dart';
 import 'fake_http_adapter.dart';
 import 'fake_location.dart';
 import 'fake_photo_picker.dart';
+
+/// The screen's main vertical list, for `scrollUntilVisible` (a search field and the category tiles
+/// carry their own horizontal scrollables, so `find.byType(Scrollable).first` can pick the wrong one).
+final mainList = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
 
 /// A fresh DI graph for one test: real Dio, interceptors, datasources and
 /// repositories, with [FakeHttpAdapter] standing in for the network and
