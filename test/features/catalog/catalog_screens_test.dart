@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vuangon_vuahoi/app.dart';
+import 'package:vuangon_vuahoi/features/catalog/presentation/widgets/bag_card.dart' show bagPhotoHeroTag;
+import 'package:vuangon_vuahoi/features/catalog/presentation/widgets/bag_image.dart';
 
 import '../../helpers/catalog_fixtures.dart';
 import '../../helpers/fake_http_adapter.dart';
@@ -213,6 +215,20 @@ void main() {
   });
 
   group('Chi tiết túi', () {
+    testWidgets('the card photo flies into the detail (same hero), small copy shown while the large loads', (tester) async {
+      usePhoneScreen(tester);
+      await useFakeApi(fakeCatalogApi([bread]));
+      await tester.pumpWidget(const VnvhApp());
+      await tester.pumpAndSettle();
+      final tag = bagPhotoHeroTag(bread['id'] as String);
+      expect(find.byWidgetPredicate((w) => w is Hero && w.tag == tag), findsOneWidget);
+
+      await tester.tap(find.text('Túi bánh mì cuối ngày'));
+      await tester.pumpAndSettle();
+      final photo = find.descendant(of: find.byWidgetPredicate((w) => w is Hero && w.tag == tag), matching: find.byType(BagImage));
+      expect(tester.widget<BagImage>(photo).preview, (bread['image'] as Map)['md']); // the cached list copy
+    });
+
     testWidgets('opens the bag detail with pickup, cutoff and address', (tester) async {
       usePhoneScreen(tester);
       await useFakeApi(fakeCatalogApi([bread]));

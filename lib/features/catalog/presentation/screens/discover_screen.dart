@@ -256,10 +256,14 @@ class _Results extends StatelessWidget {
         );
       }
       return LoadingSkeleton(
-        child: ListView(
-          physics: physics,
-          padding: padding,
-          children: [for (var i = 0; i < 3; i++) BagCard(bag: placeholderBag, onTap: () {})],
+        // The sample cards share one bag id: no hero flights from them.
+        child: HeroMode(
+          enabled: false,
+          child: ListView(
+            physics: physics,
+            padding: padding,
+            children: [for (var i = 0; i < 3; i++) BagCard(bag: placeholderBag, onTap: () {})],
+          ),
         ),
       );
     }
