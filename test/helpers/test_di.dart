@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vuangon_vuahoi/features/onboarding/data/onboarding_seen.dart';
 import 'package:vuangon_vuahoi/core/location/device_location.dart';
 import 'package:vuangon_vuahoi/core/media/photo_picker.dart';
 import 'package:vuangon_vuahoi/features/catalog/presentation/widgets/bag_image.dart';
@@ -35,6 +37,7 @@ Future<FakeHttpAdapter> useFakeApi([Object? Function(RequestOptions options)? re
   );
   await sl.reset();
   initDependencies(baseUrl: 'https://api.test');
+  await useOnboardingSeen(true);
   sl.unregister<AuthRemoteDataSource>();
   sl.registerSingleton<AuthRemoteDataSource>(FakeAuthDataSource());
   sl.unregister<PickupReminders>();
@@ -49,6 +52,13 @@ Future<FakeHttpAdapter> useFakeApi([Object? Function(RequestOptions options)? re
   final adapter = FakeHttpAdapter(respond);
   sl<Dio>().httpClientAdapter = adapter;
   return adapter;
+}
+
+/// Whether this install already saw the first-launch guide (tests default to yes, so they land on Khám phá).
+Future<void> useOnboardingSeen(bool seen) async {
+  SharedPreferences.setMockInitialValues({if (seen) 'onboarding_seen_v1': true});
+  if (sl.isRegistered<OnboardingSeen>()) sl.unregister<OnboardingSeen>();
+  sl.registerSingleton(OnboardingSeen(await SharedPreferences.getInstance()));
 }
 
 FakeAuthDataSource get fakeAuth => sl<AuthRemoteDataSource>() as FakeAuthDataSource;

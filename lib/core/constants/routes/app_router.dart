@@ -28,6 +28,8 @@ import '../../../features/reservations/presentation/bloc/ticket_bloc.dart';
 import '../../../features/reservations/presentation/bloc/tickets_bloc.dart';
 import '../../../features/reservations/presentation/screens/ticket_screen.dart';
 import '../../../features/reservations/presentation/screens/tickets_screen.dart';
+import '../../../features/onboarding/data/onboarding_seen.dart';
+import '../../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../../features/orders/presentation/bloc/orders_bloc.dart';
 import '../../../features/schedule/presentation/bloc/schedule_bloc.dart';
 import '../../../features/schedule/presentation/screens/schedule_screen.dart';
@@ -48,8 +50,9 @@ GoRouter buildRouter() {
   final tabs = [...buyerTabs, storeTab]; // MainShell hides the store tab from non-members
   return GoRouter(
     navigatorKey: root,
-    initialLocation: AppRoutes.discover,
+    initialLocation: sl<OnboardingSeen>().seen ? AppRoutes.discover : AppRoutes.welcome,
     routes: [
+      GoRoute(path: AppRoutes.welcome, parentNavigatorKey: root, builder: (_, _) => const OnboardingScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => MainShell(shell: shell, tabs: tabs),
         branches: [

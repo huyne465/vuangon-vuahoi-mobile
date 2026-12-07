@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
@@ -12,6 +13,7 @@ import 'core/di/injection.dart';
 import 'core/logging/app_bloc_observer.dart';
 import 'core/logging/app_logger.dart';
 import 'core/widgets/splash_overlay.dart';
+import 'features/onboarding/data/onboarding_seen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -44,6 +46,7 @@ Future<void> main() async {
     authOptions: const FlutterAuthClientOptions(detectSessionInUri: false), // codes, not links
   );
   initDependencies();
+  sl.registerSingleton(OnboardingSeen(await SharedPreferences.getInstance()));
   Bloc.observer = AppBlocObserver();
 
   // Decoded while the native splash is still up, so the animated one starts on the same picture.

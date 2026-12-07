@@ -1,0 +1,156 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/config/app_config.dart';
+import '../../../../core/constants/routes/app_routes.dart';
+import '../../../../core/constants/themes/app_theme.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/utils/responsive.dart';
+import '../../data/onboarding_seen.dart';
+import '../widgets/onboarding_art.dart';
+
+/// First launch only: four pages on how a bag goes from the shelf to your hands.
+class OnboardingScreen extends StatefulWidget {
+  const OnboardingScreen({super.key});
+
+  @override
+  State<OnboardingScreen> createState() => _OnboardingScreenState();
+}
+
+class _OnboardingScreenState extends State<OnboardingScreen> {
+  final _controller = PageController();
+  int _page = 0;
+
+  static const _pages = 4;
+  static const _slide = Duration(milliseconds: 250);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _finish() async {
+    await sl<OnboardingSeen>().markSeen();
+    if (mounted) context.go(AppRoutes.discover);
+  }
+
+  void _goTo(int page) => _controller.animateToPage(page, duration: _slide, curve: Curves.easeOut);
+
+  @override
+  Widget build(BuildContext context) {
+    final last = _page == _pages - 1;
+    return PopScope(
+      canPop: _page == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _goTo(_page - 1);
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: ValueListenableBuilder<bool>(
+            valueListenable: sl<AppConfig>().paymentsOn,
+            builder: (context, paymentsOn, _) {
+              final copy = _copy(paymentsOn);
+              return Column(children: [
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Padding(
+                    padding: EdgeInsets.only(right: 8.w),
+                    // Gone on the last page, but the row keeps its height so the art does not jump.
+                    child: last
+                        ? const SizedBox(height: 48)
+                        : TextButton(onPressed: _finish, child: const Text('Bỏ qua')),
+                  ),
+                ),
+                Expanded(
+                  child: PageView.builder(
+                    controller: _controller,
+                    itemCount: _pages,
+                    onPageChanged: (i) => setState(() => _page = i),
+                    itemBuilder: (_, i) => _Page(scene: OnboardingScene.values[i], title: copy[i].$1, body: copy[i].$2),
+                  ),
+                ),
+                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  for (var i = 0; i < _pages; i++)
+                    AnimatedContainer(
+                      duration: _slide,
+                      margin: EdgeInsets.symmetric(horizontal: 4.w),
+                      width: (i == _page ? 20 : 8).w,
+                      height: 8.h,
+                      decoration: BoxDecoration(
+                        color: i == _page ? AppColors.primaryStrong : AppColors.soft,
+                        borderRadius: BorderRadius.circular(4.r),
+                      ),
+                    ),
+                ]),
+                Padding(
+                  padding: EdgeInsets.all(16.w),
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: buttonHeight(),
+                    child: FilledButton(
+                      onPressed: last ? _finish : () => _goTo(_page + 1),
+                      child: Text(last ? 'Bắt đầu khám phá' : 'Tiếp'),
+                    ),
+                  ),
+                ),
+              ]);
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// (title, body) per page; the reserve and pickup pages follow whether the API takes online payment.
+  List<(String, String)> _copy(bool paymentsOn) => [
+        (
+          'Bữa tối ngon, giá hời',
+          'Cuối ngày, quán quanh bạn gom món còn ngon vào túi, bán rẻ hơn nửa giá. Món trong túi do quán chọn, mỗi hôm một kiểu.',
+        ),
+        if (paymentsOn)
+          (
+            'Đặt túi, trả online',
+            'Chọn túi, chọn 1–3 túi rồi thanh toán qua VNPay để giữ chỗ. Mỗi ngày giữ tối đa 3 túi, và nhận đặt đến 15 phút trước giờ lấy.',
+          )
+        else
+          (
+            'Đặt giữ 0đ',
+            'Chọn túi, chọn 1–3 túi rồi bấm Đặt giữ. Mỗi ngày giữ tối đa 3 túi, và nhận đặt đến 15 phút trước giờ lấy.',
+          ),
+        (
+          'Tới quán, đưa mã QR',
+          paymentsOn
+              ? 'Đến đúng khung giờ trên vé, đưa mã QR (hoặc đọc mã dự phòng) cho quán là nhận túi.'
+              : 'Đến đúng khung giờ trên vé, đưa mã QR (hoặc đọc mã dự phòng) cho quán, nhận túi rồi trả tiền tại quán.',
+        ),
+        (
+          'Bận thì hủy sớm',
+          'Không đến được thì hủy trước giờ lấy, để quán bán cho người khác. App nhắc bạn trước giờ lấy 30 phút.',
+        ),
+      ];
+}
+
+class _Page extends StatelessWidget {
+  const _Page({required this.scene, required this.title, required this.body});
+  final OnboardingScene scene;
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    // Scrolls when large text outgrows a short screen.
+    return SingleChildScrollView(
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      child: Column(children: [
+        OnboardingArt(scene),
+        SizedBox(height: 16.h),
+        Text(title, textAlign: TextAlign.center, style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+        SizedBox(height: 12.h),
+        Text(body, textAlign: TextAlign.center, style: text.bodyLarge?.copyWith(color: AppColors.muted)),
+      ]),
+    );
+  }
+}
