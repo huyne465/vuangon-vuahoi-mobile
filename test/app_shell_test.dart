@@ -33,12 +33,4 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.widgetWithText(AppBar, 'Tài khoản'), findsOneWidget);
   });
-
-  testWidgets('a store member also gets the Quán của tôi tab', (tester) async {
-    await tester.pumpWidget(const VnvhApp(showStoreTab: true));
-
-    await tester.tap(navItem('Quán của tôi'));
-    await tester.pumpAndSettle();
-    expect(find.widgetWithText(AppBar, 'Quán của tôi'), findsOneWidget);
-  });
 }

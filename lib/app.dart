@@ -10,17 +10,14 @@ import 'features/auth/presentation/bloc/auth_event.dart';
 
 /// Expects `initDependencies()` to have run (main.dart, or `useFakeApi` in tests).
 class VnvhApp extends StatefulWidget {
-  const VnvhApp({super.key, this.showStoreTab = false});
-
-  /// True when the signed-in account belongs to a store (wired to `GET /me` in T09).
-  final bool showStoreTab;
+  const VnvhApp({super.key});
 
   @override
   State<VnvhApp> createState() => _VnvhAppState();
 }
 
 class _VnvhAppState extends State<VnvhApp> {
-  late final GoRouter _router = buildRouter(showStoreTab: widget.showStoreTab);
+  late final GoRouter _router = buildRouter();
 
   @override
   void dispose() {

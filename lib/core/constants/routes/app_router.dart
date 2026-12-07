@@ -20,14 +20,16 @@ import '../../../features/reservations/presentation/bloc/ticket_bloc.dart';
 import '../../../features/reservations/presentation/bloc/tickets_bloc.dart';
 import '../../../features/reservations/presentation/screens/ticket_screen.dart';
 import '../../../features/reservations/presentation/screens/tickets_screen.dart';
+import '../../../features/store/presentation/bloc/store_bloc.dart';
+import '../../../features/store/presentation/screens/store_screen.dart';
 import '../../di/injection.dart';
 import '../../widgets/main_shell.dart';
 import 'app_routes.dart';
 
 /// Each screen's bloc is created here, from DI, and closed when the route goes away.
-GoRouter buildRouter({required bool showStoreTab}) {
+GoRouter buildRouter() {
   final root = GlobalKey<NavigatorState>();
-  final tabs = [...buyerTabs, if (showStoreTab) storeTab];
+  final tabs = [...buyerTabs, storeTab]; // MainShell hides the store tab from non-members
   return GoRouter(
     navigatorKey: root,
     initialLocation: AppRoutes.discover,
@@ -109,6 +111,11 @@ GoRouter buildRouter({required bool showStoreTab}) {
                       ),
                     ),
                   ],
+                )
+              else if (tab.path == AppRoutes.store)
+                GoRoute(
+                  path: tab.path,
+                  builder: (_, _) => BlocProvider(create: (_) => sl<StoreBloc>(), child: const StoreScreen()),
                 )
               else
                 GoRoute(path: tab.path, builder: (_, _) => PlaceholderScreen(tab.label)),

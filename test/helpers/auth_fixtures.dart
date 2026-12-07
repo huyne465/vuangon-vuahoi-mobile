@@ -4,12 +4,13 @@ import 'package:dio/dio.dart';
 /// profile in memory. Any other request goes to [fallback] (e.g. the catalog).
 Object? Function(RequestOptions options) fakeMeApi({
   Map<String, Object?>? profile,
+  List<Map<String, Object?>> stores = const [],
   Object? Function(RequestOptions options)? fallback,
 }) {
   var saved = profile;
   return (options) {
     if (options.path == '/me') {
-      return {'id': 'user-1', 'email': 'an@example.com', 'isAdmin': false, 'profile': saved};
+      return {'id': 'user-1', 'email': 'an@example.com', 'isAdmin': false, 'profile': saved, 'stores': stores};
     }
     if (options.path == '/me/profile' && options.method == 'PUT') {
       final body = options.data as Map;

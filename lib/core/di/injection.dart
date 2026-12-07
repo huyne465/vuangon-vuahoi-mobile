@@ -26,6 +26,11 @@ import '../../features/reservations/domain/usecases/reservation_usecases.dart';
 import '../../features/reservations/presentation/bloc/reserve_bloc.dart';
 import '../../features/reservations/presentation/bloc/ticket_bloc.dart';
 import '../../features/reservations/presentation/bloc/tickets_bloc.dart';
+import '../../features/store/data/datasources/store_remote_datasource.dart';
+import '../../features/store/data/repositories/store_repository_impl.dart';
+import '../../features/store/domain/repositories/store_repository.dart';
+import '../../features/store/domain/usecases/get_store_usecase.dart';
+import '../../features/store/presentation/bloc/store_bloc.dart';
 import '../constants/config/env.dart';
 import '../network/dio_client.dart';
 
@@ -81,4 +86,10 @@ void initDependencies({String baseUrl = apiBaseUrl}) {
   sl.registerFactoryParam<TicketBloc, String, Reservation?>(
     (id, initial) => TicketBloc(getOne: sl(), cancel: sl(), id: id, initial: initial),
   );
+
+  // Store (seller side)
+  sl.registerLazySingleton(() => StoreRemoteDataSource(sl()));
+  sl.registerLazySingleton<StoreRepository>(() => StoreRepositoryImpl(remote: sl()));
+  sl.registerLazySingleton(() => GetStoreUsecase(sl()));
+  sl.registerFactory(() => StoreBloc(getStore: sl()));
 }

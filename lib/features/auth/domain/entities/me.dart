@@ -12,9 +12,23 @@ class Profile extends Equatable {
   List<Object?> get props => [fullName, phone];
 }
 
+enum StoreRole { owner, staff }
+
+/// A store this account works for, from `GET /me`.
+class StoreMembership extends Equatable {
+  const StoreMembership({required this.id, required this.slug, required this.name, required this.role});
+  final String id;
+  final String slug;
+  final String name;
+  final StoreRole role;
+
+  @override
+  List<Object?> get props => [id, slug, name, role];
+}
+
 /// The signed-in account, from `GET /me`.
 class Me extends Equatable {
-  const Me({required this.id, required this.email, required this.isAdmin, required this.profile});
+  const Me({required this.id, required this.email, required this.isAdmin, required this.profile, this.stores = const []});
   final String id;
   final String? email;
   final bool isAdmin;
@@ -22,8 +36,11 @@ class Me extends Equatable {
   /// Null until the user saves a name and phone number.
   final Profile? profile;
 
-  Me withProfile(Profile profile) => Me(id: id, email: email, isAdmin: isAdmin, profile: profile);
+  /// Stores the account is a member of, by name; empty for a buyer.
+  final List<StoreMembership> stores;
+
+  Me withProfile(Profile profile) => Me(id: id, email: email, isAdmin: isAdmin, profile: profile, stores: stores);
 
   @override
-  List<Object?> get props => [id, email, isAdmin, profile];
+  List<Object?> get props => [id, email, isAdmin, profile, stores];
 }

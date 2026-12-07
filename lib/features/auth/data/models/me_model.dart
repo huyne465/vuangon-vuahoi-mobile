@@ -11,7 +11,7 @@ class ProfileModel extends Profile {
 }
 
 class MeModel extends Me {
-  const MeModel({required super.id, required super.email, required super.isAdmin, required super.profile});
+  const MeModel({required super.id, required super.email, required super.isAdmin, required super.profile, super.stores});
 
   factory MeModel.fromJson(Map<String, dynamic> json) => MeModel(
         id: json['id'] as String,
@@ -21,5 +21,14 @@ class MeModel extends Me {
           final Map<String, dynamic> profile => ProfileModel.fromJson(profile),
           _ => null,
         },
+        stores: [
+          for (final s in (json['stores'] as List? ?? const []).cast<Map<String, dynamic>>())
+            StoreMembership(
+              id: s['id'] as String,
+              slug: s['slug'] as String,
+              name: s['name'] as String,
+              role: s['role'] == 'owner' ? StoreRole.owner : StoreRole.staff,
+            ),
+        ],
       );
 }
