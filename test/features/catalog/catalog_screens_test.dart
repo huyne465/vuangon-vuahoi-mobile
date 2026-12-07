@@ -33,6 +33,21 @@ void main() {
       expect(find.text('Hôm nay · 2 túi đang mở'), findsOneWidget);
     });
 
+    testWidgets('the price sits at the right edge of the card', (tester) async {
+      // The test font's square glyphs are much wider than Be Vietnam Pro, so give it a
+      // 600 dp screen to fit pickup time and price on one line, as a real 360 dp phone does.
+      tester.view.physicalSize = const Size(1800, 2400);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+      await useFakeApi(fakeCatalogApi([bread]));
+      await tester.pumpWidget(const VnvhApp());
+      await tester.pumpAndSettle();
+
+      final cardRight = tester.getTopRight(find.byType(Card)).dx;
+      final priceRight = tester.getTopRight(find.text('29.000đ')).dx;
+      expect(cardRight - priceRight, moreOrLessEquals(16, epsilon: 1)); // the card's inner padding
+    });
+
     testWidgets('offers a retry when the catalog cannot load', (tester) async {
       usePhoneScreen(tester);
       final api = await useFakeApi(fakeCatalogApi([bread]));
