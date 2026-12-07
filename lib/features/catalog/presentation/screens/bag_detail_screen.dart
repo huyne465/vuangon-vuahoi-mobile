@@ -28,7 +28,6 @@ import '../bloc/bag_detail_bloc.dart';
 import '../bloc/bag_detail_event.dart';
 import '../bloc/bag_detail_state.dart';
 import '../catalog_labels.dart';
-import '../widgets/bag_card.dart' show bagPhotoHeroTag;
 import '../widgets/bag_image.dart';
 import '../widgets/bag_placeholder.dart';
 import '../widgets/directions_button.dart';
@@ -165,8 +164,9 @@ class _DetailState extends State<_Detail> {
           ),
           flexibleSpace: FlexibleSpaceBar(
             background: Stack(fit: StackFit.expand, children: [
-              // The list's smaller copy shows at once (it flew in from the card) until the large one loads.
-              Hero(tag: bagPhotoHeroTag(bag.id), child: BagImage(url: bag.imageLg, preview: bag.imageMd)),
+              // No hero flight from the card: over this pinned, status-bar-tall photo it jumped in size and
+              // covered the back button until it landed. The list's cached copy shows at once instead.
+              BagImage(url: bag.imageLg, preview: bag.imageMd),
               Positioned(
                 left: 16.w,
                 bottom: 12.h,

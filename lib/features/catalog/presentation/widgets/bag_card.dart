@@ -10,9 +10,6 @@ import 'bag_image.dart';
 import 'price_block.dart';
 import 'stock_badge.dart';
 
-/// Shared by the card's photo and the bag detail's, so the photo flies between them.
-String bagPhotoHeroTag(String bagId) => 'bag-photo-$bagId';
-
 class BagCard extends StatelessWidget {
   const BagCard({super.key, required this.bag, required this.onTap, this.distance});
   final Bag bag;
@@ -46,8 +43,7 @@ class BagCard extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    // Flies into the bag detail, so its photo is there at once while the large one loads.
-                    Hero(tag: bagPhotoHeroTag(bag.id), child: BagImage(url: bag.imageMd)),
+                    BagImage(url: bag.imageMd),
                     Positioned(
                       left: 12.w,
                       right: 12.w,
