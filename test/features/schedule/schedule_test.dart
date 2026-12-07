@@ -287,7 +287,24 @@ void main() {
     expect(find.text(copiedMessage(0)), findsOneWidget);
   });
 
-  testWidgets('a bag already on the day is explained', (tester) async {
+  testWidgets('bags already on the day are not offered; when all are, says so', (tester) async {
+    usePhoneScreen(tester);
+    await useFakeApi(
+      api(
+        listings: [
+          listingJson(),
+          listingJson(id: 'l-2', templateId: 't-2', name: 'Túi bánh ngọt'),
+        ],
+      ),
+    );
+    fakeAuth.token = 'saved-session';
+    await openSchedule(tester);
+    await tapText(tester, 'Thêm túi');
+
+    expect(find.text('Mọi túi đã có trong ngày này. Sửa số lượng ở từng túi.'), findsOneWidget);
+  });
+
+  testWidgets('a bag added meanwhile from another phone is explained', (tester) async {
     usePhoneScreen(tester);
     await useFakeApi(
       api(

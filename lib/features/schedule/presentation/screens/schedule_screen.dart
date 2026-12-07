@@ -20,15 +20,21 @@ class ScheduleScreen extends StatelessWidget {
 
   Future<void> _edit(BuildContext context, Listing? existing) async {
     final bloc = context.read<ScheduleBloc>();
-    if (existing == null && bloc.state.templates.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Chưa có túi mẫu nào đang bán. Thêm trong "Túi mẫu" trước.')));
+    final onDay = {for (final l in bloc.state.items ?? const <Listing>[]) l.templateId};
+    final choices = [
+      for (final t in bloc.state.templates)
+        if (!onDay.contains(t.id)) t,
+    ]; // one listing per bag a day
+    if (existing == null && choices.isEmpty) {
+      final message = bloc.state.templates.isEmpty
+          ? 'Chưa có túi mẫu nào đang bán. Thêm trong "Túi mẫu" trước.'
+          : 'Mọi túi đã có trong ngày này. Sửa số lượng ở từng túi.';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
       return;
     }
     final draft = await showListingSheet(
       context,
-      templates: bloc.state.templates,
+      templates: choices,
       existing: existing,
       today: bloc.state.offset == 0,
     );

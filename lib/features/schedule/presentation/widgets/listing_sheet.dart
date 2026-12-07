@@ -45,13 +45,24 @@ class _ListingSheetState extends State<_ListingSheet> {
   late String? _templateId =
       widget.existing?.templateId ?? (widget.templates.length == 1 ? widget.templates.single.id : null);
   late final _quantity = TextEditingController(text: '${widget.existing?.quantityTotal ?? 5}');
-  late TimeOfDay _start = widget.existing == null
-      ? const TimeOfDay(hour: 18, minute: 0)
-      : _vnTime(widget.existing!.pickupStart);
-  late TimeOfDay _end = widget.existing == null
-      ? const TimeOfDay(hour: 20, minute: 0)
-      : _vnTime(widget.existing!.pickupEnd);
+  late TimeOfDay _start = widget.existing == null ? _defaultStart() : _vnTime(widget.existing!.pickupStart);
+  late TimeOfDay _end = widget.existing == null ? _later(_start, 120) : _vnTime(widget.existing!.pickupEnd);
   String? _timeError;
+
+  /// 18:00, or for today once that is too close, the next half hour at least 30 minutes away.
+  TimeOfDay _defaultStart() {
+    if (!widget.today) return const TimeOfDay(hour: 18, minute: 0);
+    final vn = DateTime.now().toUtc().add(const Duration(hours: 7));
+    final soonest = ((vn.hour * 60 + vn.minute + 30 + 29) ~/ 30) * 30;
+    return _at(soonest < 18 * 60 ? 18 * 60 : soonest);
+  }
+
+  static TimeOfDay _at(int minutes) {
+    final m = minutes.clamp(0, 23 * 60 + 59);
+    return TimeOfDay(hour: m ~/ 60, minute: m % 60);
+  }
+
+  static TimeOfDay _later(TimeOfDay t, int minutes) => _at(_minutes(t) + minutes);
 
   /// Customers' tickets carry the pickup time, so it stays once anyone has booked.
   bool get _timesLocked => (widget.existing?.booked ?? 0) > 0;
@@ -154,19 +165,22 @@ class _ListingSheetState extends State<_ListingSheet> {
               SizedBox(height: 16.h),
               Text('Giờ khách đến lấy', style: text.titleSmall),
               SizedBox(height: 8.h),
-              Wrap(
-                spacing: 8.w,
-                runSpacing: 8.h,
+              Row(
                 children: [
-                  OutlinedButton(
-                    onPressed: _timesLocked ? null : () => _pick(true),
-                    style: OutlinedButton.styleFrom(minimumSize: Size(0, buttonHeight(48))),
-                    child: Text('Từ ${_hm(_start)}'),
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: _timesLocked ? null : () => _pick(true),
+                      style: OutlinedButton.styleFrom(minimumSize: Size.fromHeight(buttonHeight(48))),
+                      child: Text('Từ ${_hm(_start)}'),
+                    ),
                   ),
-                  OutlinedButton(
-                    onPressed: _timesLocked ? null : () => _pick(false),
-                    style: OutlinedButton.styleFrom(minimumSize: Size(0, buttonHeight(48))),
-                    child: Text('Đến ${_hm(_end)}'),
+                  SizedBox(width: 8.w),
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: _timesLocked ? null : () => _pick(false),
+                      style: OutlinedButton.styleFrom(minimumSize: Size.fromHeight(buttonHeight(48))),
+                      child: Text('Đến ${_hm(_end)}'),
+                    ),
                   ),
                 ],
               ),
