@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../../core/utils/responsive.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -67,11 +69,11 @@ class _PickupScanScreenState extends State<PickupScanScreen> {
       },
       child: Scaffold(
         appBar: AppBar(title: const Text('Quét vé')),
-        body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
+        body: ListView(padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h), children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(16.r),
             child: SizedBox(
-              height: 280,
+              height: 280.h,
               child: widget.scannerBuilder(
                 context,
                 active: !_sheetOpen,
@@ -82,12 +84,12 @@ class _PickupScanScreenState extends State<PickupScanScreen> {
           BlocBuilder<PickupBloc, PickupBlocState>(
             buildWhen: (a, b) => (a.phase == PickupPhase.verifying) != (b.phase == PickupPhase.verifying),
             builder: (_, s) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
+              padding: EdgeInsets.symmetric(vertical: 8.h),
               child: s.phase == PickupPhase.verifying ? const LinearProgressIndicator() : const SizedBox(height: 4),
             ),
           ),
           Text('Không quét được? Nhập mã 8 ký tự trên vé.', style: text.bodyMedium?.copyWith(color: AppColors.muted)),
-          const SizedBox(height: 8),
+          SizedBox(height: 8.h),
           TextField(
             controller: _field,
             textCapitalization: TextCapitalization.characters,
@@ -103,10 +105,10 @@ class _PickupScanScreenState extends State<PickupScanScreen> {
             style: text.titleLarge?.copyWith(letterSpacing: 3),
             decoration: const InputDecoration(labelText: 'Mã vé', hintText: '7K3M 9QXP'),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12.h),
           FilledButton(
             onPressed: isBackupCode(_field.text) ? _submitTyped : null,
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+            style: FilledButton.styleFrom(minimumSize: Size.fromHeight(buttonHeight())),
             child: const Text('Kiểm tra mã'),
           ),
         ]),

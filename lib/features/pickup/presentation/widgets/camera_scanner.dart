@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../../core/constants/themes/app_theme.dart';
@@ -21,16 +22,16 @@ class ScannerUnavailable extends StatelessWidget {
     return ColoredBox(
       color: AppColors.soft,
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(24.r),
         child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-          const Icon(Icons.no_photography_outlined, size: 40, color: AppColors.muted),
-          const SizedBox(height: 12),
+          Icon(Icons.no_photography_outlined, size: 40.r, color: AppColors.muted),
+          SizedBox(height: 12.h),
           Text(
             denied ? 'Chưa cho phép dùng camera' : 'Không mở được camera',
             textAlign: TextAlign.center,
             style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6.h),
           Text(
             denied
                 ? 'Cho phép camera trong Cài đặt của máy để quét mã QR. Hoặc nhập mã 8 ký tự bên dưới.'

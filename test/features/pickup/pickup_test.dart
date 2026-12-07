@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vuangon_vuahoi/core/di/injection.dart';
 import 'package:vuangon_vuahoi/core/constants/themes/app_theme.dart';
@@ -38,11 +39,16 @@ Future<(FakeHttpAdapter, FakeScanner)> open(
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   final adapter = await useFakeApi(api);
   final scanner = FakeScanner();
-  await tester.pumpWidget(MaterialApp(
-    theme: buildTheme(),
-    home: BlocProvider(
-      create: (_) => sl<PickupBloc>(param1: 'store-1'),
-      child: PickupScanScreen(scannerBuilder: scanner.build),
+  await tester.pumpWidget(ScreenUtilInit(
+    designSize: const Size(360, 800),
+    minTextAdapt: true,
+    splitScreenMode: true,
+    builder: (_, _) => MaterialApp(
+      theme: buildTheme(),
+      home: BlocProvider(
+        create: (_) => sl<PickupBloc>(param1: 'store-1'),
+        child: PickupScanScreen(scannerBuilder: scanner.build),
+      ),
     ),
   ));
   await tester.pumpAndSettle();
@@ -188,7 +194,10 @@ void main() {
   });
 
   testWidgets('camera unavailable: explains and points to the manual field', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: ScannerUnavailable(denied: true))));
+    await tester.pumpWidget(ScreenUtilInit(
+      designSize: const Size(360, 800),
+      builder: (_, _) => const MaterialApp(home: Scaffold(body: ScannerUnavailable(denied: true))),
+    ));
     expect(find.text('Chưa cho phép dùng camera'), findsOneWidget);
     expect(find.textContaining('nhập mã 8 ký tự'), findsOneWidget);
   });

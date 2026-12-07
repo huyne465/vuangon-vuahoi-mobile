@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../../core/utils/responsive.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -63,19 +65,19 @@ class _PickupSheetState extends State<PickupSheet> {
         canPop: !confirming,
         child: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(16, 8, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
+          padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 16.h + MediaQuery.viewInsetsOf(context).bottom),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
               Icon(icon, color: color),
-              const SizedBox(width: 8),
+              SizedBox(width: 8.w),
               Expanded(child: Text(label, style: text.headlineSmall?.copyWith(color: color))),
             ]),
-            const SizedBox(height: 4),
+            SizedBox(height: 4.h),
             Text(
               done ? 'Đã giao $collected túi. Nhớ thu ${formatVnd(t.unitPrice * collected)} tại quầy.' : pickupStateHint(check.state),
               style: text.bodyMedium?.copyWith(color: AppColors.muted),
             ),
-            const Divider(height: 28),
+            Divider(height: 28.h),
             InfoRow(icon: Icons.person_outline, title: t.buyerName ?? 'Khách'),
             if (t.buyerPhone case final phone?)
               Align(
@@ -84,7 +86,7 @@ class _PickupSheetState extends State<PickupSheet> {
                   onPressed: () => launchUrl(Uri(scheme: 'tel', path: phone)),
                   icon: const Icon(Icons.call_outlined),
                   label: Text(vnPhone(phone)),
-                  style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                  style: TextButton.styleFrom(minimumSize: Size(48.w, buttonHeight(48))),
                 ),
               ),
             InfoRow(icon: Icons.shopping_bag_outlined, title: t.bagName, subtitle: 'Mã ${ticketCode(t.code)}'),
@@ -102,7 +104,7 @@ class _PickupSheetState extends State<PickupSheet> {
                   onPressed: confirming || quantity <= 1 ? null : () => setState(() => _quantity = quantity - 1),
                   icon: const Icon(Icons.remove),
                 ),
-                SizedBox(width: 40, child: Text('$quantity', textAlign: TextAlign.center, style: text.titleMedium)),
+                SizedBox(width: 40.w, child: Text('$quantity', textAlign: TextAlign.center, style: text.titleMedium)),
                 IconButton.outlined(
                   tooltip: 'Tăng số túi',
                   onPressed: confirming || quantity >= t.quantity ? null : () => setState(() => _quantity = quantity + 1),
@@ -111,7 +113,7 @@ class _PickupSheetState extends State<PickupSheet> {
               ]),
               if (quantity < t.quantity)
                 Padding(
-                  padding: const EdgeInsets.only(top: 4),
+                  padding: EdgeInsets.only(top: 4.h),
                   child: Text(
                     'Khách đặt ${t.quantity} túi. Túi không giao sẽ không được bán lại.',
                     style: text.bodySmall?.copyWith(color: AppColors.muted),
@@ -120,22 +122,22 @@ class _PickupSheetState extends State<PickupSheet> {
             ],
             if (state.confirmFailure case final f?)
               Padding(
-                padding: const EdgeInsets.only(top: 12),
+                padding: EdgeInsets.only(top: 12.h),
                 child: Text(confirmError(f), style: text.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.error)),
               ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             if (canConfirm)
               FilledButton(
                 onPressed: confirming ? null : () => _confirm(context, check, quantity),
-                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                style: FilledButton.styleFrom(minimumSize: Size.fromHeight(buttonHeight())),
                 child: confirming
-                    ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                    ? SizedBox.square(dimension: 20.r, child: const CircularProgressIndicator(strokeWidth: 2))
                     : const Text('Xác nhận đã giao'),
               )
             else
               FilledButton.tonal(
                 onPressed: () => Navigator.pop(context),
-                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                style: FilledButton.styleFrom(minimumSize: Size.fromHeight(buttonHeight())),
                 child: Text(done ? 'Quét vé tiếp' : 'Đóng'),
               ),
           ]),

@@ -29,8 +29,14 @@ String cancelError(Failure failure) => switch (failure) {
 
 /// Ticket screen header and the line under it, by status.
 String ticketHeadline(Reservation r) =>
-    r.isCancelled ? 'Đã hủy giữ túi' : (r.isPickedUp ? 'Đã nhận túi' : 'Đã giữ túi cho bạn');
+    r.isCancelled
+    ? 'Đã hủy giữ túi'
+    : r.isNoShow
+        ? 'Bạn đã không đến nhận túi'
+        : (r.isPickedUp ? 'Đã nhận túi' : 'Đã giữ túi cho bạn');
 
 String ticketSubline(Reservation r) => r.isCancelled
     ? 'Túi đã được mở bán lại cho người khác.'
-    : (r.isPickedUp ? 'Quán đã xác nhận bạn nhận túi.' : 'Đưa mã QR này cho quán khi nhận túi.');
+    : r.isNoShow
+        ? 'Vé đã hết hạn.'
+        : (r.isPickedUp ? 'Quán đã xác nhận bạn nhận túi.' : 'Đưa mã QR này cho quán khi nhận túi.');

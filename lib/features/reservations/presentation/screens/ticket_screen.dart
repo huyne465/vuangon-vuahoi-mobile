@@ -114,8 +114,8 @@ class _TicketBody extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Icon(
-            r.isCancelled ? Icons.cancel_outlined : Icons.check_circle,
-            color: r.isCancelled ? AppColors.muted : AppColors.success,
+            (r.isCancelled || r.isNoShow) ? Icons.cancel_outlined : Icons.check_circle,
+            color: (r.isCancelled || r.isNoShow) ? AppColors.muted : AppColors.success,
           ),
           SizedBox(width: 8.w),
           Expanded(child: Text(ticketHeadline(r), style: text.headlineSmall)),

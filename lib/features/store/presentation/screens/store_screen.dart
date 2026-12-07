@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/loading_skeleton.dart';
+import '../../../../core/utils/responsive.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -54,10 +57,10 @@ class _StoreScreenState extends State<StoreScreen> {
       },
       child: Scaffold(
       appBar: AppBar(title: const Text('Quán của tôi')),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
+      body: ListView(padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h), children: [
         if (stores.length > 1)
           Padding(
-            padding: const EdgeInsets.only(bottom: 16),
+            padding: EdgeInsets.only(bottom: 16.h),
             child: Wrap(spacing: 8, runSpacing: 8, children: [
               for (final s in stores)
                 ChoiceChip(
@@ -71,12 +74,12 @@ class _StoreScreenState extends State<StoreScreen> {
           if (state.store case final store?) {
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               _StoreCard(store: store),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               FilledButton.icon(
                 onPressed: () => context.push(AppRoutes.scan(store.id)),
                 icon: const Icon(Icons.qr_code_scanner),
                 label: const Text('Quét vé'),
-                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                style: FilledButton.styleFrom(minimumSize: Size.fromHeight(buttonHeight())),
               ),
             ]);
           }
@@ -101,7 +104,7 @@ class _StoreScreenState extends State<StoreScreen> {
                     ),
                   );
           }
-          return const Padding(padding: EdgeInsets.only(top: 72), child: Center(child: CircularProgressIndicator()));
+          return LoadingSkeleton(child: _StoreCard(store: _placeholderStore));
         }),
       ]),
     ));
@@ -116,12 +119,12 @@ class _StoreCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return DecoratedBox(
-      decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(16.r)),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16.r),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(store.name, style: text.titleLarge),
-          const SizedBox(height: 12),
+          SizedBox(height: 12.h),
           InfoRow(icon: Icons.place_outlined, title: store.fullAddress),
           InfoRow(icon: Icons.badge_outlined, title: roleLabel(store.role)),
         ]),
@@ -129,3 +132,13 @@ class _StoreCard extends StatelessWidget {
     );
   }
 }
+
+const _placeholderStore = StoreInfo(
+  id: '-',
+  slug: '-',
+  name: 'Tiệm Bánh Nắng Vàng',
+  address: '12 Lê Lợi',
+  district: 'Quận 1',
+  status: 'ACTIVE',
+  role: StoreRole.owner,
+);

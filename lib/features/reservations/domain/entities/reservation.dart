@@ -31,7 +31,7 @@ class Reservation extends Equatable {
   /// What the ticket's QR encodes; null unless [isReserved].
   final String? qrToken;
 
-  /// Backend status key: reserved, cancelled or picked_up.
+  /// Backend status key: reserved, cancelled, picked_up or no_show.
   final String status;
   final DateTime? cancelledAt;
 
@@ -51,6 +51,7 @@ class Reservation extends Equatable {
   bool get isReserved => status == 'reserved';
   bool get isCancelled => status == 'cancelled';
   bool get isPickedUp => status == 'picked_up';
+  bool get isNoShow => status == 'no_show';
 
   /// Still to come: held, and the pickup window has not closed.
   bool isUpcoming(DateTime now) => isReserved && now.isBefore(pickupEnd);
