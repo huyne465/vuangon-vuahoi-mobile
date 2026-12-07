@@ -70,6 +70,17 @@ void main() {
       expect(find.text('Mai giữ tiếp được 3 túi mới.'), findsOneWidget);
     });
 
+    testWidgets('the holes shrink to fit a narrow card (e.g. inside the onboarding demo)', (tester) async {
+      await tester.pumpWidget(ScreenUtilInit(
+        designSize: const Size(360, 800),
+        builder: (_, _) => const MaterialApp(
+          home: Scaffold(body: Center(child: SizedBox(width: 200, child: DailyPassCard(held: 2)))),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull); // no RenderFlex overflow
+    });
+
     testWidgets('stamps already there stay still; a new one slams down; a cancel lifts one off quietly', (tester) async {
       await tester.pumpWidget(_card(1));
       expect(_slams(tester), [false]);

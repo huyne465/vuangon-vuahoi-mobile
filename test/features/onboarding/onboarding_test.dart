@@ -83,6 +83,19 @@ void main() {
     expect(find.text('Bắt đầu khám phá'), findsOneWidget);
   });
 
+  testWidgets('every page fits a wide phone too (the demo reuses widgets sized with .r)', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2424); // 540×1212, the emulator
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    await openFreshInstall(tester);
+    expect(tester.takeException(), isNull);
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.text('Tiếp'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('payments on: the reserve page talks about paying online', (tester) async {
     await useFakeApi(fakeCatalogApi([]));
     await useOnboardingSeen(false);
