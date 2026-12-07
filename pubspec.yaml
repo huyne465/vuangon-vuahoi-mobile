@@ -33,6 +33,7 @@ dependencies:
   webview_flutter: ^4.14.1
   image_picker: ^1.2.4
   shared_preferences: ^2.5.6
+  rive: 0.14.11
 
 dev_dependencies:
   flutter_test:
@@ -63,6 +64,7 @@ flutter_native_splash:
 flutter:
   uses-material-design: true
   assets:
+    - assets/rive/
     - assets/brand/icon-foreground.png
     - assets/fonts/OFL-BeVietnamPro.txt
     - assets/fonts/OFL-BricolageGrotesque.txt

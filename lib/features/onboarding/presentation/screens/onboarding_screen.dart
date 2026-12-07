@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rive/rive.dart' as rive;
 
 import '../../../../core/config/app_config.dart';
 import '../../../../core/constants/routes/app_routes.dart';
 import '../../../../core/constants/themes/app_theme.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/logging/app_logger.dart';
 import '../../../../core/utils/responsive.dart';
 import '../../data/onboarding_seen.dart';
 import '../widgets/onboarding_art.dart';
@@ -21,12 +24,33 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final _controller = PageController();
   int _page = 0;
+  rive.File? _file;
 
   static const _pages = 4;
   static const _slide = Duration(milliseconds: 250);
 
   @override
+  void initState() {
+    super.initState();
+    _loadRive();
+  }
+
+  /// Decoded once and shared by the four pages. Any failure (no file yet, bad file) keeps the static art.
+  Future<void> _loadRive() async {
+    if (!OnboardingArt.riveEnabled) return;
+    try {
+      final bytes = (await rootBundle.load('assets/rive/onboarding.riv')).buffer.asUint8List();
+      final file = await rive.File.decode(bytes, riveFactory: rive.Factory.rive);
+      if (!mounted) return file?.dispose();
+      setState(() => _file = file);
+    } catch (e) {
+      AppLogger.d('Rive', 'onboarding.riv not used: $e');
+    }
+  }
+
+  @override
   void dispose() {
+    _file?.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -68,7 +92,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     controller: _controller,
                     itemCount: _pages,
                     onPageChanged: (i) => setState(() => _page = i),
-                    itemBuilder: (_, i) => _Page(scene: OnboardingScene.values[i], title: copy[i].$1, body: copy[i].$2),
+                    itemBuilder: (_, i) => _Page(scene: OnboardingScene.values[i], file: _file, active: i == _page, title: copy[i].$1, body: copy[i].$2),
                   ),
                 ),
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -134,8 +158,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 }
 
 class _Page extends StatelessWidget {
-  const _Page({required this.scene, required this.title, required this.body});
+  const _Page({required this.scene, required this.file, required this.active, required this.title, required this.body});
   final OnboardingScene scene;
+  final rive.File? file;
+  final bool active;
   final String title;
   final String body;
 
@@ -146,7 +172,7 @@ class _Page extends StatelessWidget {
     return SingleChildScrollView(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Column(children: [
-        OnboardingArt(scene),
+        OnboardingArt(scene, file: file, active: active),
         SizedBox(height: 16.h),
         Text(title, textAlign: TextAlign.center, style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
         SizedBox(height: 12.h),
