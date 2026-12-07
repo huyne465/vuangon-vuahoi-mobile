@@ -26,6 +26,7 @@ class _SignInFormState extends State<SignInForm> {
   final _code = TextEditingController();
   final _password = TextEditingController();
   var _usePassword = false;
+  var _showPassword = false;
 
   @override
   void dispose() {
@@ -91,11 +92,19 @@ class _SignInFormState extends State<SignInForm> {
                 TextFormField(
                   controller: _password,
                   enabled: !busy,
-                  decoration: const InputDecoration(labelText: 'Mật khẩu'),
-                  obscureText: true,
+                  decoration: InputDecoration(
+                    labelText: 'Mật khẩu',
+                    suffixIcon: IconButton(
+                      tooltip: _showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu',
+                      icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility),
+                      onPressed: () => setState(() => _showPassword = !_showPassword),
+                    ),
+                  ),
+                  obscureText: !_showPassword,
                   autofillHints: const [AutofillHints.password],
+                  textInputAction: TextInputAction.done,
                   validator: passwordError,
-                  onFieldSubmitted: (_) => _submit(state),
+                  onFieldSubmitted: (_) => busy ? null : _submit(state),
                 ),
               ],
             ] else

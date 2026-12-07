@@ -103,6 +103,23 @@ void main() {
     expect(find.text('Chủ quán'), findsOneWidget);
   });
 
+  testWidgets('the password can be shown and hidden', (tester) async {
+    usePhoneScreen(tester);
+    await useFakeApi(fakeMeApi(fallback: fakeCatalogApi([])));
+    await openAccountTab(tester);
+    await tester.tap(find.text('Đăng nhập bằng mật khẩu'));
+    await tester.pumpAndSettle();
+
+    bool obscured() => tester.widget<EditableText>(find.descendant(of: field('Mật khẩu'), matching: find.byType(EditableText))).obscureText;
+    expect(obscured(), isTrue);
+    await tester.tap(find.byTooltip('Hiện mật khẩu'));
+    await tester.pump();
+    expect(obscured(), isFalse);
+    await tester.tap(find.byTooltip('Ẩn mật khẩu'));
+    await tester.pump();
+    expect(obscured(), isTrue);
+  });
+
   testWidgets('checks the form before sending anything', (tester) async {
     usePhoneScreen(tester);
     final api = await useFakeApi(fakeMeApi(fallback: fakeCatalogApi([])));
@@ -144,6 +161,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Sửa thông tin'), findsOneWidget); // back on the account
+    expect(find.text('Đã lưu thông tin.'), findsOneWidget);
     expect(find.text('Nguyễn Văn An'), findsOneWidget);
   });
 

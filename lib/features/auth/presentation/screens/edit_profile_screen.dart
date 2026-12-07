@@ -16,7 +16,13 @@ class EditProfileScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Sửa thông tin')),
       body: ListView(padding: EdgeInsets.fromLTRB(16.w, 24.h, 16.w, 32.h), children: [
-        ProfileForm(initial: profile, onSaved: () => context.pop()),
+        ProfileForm(initial: profile, onSaved: () {
+          final messenger = ScaffoldMessenger.of(context);
+          context.pop();
+          messenger
+            ..hideCurrentSnackBar()
+            ..showSnackBar(const SnackBar(content: Text('Đã lưu thông tin.')));
+        }),
       ]),
     );
   }

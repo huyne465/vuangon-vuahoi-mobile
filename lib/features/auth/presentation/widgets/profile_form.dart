@@ -68,6 +68,7 @@ class _ProfileFormState extends State<ProfileForm> {
                   decoration: const InputDecoration(labelText: 'Số điện thoại', hintText: '0912 345 678'),
                   keyboardType: TextInputType.phone,
                   autofillHints: const [AutofillHints.telephoneNumber],
+                  textInputAction: TextInputAction.done,
                   validator: phoneError,
                   onFieldSubmitted: (_) => _submit(),
                 ),

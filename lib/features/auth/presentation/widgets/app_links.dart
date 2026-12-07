@@ -24,7 +24,7 @@ class AppLinks extends StatelessWidget {
           ListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(label),
-            trailing: const Icon(Icons.open_in_new, size: 18),
+            trailing: Icon(Icons.open_in_new, size: 18.r),
             onTap: () => sl<ExternalLauncher>().open(Uri.parse(url)),
           ),
         SizedBox(height: 8.h),
