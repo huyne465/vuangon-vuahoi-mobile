@@ -54,12 +54,12 @@ class BagImage extends StatelessWidget {
           errorWidget: onError,
         );
     final first = preview;
-    return network(
-      url,
-      placeholder: (context, _) => first == null
-          ? loading(context)
-          : network(first, placeholder: (context, _) => loading(context), onError: (context, _, _) => loading(context)),
-      onError: (context, _, _) => _fallback,
-    );
+    if (first == null) return network(url, placeholder: (context, _) => loading(context), onError: (context, _, _) => _fallback);
+    // The small copy sits underneath and the large one fades in over it. As a placeholder it would cross-fade
+    // out while the large one faded in, and half-way through both were see-through: a white flash.
+    return Stack(fit: StackFit.expand, children: [
+      network(first, placeholder: (context, _) => loading(context), onError: (context, _, _) => _fallback),
+      network(url, placeholder: (_, _) => const SizedBox.shrink(), onError: (_, _, _) => const SizedBox.shrink()),
+    ]);
   }
 }
