@@ -3,12 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'app_logger.dart';
 
 /// Logs every bloc/cubit: events in, state changes out, errors with stack.
-/// States should keep `toString()` short (status + counts) so each change stays one line.
+/// States should keep `toString()` short (status + counts, no personal data) so each change stays one line.
 class AppBlocObserver extends BlocObserver {
   @override
   void onEvent(Bloc<dynamic, dynamic> bloc, Object? event) {
     super.onEvent(bloc, event);
-    AppLogger.d('Bloc', '${bloc.runtimeType} ← $event');
+    // The event's type only: events carry what the user typed (email, sign-in code, phone number).
+    AppLogger.d('Bloc', '${bloc.runtimeType} ← ${event.runtimeType}');
   }
 
   @override

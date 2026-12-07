@@ -50,4 +50,32 @@ void main() {
     expect(logs, contains(matches(RegExp(r'D/Bloc +_CounterCubit 0 → 1$'))));
     expect(logs, contains(matches(RegExp(r'E/Bloc +_CounterCubit Bad state: boom'))));
   });
+
+  test('bloc observer names events but never prints what the user typed', () async {
+    final logs = captureLogs();
+    final previous = Bloc.observer;
+    Bloc.observer = AppBlocObserver();
+    addTearDown(() => Bloc.observer = previous);
+    final bloc = _CodeBloc();
+
+    bloc.add(const _CodeSubmitted('65360326'));
+    await bloc.close();
+
+    expect(logs, contains(matches(RegExp(r'D/Bloc +_CodeBloc ← _CodeSubmitted$'))));
+    expect(logs.where((l) => l.contains('65360326')), isEmpty);
+  });
+}
+
+class _CodeSubmitted {
+  const _CodeSubmitted(this.code);
+  final String code;
+
+  @override
+  String toString() => '_CodeSubmitted($code)';
+}
+
+class _CodeBloc extends Bloc<_CodeSubmitted, int> {
+  _CodeBloc() : super(0) {
+    on<_CodeSubmitted>((_, _) {});
+  }
 }
