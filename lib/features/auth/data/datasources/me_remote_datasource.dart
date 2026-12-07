@@ -8,6 +8,9 @@ class MeRemoteDataSource extends BaseRemoteDataSource {
 
   Future<MeModel> getMe() => safeCall(() => dio.get('/me'), (data) => MeModel.fromJson(data as Map<String, dynamic>));
 
+  /// 204 on success; 503 `SERVICE_UNAVAILABLE` when the server cannot delete right now.
+  Future<void> deleteAccount() => safeCall(() => dio.delete<dynamic>('/me'), (_) {});
+
   Future<ProfileModel> saveProfile(Profile profile) => safeCall(
         () => dio.put('/me/profile', data: ProfileModel.toJson(profile)),
         (data) => ProfileModel.fromJson(data as Map<String, dynamic>),

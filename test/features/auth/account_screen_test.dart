@@ -12,6 +12,8 @@ Finder field(String label) => find.widgetWithText(TextFormField, label);
 /// Scrolls the screen's list (the outermost on-screen scroller) until [finder] is in view.
 Future<void> scrollTo(WidgetTester tester, Finder finder) async {
   await tester.scrollUntilVisible(finder, 100, scrollable: find.byType(Scrollable).first);
+  // Visible is not enough: with large text the app bar can still cover an item at the edge.
+  await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
   await tester.pump(); // lay out the new scroll position
 }
 

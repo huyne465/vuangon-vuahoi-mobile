@@ -9,3 +9,8 @@ const supabasePublishableKey = String.fromEnvironment(
   'SUPABASE_PUBLISHABLE_KEY',
   defaultValue: 'sb_publishable_3wSq2GolNg5VQ8kv1hABLQ_0sgkOZuc',
 );
+
+/// Pages the store reviews require, opened in the browser. Override per build with --dart-define.
+const privacyUrl = String.fromEnvironment('PRIVACY_URL', defaultValue: 'https://vnvh.huybuu.site/privacy');
+const termsUrl = String.fromEnvironment('TERMS_URL', defaultValue: 'https://vnvh.huybuu.site/terms');
+const supportUrl = String.fromEnvironment('SUPPORT_URL', defaultValue: 'https://vnvh.huybuu.site/support');

@@ -15,6 +15,9 @@ abstract class AuthRepository {
   Future<Either<Failure, Unit>> signInWithPassword(String email, String password);
   Future<Either<Failure, Unit>> signOut();
 
+  /// `DELETE /me`: cancels open tickets and erases the personal data. Does not sign out.
+  Future<Either<Failure, Unit>> deleteAccount();
+
   Future<Either<Failure, Me>> getMe();
   Future<Either<Failure, Profile>> saveProfile(Profile profile);
 }

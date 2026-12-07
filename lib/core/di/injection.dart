@@ -8,6 +8,7 @@ import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/domain/usecases/auth_usecases.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../../features/auth/presentation/bloc/delete_account_bloc.dart';
 import '../../features/auth/presentation/bloc/profile_bloc.dart';
 import '../../features/auth/presentation/bloc/sign_in_bloc.dart';
 import '../../features/catalog/data/datasources/catalog_remote_datasource.dart';
@@ -69,9 +70,11 @@ void initDependencies({String baseUrl = apiBaseUrl}) {
   sl.registerLazySingleton(() => SignOutUsecase(sl()));
   sl.registerLazySingleton(() => GetMeUsecase(sl()));
   sl.registerLazySingleton(() => SaveProfileUsecase(sl()));
+  sl.registerLazySingleton(() => DeleteAccountUsecase(repository: sl(), reminders: sl()));
   sl.registerFactory(() => AuthBloc(watchSignedIn: sl(), getMe: sl(), signOut: sl()));
   sl.registerFactory(() => SignInBloc(sendCode: sl(), verifyCode: sl(), signInWithPassword: sl()));
   sl.registerFactory(() => ProfileBloc(saveProfile: sl()));
+  sl.registerFactory(() => DeleteAccountBloc(deleteAccount: sl()));
 
   // Device location and links stay behind ports so tests can fake them
   sl.registerLazySingleton<DeviceLocation>(() => GeolocatorDeviceLocation());

@@ -3,6 +3,8 @@ import 'package:dartz/dartz.dart';
 import '../../../../core/abstracts/base_usecase.dart';
 import '../../../../core/error/failures.dart';
 import '../entities/me.dart';
+import '../../../../core/logging/app_logger.dart';
+import '../../../reservations/domain/pickup_reminders.dart';
 import '../repositories/auth_repository.dart';
 
 String _normalizeEmail(String email) => email.trim().toLowerCase();
@@ -62,4 +64,26 @@ class SaveProfileUsecase extends UseCase<Profile, Profile> {
 
   @override
   Future<Either<Failure, Profile>> call(Profile profile) => repository.saveProfile(profile);
+}
+
+/// Deletes the account on the server, then leaves nothing of it on the phone: reminders
+/// are cancelled and the session ends. Once the server said yes, a local clean-up
+/// problem must not turn the result into a failure.
+class DeleteAccountUsecase extends UseCase<Unit, NoParams> {
+  DeleteAccountUsecase({required this.repository, required this.reminders});
+  final AuthRepository repository;
+  final PickupReminders reminders;
+
+  @override
+  Future<Either<Failure, Unit>> call(NoParams params) async {
+    final result = await repository.deleteAccount();
+    if (result.isLeft()) return result;
+    try {
+      await reminders.cancelAll();
+    } catch (e, st) {
+      AppLogger.w('Account', 'reminders not cleared', error: e, stack: st);
+    }
+    await repository.signOut(); // the server session is gone already; the phone drops it either way
+    return result;
+  }
 }

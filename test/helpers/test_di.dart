@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:vuangon_vuahoi/core/location/device_location.dart';
 import 'package:vuangon_vuahoi/features/catalog/presentation/widgets/bag_image.dart';
 import 'package:vuangon_vuahoi/features/catalog/presentation/widgets/bags_map.dart';
@@ -19,6 +20,13 @@ import 'fake_location.dart';
 Future<FakeHttpAdapter> useFakeApi([Object? Function(RequestOptions options)? respond]) async {
   // No sockets or disk cache in widget tests: bag photos show the placeholder.
   BagImage.testBuilder = (_) => const ColoredBox(color: Colors.grey);
+  PackageInfo.setMockInitialValues(
+    appName: 'vnvh',
+    packageName: 'vn.test',
+    version: '1.2.3',
+    buildNumber: '45',
+    buildSignature: '',
+  );
   await sl.reset();
   initDependencies(baseUrl: 'https://api.test');
   sl.unregister<AuthRemoteDataSource>();

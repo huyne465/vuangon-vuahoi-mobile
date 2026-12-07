@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../../features/auth/presentation/bloc/auth_state.dart';
+import '../../../features/auth/presentation/bloc/delete_account_bloc.dart';
 import '../../../features/auth/presentation/bloc/profile_bloc.dart';
 import '../../../features/auth/presentation/screens/account_screen.dart';
+import '../../../features/auth/presentation/screens/delete_account_screen.dart';
 import '../../../features/auth/presentation/screens/edit_profile_screen.dart';
 import '../../../features/catalog/domain/entities/bag.dart';
 import '../../../features/catalog/presentation/bloc/bag_detail_bloc.dart';
@@ -90,6 +92,14 @@ GoRouter buildRouter() {
                       path: 'profile',
                       parentNavigatorKey: root,
                       builder: (_, _) => BlocProvider(create: (_) => sl<ProfileBloc>(), child: const EditProfileScreen()),
+                    ),
+                    GoRoute(
+                      path: 'delete',
+                      parentNavigatorKey: root,
+                      builder: (_, _) => BlocProvider(
+                        create: (_) => sl<DeleteAccountBloc>(),
+                        child: const DeleteAccountScreen(),
+                      ),
                     ),
                   ],
                 )

@@ -16,6 +16,7 @@ import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
 import '../bloc/profile_bloc.dart';
 import '../bloc/sign_in_bloc.dart';
+import '../widgets/app_links.dart';
 import '../widgets/profile_form.dart';
 import '../widgets/sign_in_form.dart';
 import '../../../../core/utils/responsive.dart';
@@ -63,6 +64,26 @@ class _SignOutButton extends StatelessWidget {
       );
 }
 
+/// Muted on purpose: it is there for the store rules and for people who look for it, not as a call to action.
+class _DeleteAccountEntry extends StatelessWidget {
+  const _DeleteAccountEntry();
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: TextButton(
+          onPressed: () => context.push(AppRoutes.deleteAccount),
+          style: TextButton.styleFrom(
+            foregroundColor: AppColors.muted,
+            minimumSize: Size(48, buttonHeight(48)),
+          ),
+          child: Text(
+            'Xóa tài khoản',
+            style: TextStyle(decoration: TextDecoration.underline, decorationColor: Theme.of(context).colorScheme.error),
+          ),
+        ),
+      );
+}
+
 class _LoadFailed extends StatelessWidget {
   const _LoadFailed({required this.hint});
   final String hint;
@@ -80,6 +101,7 @@ class _LoadFailed extends StatelessWidget {
         ),
         SizedBox(height: 24.h),
         const _SignOutButton(),
+        const AppLinks(),
       ]);
 }
 
@@ -99,7 +121,9 @@ class _FirstProfile extends StatelessWidget {
       SizedBox(height: 24.h),
       const ProfileForm(),
       SizedBox(height: 24.h),
+      const _DeleteAccountEntry(),
       const _SignOutButton(),
+      const AppLinks(),
     ]);
   }
 }
@@ -132,8 +156,11 @@ class _Account extends StatelessWidget {
         icon: const Icon(Icons.edit_outlined),
         label: const Text('Sửa thông tin'),
       ),
-      SizedBox(height: 40.h),
+      SizedBox(height: 24.h),
+      const _DeleteAccountEntry(),
+      SizedBox(height: 8.h),
       const _SignOutButton(),
+      const AppLinks(),
     ]);
   }
 }

@@ -40,6 +40,12 @@ class AuthRepositoryImpl with BaseRepository implements AuthRepository {
       });
 
   @override
+  Future<Either<Failure, Unit>> deleteAccount() => guard(() async {
+        await me.deleteAccount();
+        return unit;
+      });
+
+  @override
   Future<Either<Failure, Me>> getMe() => guard(me.getMe);
 
   @override
