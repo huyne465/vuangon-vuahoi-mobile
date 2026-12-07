@@ -54,6 +54,11 @@ import '../../features/revenue/domain/usecases/get_revenue_usecase.dart';
 import '../../features/revenue/presentation/bloc/revenue_bloc.dart';
 import '../network/dio_client.dart';
 import '../media/photo_picker.dart';
+import '../../features/schedule/data/datasources/schedule_remote_datasource.dart';
+import '../../features/schedule/data/repositories/schedule_repository_impl.dart';
+import '../../features/schedule/domain/repositories/schedule_repository.dart';
+import '../../features/schedule/domain/usecases/schedule_usecases.dart';
+import '../../features/schedule/presentation/bloc/schedule_bloc.dart';
 import '../../features/templates/data/datasources/template_remote_datasource.dart';
 import '../../features/templates/data/repositories/template_repository_impl.dart';
 import '../../features/templates/domain/entities/bag_template.dart';
@@ -173,6 +178,17 @@ void initDependencies({String baseUrl = apiBaseUrl}) {
   sl.registerLazySingleton(() => UploadTemplatePhotoUsecase(sl()));
   // sl<TemplatesBloc>(param1: storeId)
   sl.registerFactoryParam<TemplatesBloc, String, void>((storeId, _) => TemplatesBloc(getTemplates: sl(), storeId: storeId));
+  // Daily schedule (store members read, owners change)
+  sl.registerLazySingleton(() => ScheduleRemoteDataSource(sl()));
+  sl.registerLazySingleton<ScheduleRepository>(() => ScheduleRepositoryImpl(remote: sl()));
+  sl.registerLazySingleton(() => GetScheduleUsecase(sl()));
+  sl.registerLazySingleton(() => SaveListingUsecase(sl()));
+  sl.registerLazySingleton(() => SetListingPausedUsecase(sl()));
+  sl.registerLazySingleton(() => CopyPreviousDayUsecase(sl()));
+  // sl<ScheduleBloc>(param1: storeId)
+  sl.registerFactoryParam<ScheduleBloc, String, void>(
+    (storeId, _) => ScheduleBloc(getSchedule: sl(), getTemplates: sl(), save: sl(), setPaused: sl(), copy: sl(), storeId: storeId),
+  );
   // sl<TemplateFormBloc>(param1: storeId, param2: template or null)
   sl.registerFactoryParam<TemplateFormBloc, String, BagTemplate?>(
     (storeId, initial) => TemplateFormBloc(save: sl(), uploadPhoto: sl(), setArchived: sl(), storeId: storeId, initial: initial),

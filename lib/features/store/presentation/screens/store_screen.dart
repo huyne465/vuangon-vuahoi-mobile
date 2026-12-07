@@ -99,6 +99,13 @@ class _StoreScreenState extends State<StoreScreen> {
               ),
               SizedBox(height: 8.h),
               OutlinedButton.icon(
+                onPressed: () => context.push(AppRoutes.schedule(store.id), extra: store.role == StoreRole.owner),
+                icon: const Icon(Icons.event_note_outlined),
+                label: const Text('Lịch bán'),
+                style: OutlinedButton.styleFrom(minimumSize: Size.fromHeight(buttonHeight(48))),
+              ),
+              SizedBox(height: 8.h),
+              OutlinedButton.icon(
                 onPressed: () => context.push(AppRoutes.templates(store.id), extra: store.role == StoreRole.owner),
                 icon: const Icon(Icons.shopping_bag_outlined),
                 label: const Text('Túi mẫu'),

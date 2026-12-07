@@ -29,6 +29,8 @@ import '../../../features/reservations/presentation/bloc/tickets_bloc.dart';
 import '../../../features/reservations/presentation/screens/ticket_screen.dart';
 import '../../../features/reservations/presentation/screens/tickets_screen.dart';
 import '../../../features/orders/presentation/bloc/orders_bloc.dart';
+import '../../../features/schedule/presentation/bloc/schedule_bloc.dart';
+import '../../../features/schedule/presentation/screens/schedule_screen.dart';
 import '../../../features/store/presentation/bloc/store_bloc.dart';
 import '../../../features/store/presentation/screens/store_screen.dart';
 import '../../../features/templates/domain/entities/bag_template.dart';
@@ -169,6 +171,14 @@ GoRouter buildRouter() {
                       builder: (_, state) => BlocProvider(
                         create: (_) => sl<RevenueBloc>(param1: state.pathParameters['storeId']!)..add(const RevenueRequested()),
                         child: const RevenueScreen(),
+                      ),
+                    ),
+                    GoRoute(
+                      path: 'schedule/:storeId',
+                      parentNavigatorKey: root,
+                      builder: (_, state) => BlocProvider(
+                        create: (_) => sl<ScheduleBloc>(param1: state.pathParameters['storeId']!)..add(const ScheduleDayChosen(0)),
+                        child: ScheduleScreen(canEdit: state.extra == true),
                       ),
                     ),
                     GoRoute(

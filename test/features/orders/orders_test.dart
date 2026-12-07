@@ -120,6 +120,8 @@ void main() {
       phone(tester);
       await openStoreTab(tester, () => _mixed);
 
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Đã nhận')); // the filters sit below the store's buttons
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(ChoiceChip, 'Đã nhận'));
       await tester.pumpAndSettle();
       expect(find.text('Lê Hoa'), findsOneWidget);
@@ -130,6 +132,8 @@ void main() {
       expect(find.text('60.000đ'), findsOneWidget);
       expect(find.text('Trần Thị Lan'), findsNothing);
 
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Khác')); // the filters sit below the store's buttons
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(ChoiceChip, 'Khác'));
       await tester.pumpAndSettle();
       expect(find.text('Vũ Nam'), findsOneWidget);
@@ -254,6 +258,8 @@ void main() {
   testWidgets('an empty filter says what is missing', (tester) async {
     phone(tester);
     await openStoreTab(tester, () => ordersJson([orderJson()]));
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Khác')); // the filters sit below the store's buttons
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ChoiceChip, 'Khác'));
     await tester.pumpAndSettle();
     expect(find.text('Không có đơn không đến hay đã hủy.'), findsOneWidget);
@@ -334,6 +340,8 @@ void main() {
     await openStoreTab(tester, () => _mixed);
     expect(tester.takeException(), isNull);
 
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Khác')); // the filters sit below the store's buttons
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ChoiceChip, 'Khác'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

@@ -19,6 +19,9 @@ abstract final class AppRoutes {
   /// Store owners' revenue, above the tab bar.
   static String revenue(String storeId) => '$store/revenue/$storeId';
 
+  /// A store's daily schedule, above the tab bar; `extra` is whether the user may change it (owners).
+  static String schedule(String storeId) => '$store/schedule/$storeId';
+
   /// A store's bag templates, above the tab bar; `extra` is whether the user may edit them (owners).
   static String templates(String storeId) => '$store/templates/$storeId';
 
