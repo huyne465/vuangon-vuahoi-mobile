@@ -25,17 +25,6 @@ class _JsonAdapter implements HttpClientAdapter {
 }
 
 void main() {
-  test('formatVnd uses dots and the đ sign', () {
-    expect(formatVnd(29000), '29.000đ');
-    expect(formatVnd(1500000), '1.500.000đ');
-    expect(formatVnd(500), '500đ');
-  });
-
-  test('pickup times are shown in Vietnam time whatever the phone timezone', () {
-    expect(vnHm(DateTime.parse('2026-12-07T12:00:00.000Z')), '19:00');
-    expect(vnHm(DateTime.parse('2026-12-07T17:05:00.000Z')), '00:05');
-  });
-
   test('Bag.fromJson reads the API shape', () {
     final bag = Bag.fromJson(bagJson());
     expect(bag.name, 'Túi bánh mì cuối ngày');

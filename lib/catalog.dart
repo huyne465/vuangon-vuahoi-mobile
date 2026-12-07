@@ -1,5 +1,9 @@
 import 'package:dio/dio.dart';
 
+import 'core/utils/formatters.dart';
+
+export 'core/utils/formatters.dart';
+
 const categoryLabels = {
   'bakery': 'Bánh',
   'dinner': 'Bữa tối',
@@ -16,24 +20,6 @@ enum BagSort {
   const BagSort(this.param, this.label);
   final String? param;
   final String label;
-}
-
-/// 29000 → "29.000đ"
-String formatVnd(int amount) {
-  final digits = amount.toString();
-  final out = StringBuffer();
-  for (var i = 0; i < digits.length; i++) {
-    if (i > 0 && (digits.length - i) % 3 == 0) out.write('.');
-    out.write(digits[i]);
-  }
-  return '$outđ';
-}
-
-/// Pickup times are Vietnam times (UTC+7, no DST), whatever timezone the phone is set to.
-String vnHm(DateTime t) {
-  final vn = t.toUtc().add(const Duration(hours: 7));
-  String two(int n) => n.toString().padLeft(2, '0');
-  return '${two(vn.hour)}:${two(vn.minute)}';
 }
 
 class Store {
@@ -110,7 +96,7 @@ class Bag {
   final bool available;
 
   int get discountPercent => ((1 - salePrice / originalPrice) * 100).round();
-  String get pickupWindow => '${vnHm(pickupStart)}–${vnHm(pickupEnd)}';
+  String get pickupWindow => vnRange(pickupStart, pickupEnd);
 }
 
 class CatalogApi {
