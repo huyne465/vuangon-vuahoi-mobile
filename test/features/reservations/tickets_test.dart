@@ -4,6 +4,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:vuangon_vuahoi/app.dart';
 import 'package:vuangon_vuahoi/core/utils/formatters.dart';
 
+import 'package:vuangon_vuahoi/features/reservations/presentation/widgets/pickup_countdown.dart';
 import 'package:vuangon_vuahoi/features/reservations/presentation/widgets/ticket_stamp.dart';
 import '../../helpers/auth_fixtures.dart';
 import '../../helpers/catalog_fixtures.dart';
@@ -255,6 +256,73 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Túi bánh mì cuối ngày'), findsOneWidget);
+  });
+
+  Future<void> openTicket(WidgetTester tester, Map<String, dynamic> ticket, String chip) async {
+    await openOnly(tester, ticket);
+    await tester.tap(find.text(chip));
+    await tester.pumpAndSettle();
+  }
+
+  /// The digits of the countdown tiles, in order.
+  List<String> digits(WidgetTester tester) => [
+        for (final t in tester.widgetList<Text>(find.descendant(of: find.byType(PickupCountdown), matching: find.byType(Text))))
+          if (RegExp(r'^\d$').hasMatch(t.data ?? '')) t.data!,
+      ];
+
+  testWidgets('countdown shows for a future ticket and ticks every second', (tester) async {
+    await openTicket(tester, ticketJson(startsIn: const Duration(hours: 2, minutes: 5)), 'Đã giữ');
+    expect(find.text('Chờ ca mở nhận'), findsOneWidget);
+    expect(find.text('GIỜ'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Còn 2 giờ')), findsOneWidget);
+    final before = digits(tester);
+    expect(before, hasLength(6));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(digits(tester), isNot(before));
+  });
+
+  testWidgets('countdown flips to "Đang mở nhận" when pickup starts', (tester) async {
+    await openTicket(tester, ticketJson(startsIn: const Duration(seconds: 2)), 'Đã giữ');
+    expect(find.text('Chờ ca mở nhận'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.textContaining('Đang mở nhận'), findsOneWidget);
+    expect(find.text('Chờ ca mở nhận'), findsNothing);
+  });
+
+  testWidgets('no countdown for a started or cancelled ticket', (tester) async {
+    await openTicket(tester, ticketJson(startsIn: const Duration(minutes: -10)), 'Đã giữ');
+    expect(find.byType(PickupCountdown), findsNothing);
+  });
+
+  testWidgets('no countdown for a cancelled ticket', (tester) async {
+    await openTicket(tester, ticketJson(status: 'cancelled'), 'Đã hủy');
+    expect(find.byType(PickupCountdown), findsNothing);
+  });
+
+  testWidgets('receipt shows unit price, quantity and the total to pay at the counter', (tester) async {
+    await openTicket(tester, ticketJson(quantity: 2), 'Đã giữ');
+    await tester.ensureVisible(find.text('Số lượng giữ'));
+    expect(find.text('Đơn giá ưu đãi'), findsOneWidget);
+    expect(find.text('2 phần'), findsOneWidget);
+    expect(find.text('Thanh toán tại cửa hàng'), findsOneWidget);
+    expect(find.textContaining('Bạn không cần thanh toán trước'), findsOneWidget);
+    expect(find.textContaining('tại quán khi nhận túi'), findsWidgets);
+  });
+
+  testWidgets('route card shows the pickup window and "Chỉ đường" with coordinates', (tester) async {
+    await openTicket(tester, ticketJson(), 'Đã giữ');
+    await tester.ensureVisible(find.textContaining('Quầy nhận túi', findRichText: true));
+    expect(find.textContaining('Nhận lúc', findRichText: true), findsOneWidget);
+    expect(find.text('Chỉ đường'), findsOneWidget);
+  });
+
+  testWidgets('route card hides "Chỉ đường" when the store has no coordinates', (tester) async {
+    final ticket = ticketJson();
+    ticket['store'] = {...(ticket['store'] as Map<String, dynamic>), 'lat': null, 'lng': null};
+    await openTicket(tester, ticket, 'Đã giữ');
+    expect(find.textContaining('Quầy nhận túi', findRichText: true, skipOffstage: false), findsOneWidget);
+    expect(find.text('Chỉ đường', skipOffstage: false), findsNothing);
   });
 
   testWidgets('list and ticket fit a small phone with large text', (tester) async {

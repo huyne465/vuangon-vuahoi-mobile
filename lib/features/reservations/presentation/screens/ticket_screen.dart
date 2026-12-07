@@ -10,11 +10,13 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/info_row.dart';
 import '../../../../core/widgets/loading_skeleton.dart';
 import '../../../../core/widgets/status_message.dart';
-import '../../../catalog/presentation/widgets/directions_button.dart';
 import '../../domain/entities/reservation.dart';
 import '../bloc/ticket_bloc.dart';
 import '../reservation_labels.dart';
 import '../reservation_placeholder.dart';
+import '../widgets/pickup_countdown.dart';
+import '../widgets/route_card.dart';
+import '../widgets/ticket_receipt.dart';
 import '../widgets/ticket_stamp.dart';
 import '../../../../core/utils/responsive.dart';
 
@@ -38,7 +40,7 @@ class TicketScreen extends StatelessWidget {
           return Scaffold(
             appBar: AppBar(),
             body: switch (state.failure) {
-              null => LoadingSkeleton(child: _TicketBody(ticket: placeholderTicket, cancelling: false)),
+              null => LoadingSkeleton(child: _TicketBody(ticket: placeholderTicket, cancelling: false, live: false)),
               _ when state.isGone => const StatusMessage(
                   icon: Icons.confirmation_number_outlined,
                   title: 'Không tìm thấy vé này',
@@ -85,10 +87,13 @@ class _Ticket extends StatelessWidget {
 
 /// QR, code, pickup details and cancel. Also drawn from sample data as the loading skeleton.
 class _TicketBody extends StatelessWidget {
-  const _TicketBody({required this.ticket, required this.cancelling, this.justBooked = false});
+  const _TicketBody({required this.ticket, required this.cancelling, this.justBooked = false, this.live = true});
   final Reservation ticket;
   final bool cancelling;
   final bool justBooked;
+
+  /// False for the loading skeleton: no countdown timer.
+  final bool live;
 
   Future<void> _confirmCancel(BuildContext context) async {
     final ok = await showDialog<bool>(
@@ -115,6 +120,7 @@ class _TicketBody extends StatelessWidget {
     final now = DateTime.now();
     final text = Theme.of(context).textTheme;
     final error = Theme.of(context).colorScheme.error;
+    final showReceipt = !r.isPickedUp && !r.isHoldExpired && !r.isRefundDue && !r.isPendingPayment;
     // A short page: build all of it (a lazy list would skip what is below the fold).
     return SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 32.h),
@@ -182,6 +188,10 @@ class _TicketBody extends StatelessWidget {
             child: Text('Thanh toán ${formatVnd(r.totalPrice)}'),
           ),
         ],
+        if (live && (r.isReserved || r.isPendingPayment) && now.isBefore(r.pickupStart)) ...[
+          SizedBox(height: 20.h),
+          PickupCountdown(pickupStart: r.pickupStart),
+        ],
         SizedBox(height: 24.h),
         Text(r.bagName, style: text.titleLarge),
         SizedBox(height: 2.h),
@@ -191,13 +201,13 @@ class _TicketBody extends StatelessWidget {
           icon: Icons.schedule,
           title: '${vnDay(r.pickupStart, now: now)}, ${vnRange(r.pickupStart, r.pickupEnd)}',
         ),
-        InfoRow(
-          icon: Icons.place_outlined,
-          title: r.store.fullAddress,
-          trailing: r.isReserved || r.isPendingPayment ? DirectionsButton(store: r.store) : null, // only before pickup
-        ),
-        InfoRow(icon: Icons.shopping_bag_outlined, title: r.isPickedUp ? '${r.pickedUpQuantity ?? r.quantity} túi đã nhận' : '${r.quantity} túi'),
-        if (!r.isPickedUp && !r.isHoldExpired && !r.isRefundDue && !r.isPendingPayment) InfoRow(icon: Icons.payments_outlined, title: 'Trả ${formatVnd(r.totalPrice)} tại quán khi nhận túi'),
+        SizedBox(height: 8.h),
+        RouteCard(ticket: r, directions: r.isReserved || r.isPendingPayment), // only before pickup
+        SizedBox(height: 12.h),
+        if (showReceipt)
+          TicketReceipt(ticket: r)
+        else
+          InfoRow(icon: Icons.shopping_bag_outlined, title: r.isPickedUp ? '${r.pickedUpQuantity ?? r.quantity} túi đã nhận' : '${r.quantity} túi'),
         if (r.canCancel(now)) ...[
           SizedBox(height: 8.h),
           Center(
