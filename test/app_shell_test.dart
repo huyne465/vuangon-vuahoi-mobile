@@ -2,14 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vuangon_vuahoi/app.dart';
 
-import 'fixtures.dart';
+import 'helpers/catalog_fixtures.dart';
+import 'helpers/test_di.dart';
 
 Finder navItem(String label) =>
     find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
 
 void main() {
+  setUp(() => useFakeApi(fakeCatalogApi([])));
+
   testWidgets('a buyer sees three tabs and lands on Khám phá', (tester) async {
-    await tester.pumpWidget(VnvhApp(catalog: FakeCatalog([])));
+    await tester.pumpWidget(const VnvhApp());
+    await tester.pumpAndSettle(); // let the catalog request finish
 
     expect(navItem('Khám phá'), findsOneWidget);
     expect(navItem('Vé của tôi'), findsOneWidget);
@@ -19,7 +23,7 @@ void main() {
   });
 
   testWidgets('tapping a tab opens its screen', (tester) async {
-    await tester.pumpWidget(VnvhApp(catalog: FakeCatalog([])));
+    await tester.pumpWidget(const VnvhApp());
 
     await tester.tap(navItem('Vé của tôi'));
     await tester.pumpAndSettle();
@@ -31,7 +35,7 @@ void main() {
   });
 
   testWidgets('a store member also gets the Quán của tôi tab', (tester) async {
-    await tester.pumpWidget(VnvhApp(showStoreTab: true, catalog: FakeCatalog([])));
+    await tester.pumpWidget(const VnvhApp(showStoreTab: true));
 
     await tester.tap(navItem('Quán của tôi'));
     await tester.pumpAndSettle();

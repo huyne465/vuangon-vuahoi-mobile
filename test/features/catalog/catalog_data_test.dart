@@ -6,7 +6,7 @@ import 'package:vuangon_vuahoi/features/catalog/domain/entities/bag_query.dart';
 import 'package:vuangon_vuahoi/features/catalog/domain/usecases/get_bag_usecase.dart';
 import 'package:vuangon_vuahoi/features/catalog/domain/usecases/get_bags_usecase.dart';
 
-import '../../fixtures.dart';
+import '../../helpers/catalog_fixtures.dart';
 import '../../helpers/fake_http_adapter.dart';
 import '../../helpers/test_di.dart';
 

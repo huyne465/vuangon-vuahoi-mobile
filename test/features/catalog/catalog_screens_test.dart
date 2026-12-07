@@ -1,0 +1,193 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:vuangon_vuahoi/app.dart';
+
+import '../../helpers/catalog_fixtures.dart';
+import '../../helpers/fake_http_adapter.dart';
+import '../../helpers/test_di.dart';
+
+/// Render at a common phone size (360×800 logical px) instead of the 800×600 test default.
+void usePhoneScreen(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1080, 2400);
+  tester.view.devicePixelRatio = 3.0;
+  addTearDown(tester.view.reset);
+}
+
+void main() {
+  final bread = bagJson();
+  final lastOne = bagJson(id: 'bag-2', name: 'Đậu hũ hành lá', storeName: 'Bếp Chay Lá Sen Xanh', quantityLeft: 1);
+
+  group('Khám phá', () {
+    testWidgets("lists today's bags with stock, pickup time and prices", (tester) async {
+      usePhoneScreen(tester);
+      await useFakeApi(fakeCatalogApi([bread, lastOne]));
+      await tester.pumpWidget(const VnvhApp());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Túi bánh mì cuối ngày'), findsOneWidget);
+      expect(find.text('Còn 6 túi'), findsOneWidget);
+      expect(find.text('Chỉ còn 1 túi'), findsOneWidget);
+      expect(find.text('Nhận 19:00–21:00'), findsNWidgets(2));
+      expect(find.text('29.000đ'), findsNWidgets(2));
+      expect(find.text('70.000đ'), findsNWidgets(2));
+      expect(find.text('Hôm nay · 2 túi đang mở'), findsOneWidget);
+    });
+
+    testWidgets('offers a retry when the catalog cannot load', (tester) async {
+      usePhoneScreen(tester);
+      final api = await useFakeApi(fakeCatalogApi([bread]));
+      api.offline = true;
+      await tester.pumpWidget(const VnvhApp());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Chưa tải được túi hôm nay'), findsOneWidget);
+      expect(find.text('Kiểm tra kết nối mạng rồi thử lại.'), findsOneWidget);
+      api.offline = false;
+      await tester.tap(find.text('Thử lại'));
+      await tester.pumpAndSettle();
+      expect(find.text('Túi bánh mì cuối ngày'), findsOneWidget);
+    });
+
+    testWidgets('says so when no bag is open today', (tester) async {
+      usePhoneScreen(tester);
+      await useFakeApi(fakeCatalogApi([]));
+      await tester.pumpWidget(const VnvhApp());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Chưa có túi nào mở bán'), findsOneWidget);
+    });
+
+    testWidgets('filters by category and sort from the bottom sheet', (tester) async {
+      usePhoneScreen(tester);
+      final api = await useFakeApi(fakeCatalogApi([bread]));
+      await tester.pumpWidget(const VnvhApp());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Bộ lọc'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Bánh'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Giá thấp đến cao'));
+      await tester.tap(find.text('Xem kết quả'));
+      await tester.pumpAndSettle();
+
+      expect(api.last.uri.queryParameters, {'category': 'bakery', 'sort': 'price_asc'});
+      // Active filters stay visible and removable under the search bar.
+      expect(find.widgetWithText(InputChip, 'Bánh'), findsOneWidget);
+      await tester.tap(find.descendant(of: find.widgetWithText(InputChip, 'Bánh'), matching: find.byIcon(Icons.close)));
+      await tester.pumpAndSettle();
+      expect(api.last.uri.queryParameters, {'sort': 'price_asc'});
+    });
+
+    testWidgets('filter sheet fits a small phone with large text', (tester) async {
+      tester.view.physicalSize = const Size(640, 1136); // 320×568, iPhone SE 1st gen
+      tester.view.devicePixelRatio = 2.0;
+      tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await useFakeApi(fakeCatalogApi([bread]));
+      await tester.pumpWidget(const VnvhApp());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Bộ lọc'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull); // no RenderFlex overflow
+      await tester.scrollUntilVisible(find.text('Xem kết quả'), 100, scrollable: find.byType(Scrollable).last);
+      expect(find.text('Xem kết quả').hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('searches after the user stops typing', (tester) async {
+      usePhoneScreen(tester);
+      final api = await useFakeApi(fakeCatalogApi([bread]));
+      await tester.pumpWidget(const VnvhApp());
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'banh mi');
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+
+      expect(api.last.uri.queryParameters['q'], 'banh mi');
+    });
+
+    testWidgets('a failed reload keeps the list and says why', (tester) async {
+      usePhoneScreen(tester);
+      final api = await useFakeApi(fakeCatalogApi([bread]));
+      await tester.pumpWidget(const VnvhApp());
+      await tester.pumpAndSettle();
+
+      api.offline = true;
+      await tester.enterText(find.byType(TextField), 'banh');
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Túi bánh mì cuối ngày'), findsOneWidget);
+      expect(find.text('Chưa tải được túi. Kiểm tra kết nối mạng rồi thử lại.'), findsOneWidget);
+    });
+  });
+
+  group('Chi tiết túi', () {
+    testWidgets('opens the bag detail with pickup, cutoff and address', (tester) async {
+      usePhoneScreen(tester);
+      await useFakeApi(fakeCatalogApi([bread]));
+      await tester.pumpWidget(const VnvhApp());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Túi bánh mì cuối ngày'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Hôm nay, 19:00–21:00'), findsOneWidget);
+      expect(find.text('Nhận đặt đến 18:45'), findsOneWidget);
+      expect(find.text('42 Lê Thánh Tôn, Phường Sài Gòn, Quận 1'), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing); // detail sits above the tabs
+    });
+
+    testWidgets('fits a small phone with large text', (tester) async {
+      tester.view.physicalSize = const Size(640, 1136); // 320×568
+      tester.view.devicePixelRatio = 2.0;
+      tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await useFakeApi(fakeCatalogApi([bread]));
+      await tester.pumpWidget(const VnvhApp());
+      await tester.pumpAndSettle();
+
+      // Large text pushes the name below the fold; the stock badge at the top of the card still opens it.
+      await tester.tap(find.text('Còn 6 túi'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull); // no RenderFlex overflow
+      expect(find.text('Giữ túi · 29.000đ'), findsOneWidget);
+    });
+
+    testWidgets('a bag removed since the list loaded says so and leads back', (tester) async {
+      usePhoneScreen(tester);
+      await useFakeApi((options) => options.uri.pathSegments.length == 2
+          ? {'date': '2026-12-07', 'items': [bread]}
+          : const FakeReply(404, {'code': 'NOT_FOUND', 'message': 'bag not found'}));
+      await tester.pumpWidget(const VnvhApp());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Túi bánh mì cuối ngày'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Túi này không còn mở bán'), findsOneWidget);
+      await tester.tap(find.text('Xem túi khác'));
+      await tester.pumpAndSettle();
+      expect(find.byType(NavigationBar), findsOneWidget);
+    });
+
+    testWidgets('keeps showing the bag when the refresh fails', (tester) async {
+      usePhoneScreen(tester);
+      final api = await useFakeApi(fakeCatalogApi([bread]));
+      await tester.pumpWidget(const VnvhApp());
+      await tester.pumpAndSettle();
+
+      api.offline = true;
+      await tester.tap(find.text('Túi bánh mì cuối ngày'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Hôm nay, 19:00–21:00'), findsOneWidget);
+      expect(find.text('Chưa cập nhật được túi này. Kiểm tra kết nối mạng rồi thử lại.'), findsOneWidget);
+    });
+  });
+}

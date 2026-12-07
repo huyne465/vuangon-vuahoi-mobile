@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../bag_detail_screen.dart';
-import '../../../catalog.dart';
-import '../../../discover_screen.dart';
+import '../../../features/catalog/domain/entities/bag.dart';
+import '../../../features/catalog/presentation/bloc/bag_detail_bloc.dart';
+import '../../../features/catalog/presentation/bloc/bag_detail_event.dart';
+import '../../../features/catalog/presentation/bloc/discover_bloc.dart';
+import '../../../features/catalog/presentation/bloc/discover_event.dart';
+import '../../../features/catalog/presentation/screens/bag_detail_screen.dart';
+import '../../../features/catalog/presentation/screens/discover_screen.dart';
+import '../../di/injection.dart';
 import '../../widgets/main_shell.dart';
 import 'app_routes.dart';
 
-GoRouter buildRouter({required bool showStoreTab, required CatalogApi catalog}) {
+/// Each screen's bloc is created here, from DI, and closed when the route goes away.
+GoRouter buildRouter({required bool showStoreTab}) {
   final root = GlobalKey<NavigatorState>();
   final tabs = [...buyerTabs, if (showStoreTab) storeTab];
   return GoRouter(
@@ -22,19 +29,21 @@ GoRouter buildRouter({required bool showStoreTab, required CatalogApi catalog}) 
               if (tab.path == AppRoutes.discover)
                 GoRoute(
                   path: tab.path,
-                  builder: (context, _) => DiscoverScreen(
-                    catalog: catalog,
-                    onOpen: (bag) => context.push(AppRoutes.bag(bag.id), extra: bag),
+                  builder: (_, _) => BlocProvider(
+                    create: (_) => sl<DiscoverBloc>()..add(const DiscoverRequested()),
+                    child: const DiscoverScreen(),
                   ),
                   routes: [
                     // Above the tab bar: the detail has its own bottom action bar.
                     GoRoute(
                       path: 'bag/:id',
                       parentNavigatorKey: root,
-                      builder: (_, state) => BagDetailScreen(
-                        catalog: catalog,
-                        id: state.pathParameters['id']!,
-                        initial: state.extra is Bag ? state.extra as Bag : null,
+                      builder: (_, state) => BlocProvider(
+                        create: (_) => sl<BagDetailBloc>(
+                          param1: state.pathParameters['id']!,
+                          param2: state.extra is Bag ? state.extra as Bag : null, // the list's copy, if any
+                        )..add(const BagDetailRequested()),
+                        child: const BagDetailScreen(),
                       ),
                     ),
                   ],

@@ -13,7 +13,8 @@ class BagQuery extends Equatable {
   /// Free-text search over bag, store and district names; empty means none.
   final String q;
 
-  bool get isFiltered => category != null || sort != BagSort.soonest || q.isNotEmpty;
+  /// Category or sort picked in the filter sheet (search text not included).
+  bool get hasFilters => category != null || sort != BagSort.soonest;
 
   @override
   List<Object?> get props => [category, sort, q];

@@ -1,57 +1,78 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
-import 'catalog.dart';
-import 'discover_screen.dart';
-import 'core/constants/themes/app_theme.dart';
+import '../../../../core/abstracts/base_state.dart';
+import '../../../../core/constants/themes/app_theme.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/status_message.dart';
+import '../../domain/entities/bag.dart';
+import '../bloc/bag_detail_bloc.dart';
+import '../bloc/bag_detail_event.dart';
+import '../bloc/bag_detail_state.dart';
+import '../widgets/bag_image.dart';
+import '../widgets/price_block.dart';
 
-/// Shows [initial] (from the list) at once, then refreshes stock and availability from the API.
-class BagDetailScreen extends StatefulWidget {
-  const BagDetailScreen({super.key, required this.catalog, required this.id, this.initial});
-  final CatalogApi catalog;
-  final String id;
-  final Bag? initial;
+/// One bag: the list's copy at once, then fresh stock and availability from [BagDetailBloc].
+class BagDetailScreen extends StatelessWidget {
+  const BagDetailScreen({super.key});
 
   @override
-  State<BagDetailScreen> createState() => _BagDetailScreenState();
+  Widget build(BuildContext context) => BlocConsumer<BagDetailBloc, BagDetailState>(
+        // The bag is still on screen, only the refresh failed: say so, offer a retry.
+        listenWhen: (prev, next) => next.status == Status.failure && next.bag != null && !next.isGone,
+        listener: (context, state) => ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(
+            content: Text('Chưa cập nhật được túi này. ${failureHint(state.failure!)}'),
+            action: SnackBarAction(
+              label: 'Thử lại',
+              onPressed: () => context.read<BagDetailBloc>().add(const BagDetailRequested()),
+            ),
+          )),
+        builder: (context, state) {
+          if (state.isGone) return const _Gone();
+          final bag = state.bag;
+          if (bag != null) return _Detail(bag: bag);
+          return Scaffold(
+            appBar: AppBar(),
+            body: state.failure == null
+                ? const Center(child: CircularProgressIndicator())
+                : StatusMessage(
+                    icon: Icons.wifi_off_rounded,
+                    title: 'Chưa tải được túi này',
+                    body: failureHint(state.failure!),
+                    action: FilledButton.tonal(
+                      onPressed: () => context.read<BagDetailBloc>().add(const BagDetailRequested()),
+                      child: const Text('Thử lại'),
+                    ),
+                  ),
+          );
+        },
+      );
 }
 
-class _BagDetailScreenState extends State<BagDetailScreen> {
-  late Bag? _bag = widget.initial;
-  bool _failed = false;
+class _Gone extends StatelessWidget {
+  const _Gone();
 
   @override
-  void initState() {
-    super.initState();
-    _fetch();
-  }
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(),
+        body: StatusMessage(
+          icon: Icons.storefront_outlined,
+          title: 'Túi này không còn mở bán',
+          body: 'Quán vừa tạm dừng hoặc gỡ túi này. Xem các túi khác đang mở nhé.',
+          action: FilledButton.tonal(onPressed: () => context.pop(), child: const Text('Xem túi khác')),
+        ),
+      );
+}
 
-  Future<void> _fetch() async {
-    setState(() => _failed = false);
-    try {
-      final fresh = await widget.catalog.bag(widget.id);
-      if (mounted) setState(() => _bag = fresh);
-    } catch (_) {
-      if (mounted) setState(() => _failed = true);
-    }
-  }
+class _Detail extends StatelessWidget {
+  const _Detail({required this.bag});
+  final Bag bag;
 
   @override
   Widget build(BuildContext context) {
-    final bag = _bag;
-    if (bag == null) {
-      return Scaffold(
-        appBar: AppBar(),
-        body: Center(
-          child: _failed
-              ? Column(mainAxisSize: MainAxisSize.min, children: [
-                  const Text('Chưa tải được túi này'),
-                  const SizedBox(height: 12),
-                  FilledButton.tonal(onPressed: _fetch, child: const Text('Thử lại')),
-                ])
-              : const CircularProgressIndicator(),
-        ),
-      );
-    }
     final text = Theme.of(context).textTheme;
     final width = MediaQuery.sizeOf(context).width;
     return Scaffold(
@@ -83,7 +104,7 @@ class _BagDetailScreenState extends State<BagDetailScreen> {
             const Divider(height: 40),
             _InfoRow(
               icon: Icons.schedule,
-              title: 'Hôm nay, ${bag.pickupWindow}',
+              title: 'Hôm nay, ${vnRange(bag.pickupStart, bag.pickupEnd)}',
               subtitle: 'Nhận đặt đến ${vnHm(bag.bookingClosesAt)}',
             ),
             _InfoRow(icon: Icons.place_outlined, title: bag.store.fullAddress),
@@ -96,7 +117,7 @@ class _BagDetailScreenState extends State<BagDetailScreen> {
             const SizedBox(height: 6),
             Text(
               [
-                if (bag.description != null) bag.description!,
+                ?bag.description,
                 'Món trong túi do quán chọn theo những gì còn lại cuối ngày.',
               ].join(' '),
               style: text.bodyMedium?.copyWith(height: 1.5),
