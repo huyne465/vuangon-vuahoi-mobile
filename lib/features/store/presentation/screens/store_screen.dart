@@ -14,6 +14,8 @@ import '../../../auth/domain/entities/me.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_event.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
+import '../../../orders/presentation/bloc/orders_bloc.dart';
+import '../../../orders/presentation/widgets/orders_section.dart';
 import '../../domain/entities/store_info.dart';
 import '../bloc/store_bloc.dart';
 
@@ -42,6 +44,20 @@ class _StoreScreenState extends State<StoreScreen> {
   void _select(String id) {
     _selectedId = id;
     context.read<StoreBloc>().add(StoreRequested(id));
+    context.read<OrdersBloc>().add(OrdersRequested(id));
+  }
+
+  Future<void> _refresh() async {
+    final id = _selectedId;
+    if (id == null) return;
+    final orders = context.read<OrdersBloc>();
+    orders.add(OrdersRequested(id));
+    await orders.stream.firstWhere((s) => s.status != Status.loading);
+  }
+
+  Future<void> _scan(String storeId) async {
+    await context.push(AppRoutes.scan(storeId));
+    if (mounted) context.read<OrdersBloc>().add(OrdersRequested(storeId)); // tickets may have been handed over
   }
 
   @override
@@ -57,7 +73,7 @@ class _StoreScreenState extends State<StoreScreen> {
       },
       child: Scaffold(
       appBar: AppBar(title: const Text('Quán của tôi')),
-      body: ListView(padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h), children: [
+      body: RefreshIndicator(onRefresh: _refresh, child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h), children: [
         if (stores.length > 1)
           Padding(
             padding: EdgeInsets.only(bottom: 16.h),
@@ -76,11 +92,13 @@ class _StoreScreenState extends State<StoreScreen> {
               _StoreCard(store: store),
               SizedBox(height: 16.h),
               FilledButton.icon(
-                onPressed: () => context.push(AppRoutes.scan(store.id)),
+                onPressed: () => _scan(store.id),
                 icon: const Icon(Icons.qr_code_scanner),
                 label: const Text('Quét vé'),
                 style: FilledButton.styleFrom(minimumSize: Size.fromHeight(buttonHeight())),
               ),
+              SizedBox(height: 24.h),
+              OrdersSection(key: ValueKey(store.id), storeId: store.id),
             ]);
           }
           if (state.status == Status.failure) {
@@ -107,7 +125,7 @@ class _StoreScreenState extends State<StoreScreen> {
           return LoadingSkeleton(child: _StoreCard(store: _placeholderStore));
         }),
       ]),
-    ));
+    )));
   }
 }
 

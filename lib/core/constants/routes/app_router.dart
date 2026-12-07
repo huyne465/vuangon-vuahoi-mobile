@@ -22,6 +22,7 @@ import '../../../features/reservations/presentation/bloc/ticket_bloc.dart';
 import '../../../features/reservations/presentation/bloc/tickets_bloc.dart';
 import '../../../features/reservations/presentation/screens/ticket_screen.dart';
 import '../../../features/reservations/presentation/screens/tickets_screen.dart';
+import '../../../features/orders/presentation/bloc/orders_bloc.dart';
 import '../../../features/store/presentation/bloc/store_bloc.dart';
 import '../../../features/store/presentation/screens/store_screen.dart';
 import '../../di/injection.dart';
@@ -117,7 +118,13 @@ GoRouter buildRouter() {
               else if (tab.path == AppRoutes.store)
                 GoRoute(
                   path: tab.path,
-                  builder: (_, _) => BlocProvider(create: (_) => sl<StoreBloc>(), child: const StoreScreen()),
+                  builder: (_, _) => MultiBlocProvider(
+                    providers: [
+                      BlocProvider(create: (_) => sl<StoreBloc>()),
+                      BlocProvider(create: (_) => sl<OrdersBloc>()),
+                    ],
+                    child: const StoreScreen(),
+                  ),
                   routes: [
                     GoRoute(
                       path: 'scan/:storeId',
