@@ -24,6 +24,7 @@ void main() {
 
   testWidgets('tapping a tab opens its screen', (tester) async {
     await tester.pumpWidget(const VnvhApp());
+    await tester.pump(); // the app builds once the screen size is known
 
     await tester.tap(navItem('Vé của tôi'));
     await tester.pumpAndSettle();

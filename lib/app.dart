@@ -64,6 +64,11 @@ class _VnvhAppState extends State<VnvhApp> {
         designSize: const Size(360, 800),
         minTextAdapt: true,
         splitScreenMode: true,
+        // Android can report a 0x0 window for the first frame (and while in the background). ScreenUtil only
+        // rebuilds public widgets when the size changes, so private ones built then would keep 0 for every
+        // `.w`/`.h`/`.r`: wait for a real size, and never rescale to an empty one.
+        ensureScreenSize: true,
+        rebuildFactor: (old, now) => !now.size.isEmpty && old.size != now.size,
         // The theme reads `.sp`, so it is built here, after ScreenUtil knows the screen.
         builder: (context, _) => MaterialApp.router(
           title: 'Vừa Ngon Vừa Hời',

@@ -276,14 +276,14 @@ void main() {
     fakeAuth.token = 'saved-session';
     await openSchedule(tester);
 
-    await tapText(tester, 'Chép từ hôm qua');
+    await tapText(tester, 'Chép hôm qua');
     expect((adapter.requests.singleWhere((r) => r.path == '$_base/copy').data as Map)['to'], _today);
     expect(find.text('Đã chép 2 túi từ hôm trước.'), findsOneWidget);
     expect(find.text('Túi bánh ngọt'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Ngày sau'));
     await tester.pumpAndSettle();
-    await tapText(tester, 'Chép từ hôm trước');
+    await tapText(tester, 'Chép hôm trước');
     expect(find.text(copiedMessage(0)), findsOneWidget);
   });
 

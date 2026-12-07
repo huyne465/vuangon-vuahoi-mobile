@@ -74,7 +74,7 @@ class ScheduleScreen extends StatelessWidget {
                           onPressed: state.busy ? null : () => bloc.add(const ScheduleCopied()),
                           style: OutlinedButton.styleFrom(minimumSize: Size.fromHeight(buttonHeight())),
                           child: Text(
-                            state.offset == 0 ? 'Chép từ hôm qua' : 'Chép từ hôm trước',
+                            state.offset == 0 ? 'Chép hôm qua' : 'Chép hôm trước',
                             textAlign: TextAlign.center,
                           ),
                         ),
@@ -194,6 +194,13 @@ final _placeholder = Listing(
   bookable: true,
 );
 
+/// Text flush with the card's lines, tap target still 48 dp.
+final _link = TextButton.styleFrom(
+  padding: EdgeInsets.zero,
+  minimumSize: const Size(48, 48),
+  alignment: Alignment.centerLeft,
+);
+
 class _Card extends StatelessWidget {
   const _Card({required this.listing, required this.canEdit, this.onEdit, this.onPause});
   final Listing listing;
@@ -250,9 +257,10 @@ class _Card extends StatelessWidget {
                 Wrap(
                   spacing: 8.w,
                   children: [
-                    TextButton(onPressed: onEdit, child: const Text('Sửa')),
+                    TextButton(onPressed: onEdit, style: _link, child: const Text('Sửa')),
                     TextButton(
                       onPressed: onPause,
+                      style: _link,
                       child: Text(l.status == ListingStatus.paused ? 'Mở bán lại' : 'Tạm dừng'),
                     ),
                   ],

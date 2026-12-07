@@ -75,6 +75,8 @@ ThemeData buildTheme() {
       foregroundColor: AppColors.ink,
       surfaceTintColor: Colors.transparent,
       titleTextStyle: _displayStyle(20),
+      // Screens pad their content 16.w; the title lines up with it (AppBar's own default is a fixed 16).
+      titleSpacing: 16.w,
     ),
     inputDecorationTheme: InputDecorationTheme(
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r)),
