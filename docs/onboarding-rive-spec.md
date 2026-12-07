@@ -1,6 +1,6 @@
 # Spec Rive: minh họa onboarding
 
-Dành cho designer dựng file Rive. Bên app đã code sẵn chỗ hiển thị. Chỉ cần làm đúng **tên** và **input** ghi trong file này là bỏ file vào chạy được ngay, không phải sửa code.
+Dành cho designer dựng file Rive. Bên app đã code sẵn chỗ hiển thị. Chỉ cần làm đúng **tên** và **View Model** ghi trong file này là bỏ file vào chạy được ngay, không phải sửa code.
 
 ## Dùng ở đâu
 Lần đầu mở app, người mua thấy 4 trang giới thiệu. Mỗi trang có hình minh họa ở trên, bên dưới là tiêu đề và mô tả. **Chữ do app tự vẽ, trong file Rive không có chữ.** Hình hiển thị trong khung tỷ lệ 360:300, chiều ngang co giãn theo màn hình (khoảng 328–520 pt).
@@ -19,14 +19,16 @@ Lần đầu mở app, người mua thấy 4 trang giới thiệu. Mỗi trang c
   - Kích thước **360 × 300**, nền trong suốt.
   - Nội dung chính nằm trong vùng an toàn **320 × 260** ở giữa.
 
-## State machine (mỗi artboard một cái giống nhau)
-- Tên: **`Main`**. Chỉ cần một layer.
-- Input: **`active`**, kiểu boolean, mặc định `false`.
+## View Model và state machine (mỗi artboard giống nhau)
+App điều khiển bằng **Data Binding**, không dùng input của state machine (bản runtime hiện tại đã đánh dấu input là cũ).
+- **View Model** tên **`Onboarding`**, có một property **`active`**, kiểu boolean, mặc định `false`.
+- Gán `Onboarding` làm **view model mặc định** của cả 4 artboard (Data tab → chọn artboard → View Model). Instance mặc định phải tick **exported**, nếu không app không tìm thấy.
+- State machine tên **`Main`**, chỉ cần một layer. Các transition chạy theo property `active` đã bind (điều kiện dùng `Onboarding/active`, không tạo input riêng).
 - Hành vi:
   - `active = false`: đứng yên ở tư thế đầu (pose 0). Đây là hình người dùng thấy khi lướt qua trang.
   - `active = true`: chạy **`intro`** một lần (0,8–1,2 s), xong chuyển sang **`idle`** lặp liên tục (2–4 s mỗi vòng, chuyển động nhẹ, nối vòng không bị giật).
   - Chuyển từ `true` về `false`: quay lại pose 0, tức thì hoặc trong khoảng 150 ms.
-- App bật `active = true` khi trang hiện ra, và tắt khi người dùng lướt sang trang khác. Mỗi lần quay lại trang, intro chạy lại.
+- App đặt `active = true` khi trang hiện ra, và `false` khi người dùng lướt sang trang khác. Mỗi lần quay lại trang, intro chạy lại.
 
 ## Phong cách
 - Phẳng, góc bo tròn, nét viền khoảng 3 px màu ink, không gradient nặng, không đổ bóng thật. Nhìn ấm và gọn, hợp với app đồ ăn.
@@ -82,7 +84,7 @@ Lần đầu mở app, người mua thấy 4 trang giới thiệu. Mỗi trang c
 
 ## Checklist trước khi gửi
 - [ ] Tên file `onboarding.riv`. Bốn artboard `Discover`, `Reserve`, `Pickup`, `Cancel` có kích thước 360×300.
-- [ ] Mỗi artboard có state machine `Main` với boolean `active`. Pose 0 đứng yên khi `active` là false.
+- [ ] Mỗi artboard có view model mặc định `Onboarding` (instance exported) với boolean `active`, và state machine `Main` chạy theo property đó. Pose 0 đứng yên khi `active` là false.
 - [ ] Intro dưới 1,2 s; idle lặp không bị giật.
 - [ ] Không có chữ, ảnh bitmap, font hay âm thanh. Nặng dưới 300 KB.
 - [ ] Chỉ dùng màu trong bảng.
@@ -90,4 +92,4 @@ Lần đầu mở app, người mua thấy 4 trang giới thiệu. Mỗi trang c
 ## Bên app làm gì
 - File đặt ở `assets/rive/onboarding.riv`.
 - Khi chưa có file, khi lỗi, hoặc khi máy bật "giảm chuyển động", app hiện một hình tĩnh thay thế. Designer không cần làm bản tĩnh riêng.
-- Nếu tên artboard, state machine hoặc input không khớp spec, bản debug sẽ ghi ra log danh sách tên có trong file để đối chiếu.
+- Nếu tên artboard, state machine, view model hoặc property không khớp spec, bản debug sẽ ghi ra log danh sách artboard, state machine và property của view model có trong file để đối chiếu.
