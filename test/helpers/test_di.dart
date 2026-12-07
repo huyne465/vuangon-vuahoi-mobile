@@ -1,4 +1,6 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:vuangon_vuahoi/features/catalog/presentation/widgets/bag_image.dart';
 import 'package:vuangon_vuahoi/core/di/injection.dart';
 import 'package:vuangon_vuahoi/features/auth/data/datasources/auth_remote_datasource.dart';
 
@@ -12,6 +14,8 @@ import 'fake_http_adapter.dart';
 /// repositories, with [FakeHttpAdapter] standing in for the network and
 /// [FakeAuthDataSource] for Supabase Auth (signed out; reach it with [fakeAuth]).
 Future<FakeHttpAdapter> useFakeApi([Object? Function(RequestOptions options)? respond]) async {
+  // No sockets or disk cache in widget tests: bag photos show the placeholder.
+  BagImage.testBuilder = (_) => const ColoredBox(color: Colors.grey);
   await sl.reset();
   initDependencies(baseUrl: 'https://api.test');
   sl.unregister<AuthRemoteDataSource>();
