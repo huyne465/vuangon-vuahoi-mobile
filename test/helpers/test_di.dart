@@ -2,7 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:vuangon_vuahoi/core/di/injection.dart';
 import 'package:vuangon_vuahoi/features/auth/data/datasources/auth_remote_datasource.dart';
 
+import 'package:vuangon_vuahoi/features/reservations/domain/pickup_reminders.dart';
+
 import 'fake_auth_datasource.dart';
+import 'fake_pickup_reminders.dart';
 import 'fake_http_adapter.dart';
 
 /// A fresh DI graph for one test: real Dio, interceptors, datasources and
@@ -13,9 +16,13 @@ Future<FakeHttpAdapter> useFakeApi([Object? Function(RequestOptions options)? re
   initDependencies(baseUrl: 'https://api.test');
   sl.unregister<AuthRemoteDataSource>();
   sl.registerSingleton<AuthRemoteDataSource>(FakeAuthDataSource());
+  sl.unregister<PickupReminders>();
+  sl.registerSingleton<PickupReminders>(FakePickupReminders());
   final adapter = FakeHttpAdapter(respond);
   sl<Dio>().httpClientAdapter = adapter;
   return adapter;
 }
 
 FakeAuthDataSource get fakeAuth => sl<AuthRemoteDataSource>() as FakeAuthDataSource;
+
+FakePickupReminders get fakeReminders => sl<PickupReminders>() as FakePickupReminders;

@@ -3,10 +3,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/constants/routes/app_router.dart';
+import 'core/constants/routes/app_routes.dart';
 import 'core/constants/themes/app_theme.dart';
+import 'core/abstracts/base_usecase.dart';
 import 'core/di/injection.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/bloc/auth_event.dart';
+import 'features/auth/presentation/bloc/auth_state.dart';
+import 'features/reservations/domain/pickup_reminders.dart';
+import 'features/reservations/domain/usecases/reservation_usecases.dart';
 
 /// Expects `initDependencies()` to have run (main.dart, or `useFakeApi` in tests).
 class VnvhApp extends StatefulWidget {
@@ -20,6 +25,17 @@ class _VnvhAppState extends State<VnvhApp> {
   late final GoRouter _router = buildRouter();
 
   @override
+  void initState() {
+    super.initState();
+    // Tapping a reminder opens its ticket (after the first frame when it launched the app).
+    sl<PickupReminders>().init((id) {
+      WidgetsBinding.instance
+        ..addPostFrameCallback((_) => _router.push(AppRoutes.ticket(id)))
+        ..scheduleFrame(); // an idle app draws no frame on its own
+    });
+  }
+
+  @override
   void dispose() {
     _router.dispose();
     super.dispose();
@@ -30,11 +46,21 @@ class _VnvhAppState extends State<VnvhApp> {
   Widget build(BuildContext context) => BlocProvider(
         lazy: false, // restore the saved session at launch, not when a screen first asks
         create: (_) => sl<AuthBloc>()..add(const AuthStarted()),
-        child: MaterialApp.router(
-          title: 'Vừa Ngon Vừa Hời',
-          theme: buildTheme(),
-          routerConfig: _router,
-          debugShowCheckedModeBanner: false,
+        child: BlocListener<AuthBloc, AuthState>(
+          listenWhen: (before, now) => before.session != now.session,
+          // Signed out: another account must not get this one's reminders. Signed in (also at launch):
+          // loading the tickets re-syncs the reminders, so they stay right after a reinstall or a new phone.
+          listener: (_, auth) => auth.session == AuthSession.signedIn
+              ? sl<GetMyReservationsUsecase>()(const NoParams())
+              : auth.session == AuthSession.signedOut
+                  ? sl<PickupReminders>().cancelAll()
+                  : null,
+          child: MaterialApp.router(
+            title: 'Vừa Ngon Vừa Hời',
+            theme: buildTheme(),
+            routerConfig: _router,
+            debugShowCheckedModeBanner: false,
+          ),
         ),
       );
 }

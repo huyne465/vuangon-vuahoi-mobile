@@ -19,7 +19,9 @@ import '../../features/catalog/domain/usecases/get_bags_usecase.dart';
 import '../../features/catalog/presentation/bloc/bag_detail_bloc.dart';
 import '../../features/catalog/presentation/bloc/discover_bloc.dart';
 import '../../features/reservations/data/datasources/reservation_remote_datasource.dart';
+import '../../features/reservations/data/pickup_reminders_plugin.dart';
 import '../../features/reservations/data/repositories/reservation_repository_impl.dart';
+import '../../features/reservations/domain/pickup_reminders.dart';
 import '../../features/reservations/domain/repositories/reservation_repository.dart';
 import '../../features/reservations/domain/entities/reservation.dart';
 import '../../features/reservations/domain/usecases/reservation_usecases.dart';
@@ -72,8 +74,9 @@ void initDependencies({String baseUrl = apiBaseUrl}) {
   );
 
   // Reservations
+  sl.registerLazySingleton<PickupReminders>(() => PluginPickupReminders());
   sl.registerLazySingleton(() => ReservationRemoteDataSource(sl()));
-  sl.registerLazySingleton<ReservationRepository>(() => ReservationRepositoryImpl(remote: sl()));
+  sl.registerLazySingleton<ReservationRepository>(() => ReservationRepositoryImpl(remote: sl(), reminders: sl()));
   sl.registerLazySingleton(() => ReserveBagUsecase(sl()));
   sl.registerLazySingleton(() => GetMyReservationsUsecase(sl()));
   sl.registerLazySingleton(() => GetReservationUsecase(sl()));
