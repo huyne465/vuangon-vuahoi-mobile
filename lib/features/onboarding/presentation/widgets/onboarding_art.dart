@@ -1,11 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:rive/rive.dart' as rive;
 
-import '../../../../core/constants/themes/app_theme.dart';
 import '../../../../core/logging/app_logger.dart';
+import 'onboarding_demo.dart';
 
 /// One per onboarding page; [artboard] is its Rive artboard name in assets/rive/onboarding.riv.
 enum OnboardingScene {
@@ -19,8 +18,9 @@ enum OnboardingScene {
   final IconData icon;
 }
 
-/// The picture above an onboarding page: the scene's Rive artboard, or a static icon whenever Rive
-/// cannot show it (no [file], reduced motion, or the file does not match docs/onboarding-rive-spec.md).
+/// The picture above an onboarding page: the scene's Rive artboard, or the mini-app demo whenever Rive
+/// cannot show it (no [file], reduced motion, or the file does not match docs/onboarding-rive-spec.md): then
+/// [OnboardingDemo], a mini animated version of the app's own screens.
 class OnboardingArt extends StatefulWidget {
   const OnboardingArt(this.scene, {super.key, this.file, this.active = true});
   final OnboardingScene scene;
@@ -120,14 +120,7 @@ class _OnboardingArtState extends State<OnboardingArt> {
         aspectRatio: 360 / 300,
         child: c != null && !reduce
             ? rive.RiveWidget(controller: c, fit: rive.Fit.contain)
-            : Center(
-                child: Container(
-                  width: 160.r,
-                  height: 160.r,
-                  decoration: const BoxDecoration(color: AppColors.soft, shape: BoxShape.circle),
-                  child: Icon(widget.scene.icon, size: 84.r, color: AppColors.primaryStrong),
-                ),
-              ),
+            : OnboardingDemo(widget.scene, active: widget.active),
       ),
     );
   }

@@ -65,6 +65,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/rive/
+    - assets/onboarding/
     - assets/brand/icon-foreground.png
     - assets/fonts/OFL-BeVietnamPro.txt
     - assets/fonts/OFL-BricolageGrotesque.txt

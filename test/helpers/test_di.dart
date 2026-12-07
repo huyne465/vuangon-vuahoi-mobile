@@ -5,6 +5,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vuangon_vuahoi/features/onboarding/data/onboarding_seen.dart';
 import 'package:vuangon_vuahoi/features/onboarding/presentation/widgets/onboarding_art.dart';
+import 'package:vuangon_vuahoi/features/onboarding/presentation/widgets/onboarding_demo.dart';
 import 'package:vuangon_vuahoi/core/location/device_location.dart';
 import 'package:vuangon_vuahoi/core/media/photo_picker.dart';
 import 'package:vuangon_vuahoi/features/catalog/presentation/widgets/bag_image.dart';
@@ -31,6 +32,7 @@ final mainList = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirectio
 Future<FakeHttpAdapter> useFakeApi([Object? Function(RequestOptions options)? respond]) async {
   // No sockets or disk cache in widget tests: bag photos show the placeholder.
   OnboardingArt.riveEnabled = false; // the native Rive runtime stays out of widget tests
+  OnboardingDemo.loop = false; // the onboarding demo plays once, so pumpAndSettle ends
   BagImage.testBuilder = (_) => const ColoredBox(color: Colors.grey);
   // No platform web view in tests: VNPay is a button that "finishes" by heading to the return URL.
   PaymentWebView.testBuilder = (_, onReturn) =>
