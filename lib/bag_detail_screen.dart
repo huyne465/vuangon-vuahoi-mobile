@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'catalog.dart';
 import 'discover_screen.dart';
-import 'theme.dart';
+import 'core/constants/themes/app_theme.dart';
 
 /// Shows [initial] (from the list) at once, then refreshes stock and availability from the API.
 class BagDetailScreen extends StatefulWidget {

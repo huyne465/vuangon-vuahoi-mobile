@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'catalog.dart';
-import 'theme.dart';
+import 'core/constants/themes/app_theme.dart';
 
 const _tabular = [FontFeature.tabularFigures()];
 
