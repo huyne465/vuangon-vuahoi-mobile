@@ -40,6 +40,7 @@ class _OnboardingArtState extends State<OnboardingArt> {
   rive.RiveWidgetController? _controller;
   rive.ViewModelInstance? _vmi;
   rive.ViewModelInstanceBoolean? _active;
+  rive.File? _tried; // a file that did not match the spec is not retried (and logged) on every rebuild
 
   @override
   void didChangeDependencies() {
@@ -50,7 +51,12 @@ class _OnboardingArtState extends State<OnboardingArt> {
   // The file may arrive after the first build, or reduced motion may be switched off later.
   void _maybeOpen() {
     final file = widget.file;
-    if (_controller == null && file != null && OnboardingArt.riveEnabled && !MediaQuery.disableAnimationsOf(context)) {
+    if (_controller == null &&
+        file != null &&
+        file != _tried &&
+        OnboardingArt.riveEnabled &&
+        !MediaQuery.disableAnimationsOf(context)) {
+      _tried = file;
       _open(file);
     }
   }
