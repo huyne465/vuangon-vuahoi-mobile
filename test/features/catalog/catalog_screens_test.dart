@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,9 +9,10 @@ import '../../helpers/catalog_fixtures.dart';
 import '../../helpers/fake_http_adapter.dart';
 import '../../helpers/test_di.dart';
 
-/// Render at a common phone size (360×800 logical px) instead of the 800×600 test default.
+/// Render at a common phone width (360 logical px) instead of the 800×600 test default.
+/// Tall (1600 dp), because the Discover header is long and would push the first card off a 800 dp screen.
 void usePhoneScreen(WidgetTester tester) {
-  tester.view.physicalSize = const Size(1080, 2400);
+  tester.view.physicalSize = const Size(1080, 4800);
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
 }
@@ -20,7 +23,9 @@ void main() {
 
   group('Khám phá', () {
     testWidgets("lists today's bags with stock, pickup time and prices", (tester) async {
-      usePhoneScreen(tester);
+      tester.view.physicalSize = const Size(1080, 4800); // tall: the header pushes the second card past 800 dp
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
       await useFakeApi(fakeCatalogApi([bread, lastOne]));
       await tester.pumpWidget(const VnvhApp());
       await tester.pumpAndSettle();
@@ -31,7 +36,7 @@ void main() {
       expect(find.text('Nhận 19:00–21:00'), findsNWidgets(2));
       expect(find.text('29.000đ'), findsNWidgets(2));
       expect(find.text('70.000đ'), findsNWidgets(2));
-      expect(find.text('Hôm nay · 2 túi đang mở'), findsOneWidget);
+      expect(find.text('2 túi đang mở'), findsOneWidget);
     });
 
     testWidgets('the price sits at the right edge of the card', (tester) async {
@@ -92,6 +97,41 @@ void main() {
       await tester.tap(find.descendant(of: find.widgetWithText(InputChip, 'Bánh'), matching: find.byIcon(Icons.close)));
       await tester.pumpAndSettle();
       expect(api.last.uri.queryParameters, {'sort': 'price_asc'});
+    });
+
+    testWidgets('category tiles filter the list and the sheet shows the same pick', (tester) async {
+      usePhoneScreen(tester);
+      final api = await useFakeApi(fakeCatalogApi([bread]));
+      await tester.pumpWidget(const VnvhApp());
+      await tester.pumpAndSettle();
+
+      Finder tile(String label) => find.bySemanticsLabel(RegExp('^$label\$')).last; // the active-filter chip says the same
+      expect(tester.getSemantics(tile('Tất cả')).flagsCollection.isSelected, Tristate.isTrue);
+      await tester.tap(tile('Bánh'));
+      await tester.pumpAndSettle();
+
+      expect(api.last.uri.queryParameters, {'category': 'bakery'});
+      expect(tester.getSemantics(tile('Bánh')).flagsCollection.isSelected, Tristate.isTrue);
+      expect(tester.getSize(tile('Bánh')).height, greaterThanOrEqualTo(48));
+      await tester.tap(find.byTooltip('Bộ lọc'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Bánh')).selected, isTrue);
+    });
+
+    testWidgets('a bag shows what it saves on the photo, and the header fits a small phone', (tester) async {
+      tester.view.physicalSize = const Size(640, 1136); // 320×568
+      tester.view.devicePixelRatio = 2.0;
+      tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await useFakeApi(fakeCatalogApi([bread]));
+      await tester.pumpWidget(const VnvhApp());
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(ListView).first, const Offset(0, -900)); // past the header
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tiết kiệm 41.000đ'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('the list fits a large phone', (tester) async {
@@ -197,7 +237,9 @@ void main() {
       await tester.pumpWidget(const VnvhApp());
       await tester.pumpAndSettle();
 
-      // Large text pushes the name below the fold; the stock badge at the top of the card still opens it.
+      // Large text pushes the card below the fold; scroll to the stock badge at its top and open it.
+      await tester.drag(find.byType(ListView).first, const Offset(0, -900)); // past the header
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Còn 6 túi'));
       await tester.pumpAndSettle();
 
