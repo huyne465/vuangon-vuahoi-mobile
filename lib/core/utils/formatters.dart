@@ -25,16 +25,17 @@ String vnPhone(String e164) {
   return m == null ? e164 : '0${m[1]} ${m[2]} ${m[3]}';
 }
 
+/// The Vietnam calendar day of [t], as a UTC midnight (compare with `==`).
+DateTime vnDate(DateTime t) {
+  final vn = t.toUtc().add(const Duration(hours: 7));
+  return DateTime.utc(vn.year, vn.month, vn.day);
+}
+
 /// "Hôm nay", "Ngày mai" or "08/12": the Vietnam calendar day of [t], as seen on [now].
 String vnDay(DateTime t, {DateTime? now}) {
-  DateTime day(DateTime d) {
-    final vn = d.toUtc().add(const Duration(hours: 7));
-    return DateTime.utc(vn.year, vn.month, vn.day);
-  }
-
-  final days = day(t).difference(day(now ?? DateTime.now())).inDays;
+  final days = vnDate(t).difference(vnDate(now ?? DateTime.now())).inDays;
   if (days == 0) return 'Hôm nay';
   if (days == 1) return 'Ngày mai';
-  final vn = day(t);
+  final vn = vnDate(t);
   return '${vn.day.toString().padLeft(2, '0')}/${vn.month.toString().padLeft(2, '0')}';
 }

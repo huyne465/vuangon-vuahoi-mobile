@@ -65,6 +65,8 @@ void main() {
     fakeAuth.token = 'saved-session';
     await openTickets(tester);
 
+    // Today's stamp card leads the list (its count is covered in daily_pass_test.dart).
+    expect(tester.getTopLeft(find.text('THẺ TÚI HÔM NAY')).dy, lessThan(tester.getTopLeft(find.text('Sắp tới')).dy));
     expect(tester.getTopLeft(find.text('Sắp tới')).dy, lessThan(tester.getTopLeft(find.text('Đã qua')).dy));
     expect(find.text('Đã hủy'), findsOneWidget);
 
@@ -272,6 +274,8 @@ void main() {
     await openTickets(tester);
     expect(tester.takeException(), isNull);
 
+    // Below today's stamp card on a phone this small: scroll the lazy list until the ticket is built.
+    await tester.scrollUntilVisible(find.text('Đã giữ'), 200, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Đã giữ'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

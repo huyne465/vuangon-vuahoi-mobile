@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/utils/formatters.dart';
 import '../../../catalog/domain/entities/bag.dart';
 
 /// Bags held for the buyer, paid at the store on pickup. Prices are whole VND.
@@ -74,3 +75,12 @@ class Reservation extends Equatable {
         pickupStart, pickupEnd, bagId, bagName, imageMd, store,
       ];
 }
+
+/// Most bags one buyer may hold on one Vietnam day (the API answers DAILY_QUOTA_EXCEEDED past it).
+const maxBagsPerDay = 3;
+
+/// Bags counted against today's limit, the way the API counts them: held, awaiting payment, picked up or
+/// missed (not cancelled, expired or refunded), on tickets whose pickup day is today in Vietnam.
+int bagsHeldToday(Iterable<Reservation> tickets, DateTime now) => tickets
+    .where((r) => (r.isReserved || r.isPendingPayment || r.isPickedUp || r.isNoShow) && vnDate(r.pickupStart) == vnDate(now))
+    .fold(0, (sum, r) => sum + r.quantity);

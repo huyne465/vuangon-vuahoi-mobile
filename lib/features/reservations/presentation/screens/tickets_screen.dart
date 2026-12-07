@@ -14,6 +14,7 @@ import '../../domain/entities/reservation.dart';
 import '../bloc/tickets_bloc.dart';
 import '../reservation_labels.dart';
 import '../reservation_placeholder.dart';
+import '../widgets/daily_pass_card.dart';
 
 /// "Vé của tôi" tab: tickets still to pick up first (soonest on top), then the rest.
 class TicketsScreen extends StatelessWidget {
@@ -78,6 +79,7 @@ class TicketsScreen extends StatelessWidget {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
                   children: [
+                    DailyPassCard(held: bagsHeldToday(items, now)),
                     if (upcoming.isNotEmpty) ...[
                       const _SectionTitle('Sắp tới'),
                       for (final r in upcoming) _TicketCard(r, now: now),
