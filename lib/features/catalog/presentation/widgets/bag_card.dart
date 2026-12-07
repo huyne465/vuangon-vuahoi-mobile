@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/constants/themes/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
@@ -17,12 +18,12 @@ class BagCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final store = bag.store.district == null ? bag.store.name : '${bag.store.name} · ${bag.store.district}';
     return Card(
-      margin: const EdgeInsets.only(bottom: 16),
+      margin: EdgeInsets.only(bottom: 16.h),
       elevation: 0,
       color: Colors.white,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(16.r),
         side: const BorderSide(color: AppColors.line),
       ),
       child: InkWell(
@@ -41,7 +42,7 @@ class BagCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 16.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -51,14 +52,14 @@ class BagCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: text.bodySmall?.copyWith(color: AppColors.muted),
                   ),
-                  const SizedBox(height: 2),
+                  SizedBox(height: 2.h),
                   Text(
                     bag.name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: AppColors.ink),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12.h),
                   // Wrap, not Row: with large text the price drops under the pickup time instead of overflowing.
                   // Full width, or Wrap shrinks to its children and spaceBetween has nothing to spread.
                   SizedBox(
@@ -66,14 +67,14 @@ class BagCard extends StatelessWidget {
                     child: Wrap(
                       alignment: WrapAlignment.spaceBetween,
                       crossAxisAlignment: WrapCrossAlignment.end,
-                      spacing: 12,
-                      runSpacing: 8,
+                      spacing: 12.w,
+                      runSpacing: 8.h,
                       children: [
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.schedule, size: 16, color: AppColors.muted),
-                            const SizedBox(width: 6),
+                            Icon(Icons.schedule, size: 16.r, color: AppColors.muted),
+                            SizedBox(width: 6.w),
                             Flexible(
                               child: Text(
                                 'Nhận ${vnRange(bag.pickupStart, bag.pickupEnd)}',

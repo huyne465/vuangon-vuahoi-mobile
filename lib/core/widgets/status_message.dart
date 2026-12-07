@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../constants/themes/app_theme.dart';
 import '../error/failures.dart';
@@ -21,14 +22,14 @@ class StatusMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.only(top: 72),
+      padding: EdgeInsets.only(top: 72.h),
       child: Column(children: [
-        Icon(icon, size: 40, color: AppColors.muted),
-        const SizedBox(height: 16),
+        Icon(icon, size: 40.r, color: AppColors.muted),
+        SizedBox(height: 16.h),
         Text(title, textAlign: TextAlign.center, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-        const SizedBox(height: 6),
+        SizedBox(height: 6.h),
         Text(body, textAlign: TextAlign.center, style: text.bodyMedium?.copyWith(color: AppColors.muted)),
-        if (action != null) ...[const SizedBox(height: 16), action!],
+        if (action != null) ...[SizedBox(height: 16.h), action!],
       ]),
     );
   }

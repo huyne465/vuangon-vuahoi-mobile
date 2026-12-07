@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/constants/themes/app_theme.dart';
@@ -14,9 +15,9 @@ class BagImage extends StatelessWidget {
   @visibleForTesting
   static Widget Function(String url)? testBuilder;
 
-  static const _fallback = ColoredBox(
+  Widget get _fallback => ColoredBox(
     color: AppColors.soft,
-    child: Center(child: Icon(Icons.shopping_bag_outlined, size: 40, color: AppColors.primary)),
+    child: Center(child: Icon(Icons.shopping_bag_outlined, size: 40.r, color: AppColors.primary)),
   );
 
   @override

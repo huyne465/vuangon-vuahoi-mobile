@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../../../core/utils/responsive.dart';
 
 /// A failed request, said right under the button that sent it.
 class FormError extends StatelessWidget {
@@ -9,10 +11,10 @@ class FormError extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.error;
     return Padding(
-      padding: const EdgeInsets.only(top: 12),
+      padding: EdgeInsets.only(top: 12.h),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(Icons.error_outline, size: 18, color: color),
-        const SizedBox(width: 8),
+        Icon(Icons.error_outline, size: 18.r, color: color),
+        SizedBox(width: 8.w),
         Expanded(child: Text(message, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: color))),
       ]),
     );
@@ -29,9 +31,9 @@ class SubmitButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FilledButton(
         onPressed: busy ? null : onPressed,
-        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+        style: FilledButton.styleFrom(minimumSize: Size.fromHeight(buttonHeight(52))),
         child: busy
-            ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+            ? SizedBox.square(dimension: 20.r, child: CircularProgressIndicator(strokeWidth: 2))
             : Text(label),
       );
 }

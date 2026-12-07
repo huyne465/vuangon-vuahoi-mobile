@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../domain/entities/bag_query.dart';
 import '../catalog_labels.dart';
+import '../../../../core/utils/responsive.dart';
 
 /// Opens the filter sheet. Returns the picked (category, sort), or null if dismissed.
 Future<(String?, BagSort)?> showFilterSheet(BuildContext context, BagQuery current) =>
@@ -30,17 +32,17 @@ class _FilterSheetState extends State<_FilterSheet> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     Widget heading(String label) => Padding(
-          padding: const EdgeInsets.only(top: 20, bottom: 8),
+          padding: EdgeInsets.only(top: 20.h, bottom: 8.h),
           child: Text(label, style: text.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
         );
     return SafeArea(
       // Scrolls when large text or a short screen makes the chips taller than the sheet.
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        padding: EdgeInsets.fromLTRB(16.w, 0.h, 16.w, 16.h),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('Bộ lọc', style: text.titleLarge),
           heading('Loại túi'),
-          Wrap(spacing: 8, runSpacing: 8, children: [
+          Wrap(spacing: 8.w, runSpacing: 8.h, children: [
             ChoiceChip(
               label: const Text('Tất cả'),
               selected: _category == null,
@@ -54,7 +56,7 @@ class _FilterSheetState extends State<_FilterSheet> {
               ),
           ]),
           heading('Sắp xếp'),
-          Wrap(spacing: 8, runSpacing: 8, children: [
+          Wrap(spacing: 8.w, runSpacing: 8.h, children: [
             for (final sort in BagSort.values)
               ChoiceChip(
                 label: Text(sort.label),
@@ -62,7 +64,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                 onSelected: (_) => setState(() => _sort = sort),
               ),
           ]),
-          const SizedBox(height: 24),
+          SizedBox(height: 24.h),
           Row(children: [
             TextButton(
               onPressed: () => setState(() {
@@ -71,11 +73,11 @@ class _FilterSheetState extends State<_FilterSheet> {
               }),
               child: const Text('Đặt lại'),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: 8.w),
             Expanded(
               child: FilledButton(
                 onPressed: () => Navigator.pop(context, (_category, _sort)),
-                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                style: FilledButton.styleFrom(minimumSize: Size.fromHeight(buttonHeight(48))),
                 child: const Text('Xem kết quả'),
               ),
             ),

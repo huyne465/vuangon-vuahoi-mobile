@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -14,7 +15,7 @@ class EditProfileScreen extends StatelessWidget {
     final profile = context.select<AuthBloc, Profile?>((bloc) => bloc.state.me?.profile);
     return Scaffold(
       appBar: AppBar(title: const Text('Sửa thông tin')),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 24, 16, 32), children: [
+      body: ListView(padding: EdgeInsets.fromLTRB(16.w, 24.h, 16.w, 32.h), children: [
         ProfileForm(initial: profile, onSaved: () => context.pop()),
       ]),
     );

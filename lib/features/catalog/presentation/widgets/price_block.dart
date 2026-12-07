@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/constants/themes/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
@@ -25,11 +26,11 @@ class PriceBlock extends StatelessWidget {
         ),
       ),
       // Wrap, not Row: with large text the price drops under the badge instead of overflowing.
-      Wrap(alignment: WrapAlignment.end, crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, children: [
+      Wrap(alignment: WrapAlignment.end, crossAxisAlignment: WrapCrossAlignment.center, spacing: 6.w, children: [
         DecoratedBox(
-          decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(6)),
+          decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(6.r)),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
             child: Text('-${bag.discountPercent}%',
                 style: text.labelSmall?.copyWith(color: AppColors.primaryStrong, fontWeight: FontWeight.w700)),
           ),

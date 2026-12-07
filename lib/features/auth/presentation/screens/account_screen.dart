@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -17,6 +18,7 @@ import '../bloc/profile_bloc.dart';
 import '../bloc/sign_in_bloc.dart';
 import '../widgets/profile_form.dart';
 import '../widgets/sign_in_form.dart';
+import '../../../../core/utils/responsive.dart';
 
 /// "Tài khoản" tab: sign in, then name and phone, then the account.
 class AccountScreen extends StatelessWidget {
@@ -66,7 +68,7 @@ class _LoadFailed extends StatelessWidget {
   final String hint;
 
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.symmetric(horizontal: 16), children: [
+  Widget build(BuildContext context) => ListView(padding: EdgeInsets.symmetric(horizontal: 16.w), children: [
         StatusMessage(
           icon: Icons.cloud_off_outlined,
           title: 'Chưa tải được tài khoản',
@@ -76,7 +78,7 @@ class _LoadFailed extends StatelessWidget {
             child: const Text('Thử lại'),
           ),
         ),
-        const SizedBox(height: 24),
+        SizedBox(height: 24.h),
         const _SignOutButton(),
       ]);
 }
@@ -87,16 +89,16 @@ class _FirstProfile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 24, 16, 32), children: [
+    return ListView(padding: EdgeInsets.fromLTRB(16.w, 24.h, 16.w, 32.h), children: [
       Text('Thông tin nhận túi', style: text.headlineSmall),
-      const SizedBox(height: 8),
+      SizedBox(height: 8.h),
       Text(
         'Quán sẽ thấy tên và số điện thoại này khi bạn đến lấy túi.',
         style: text.bodyMedium?.copyWith(color: AppColors.muted),
       ),
-      const SizedBox(height: 24),
+      SizedBox(height: 24.h),
       const ProfileForm(),
-      const SizedBox(height: 24),
+      SizedBox(height: 24.h),
       const _SignOutButton(),
     ]);
   }
@@ -110,27 +112,27 @@ class _Account extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 24, 16, 32), children: [
+    return ListView(padding: EdgeInsets.fromLTRB(16.w, 24.h, 16.w, 32.h), children: [
       Text(profile.fullName, style: text.headlineSmall),
       if (me.email != null) ...[
-        const SizedBox(height: 4),
+        SizedBox(height: 4.h),
         Text(me.email!, style: text.bodyMedium?.copyWith(color: AppColors.muted)),
       ],
-      const SizedBox(height: 24),
+      SizedBox(height: 24.h),
       ListTile(
         contentPadding: EdgeInsets.zero,
         leading: const Icon(Icons.phone_outlined),
         title: Text(vnPhone(profile.phone)),
         subtitle: const Text('Quán gọi số này khi bạn đến lấy túi'),
       ),
-      const SizedBox(height: 8),
+      SizedBox(height: 8.h),
       OutlinedButton.icon(
         onPressed: () => context.push(AppRoutes.editProfile),
-        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+        style: OutlinedButton.styleFrom(minimumSize: Size.fromHeight(buttonHeight(48))),
         icon: const Icon(Icons.edit_outlined),
         label: const Text('Sửa thông tin'),
       ),
-      const SizedBox(height: 40),
+      SizedBox(height: 40.h),
       const _SignOutButton(),
     ]);
   }

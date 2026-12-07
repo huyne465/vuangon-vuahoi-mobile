@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vuangon_vuahoi/app.dart';
 
@@ -45,7 +46,7 @@ void main() {
 
       final cardRight = tester.getTopRight(find.byType(Card)).dx;
       final priceRight = tester.getTopRight(find.text('29.000đ')).dx;
-      expect(cardRight - priceRight, moreOrLessEquals(16, epsilon: 1)); // the card's inner padding
+      expect(cardRight - priceRight, moreOrLessEquals(16.w, epsilon: 1)); // the card's inner padding, scaled to this 600 dp screen
     });
 
     testWidgets('offers a retry when the catalog cannot load', (tester) async {
@@ -91,6 +92,18 @@ void main() {
       await tester.tap(find.descendant(of: find.widgetWithText(InputChip, 'Bánh'), matching: find.byIcon(Icons.close)));
       await tester.pumpAndSettle();
       expect(api.last.uri.queryParameters, {'sort': 'price_asc'});
+    });
+
+    testWidgets('the list fits a large phone', (tester) async {
+      tester.view.physicalSize = const Size(1290, 2796); // 430×932, iPhone Pro Max
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+      await useFakeApi(fakeCatalogApi([bread, lastOne]));
+      await tester.pumpWidget(const VnvhApp());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Túi bánh mì cuối ngày'), findsOneWidget);
+      expect(tester.takeException(), isNull); // no RenderFlex overflow
     });
 
     testWidgets('filter sheet fits a small phone with large text', (tester) async {

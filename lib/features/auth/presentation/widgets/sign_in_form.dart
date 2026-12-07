@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -67,11 +68,11 @@ class _SignInFormState extends State<SignInForm> {
       return Form(
         key: _form,
         child: AutofillGroup(
-          child: ListView(padding: const EdgeInsets.fromLTRB(16, 24, 16, 32), children: [
+          child: ListView(padding: EdgeInsets.fromLTRB(16.w, 24.h, 16.w, 32.h), children: [
             Text(title, style: text.headlineSmall),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             Text(help, style: text.bodyMedium?.copyWith(color: AppColors.muted)),
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
             if (sentTo == null) ...[
               TextFormField(
                 controller: _email,
@@ -85,7 +86,7 @@ class _SignInFormState extends State<SignInForm> {
                 onFieldSubmitted: _usePassword ? null : (_) => _submit(state),
               ),
               if (_usePassword) ...[
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 TextFormField(
                   controller: _password,
                   enabled: !busy,
@@ -109,16 +110,16 @@ class _SignInFormState extends State<SignInForm> {
                 validator: codeError,
                 onFieldSubmitted: (_) => _submit(state),
               ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
             SubmitButton(
               label: sentTo != null || _usePassword ? 'Đăng nhập' : 'Gửi mã',
               busy: busy,
               onPressed: () => _submit(state),
             ),
             if (state.failure != null) FormError(signInError(state.failure!)),
-            const SizedBox(height: 12),
+            SizedBox(height: 12.h),
             if (sentTo != null)
-              Wrap(alignment: WrapAlignment.center, spacing: 8, children: [
+              Wrap(alignment: WrapAlignment.center, spacing: 8.w, children: [
                 TextButton(onPressed: busy ? null : _restart, child: const Text('Đổi email')),
                 TextButton(
                   onPressed: busy ? null : () => context.read<SignInBloc>().add(SignInCodeRequested(sentTo)),

@@ -78,3 +78,28 @@ There is one format, one line per event:
 - Debounce and timing: build the bloc inside `fakeAsync`, or `tester.pump(duration)` in widget tests. Never use real sleeps.
 - Layout: keep a small-phone, text-scale-2 test (`320×568`, `textScaleFactorTestValue = 2`) per screen.
 - The test font is much wider than Be Vietnam Pro. When asserting alignment, use a wide enough test screen.
+
+## Responsive sizing (flutter_screenutil)
+
+`VnvhApp` wraps the app in `ScreenUtilInit(designSize: Size(360, 800), minTextAdapt: true, splitScreenMode: true)`.
+360×800 is the phone the UI was tuned on, so it renders exactly as designed there and scales on other screens.
+
+- **Fonts:** `.sp` lives only in `app_theme.dart` (the text theme, via `_scaled` and `_displayStyle`) and in the rare widget that
+  sets an explicit `fontSize` (the ticket code). Widgets use `Theme.of(context).textTheme`. Never turn off the system text
+  scale: Dynamic Type must keep working on top of `.sp`.
+- **Horizontal** paddings, gaps and widths: `.w`. **Vertical** paddings, gaps and heights: `.h`.
+  **Radii and square sizes** (icons, icon boxes, thumbnails, QR, spinners, `EdgeInsets.all`): `.r`.
+- **Never scale:** 1px hairlines and borders (and the 2px progress-bar slot), aspect ratios, and sizes derived from the
+  real layout width. Touch targets stay at least 48 logical px: use `buttonHeight(52)` (`core/utils/responsive.dart`,
+  `max(48, 52.h)`) for button heights.
+- Dropping `const` where a `.w`/`.h`/`.r` is used is expected (extensions are not constant).
+- Tests use logical sizes (`320×568`, `360×800`, `430×932`) and run through `VnvhApp`, so `ScreenUtilInit` is present.
+  A test that measures a scaled value on another width compares with `16.w`, not `16`.
+
+## Loading
+
+First load with nothing on screen: draw the real widgets with sample data inside `LoadingSkeleton`
+(`core/widgets/loading_skeleton.dart`; sample data like `placeholderBag`, `placeholderTicket`), never a centred spinner.
+Refreshes with data already on screen keep the thin `LinearProgressIndicator` or pull-to-refresh; do not flash a skeleton
+over real data. `BagImage` is cached on disk and decoded at display size; widget tests replace it through `BagImage.testBuilder`
+(set in `useFakeApi`).

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/abstracts/base_state.dart';
@@ -60,7 +61,7 @@ class _ProfileFormState extends State<ProfileForm> {
                   textInputAction: TextInputAction.next,
                   validator: nameError,
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 TextFormField(
                   controller: _phone,
                   enabled: !busy,
@@ -70,7 +71,7 @@ class _ProfileFormState extends State<ProfileForm> {
                   validator: phoneError,
                   onFieldSubmitted: (_) => _submit(),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: 24.h),
                 SubmitButton(label: 'Lưu', busy: busy, onPressed: _submit),
                 if (state.failure != null) FormError('Chưa lưu được. ${failureHint(state.failure!)}'),
               ]),

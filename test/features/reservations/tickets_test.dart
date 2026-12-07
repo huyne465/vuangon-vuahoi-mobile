@@ -195,4 +195,22 @@ void main() {
     await scrollAndTap(tester, find.text('Hủy giữ túi')); // reachable by scrolling
     expect(find.text('Hủy giữ túi?'), findsOneWidget);
   });
+
+  testWidgets('list and ticket fit a large phone', (tester) async {
+    tester.view.physicalSize = const Size(1290, 2796); // 430×932, iPhone Pro Max
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await useFakeApi(fakeMeApi(
+      profile: _profile,
+      fallback: fakeReservationsApi(tickets: [ticketJson()], fallback: fakeCatalogApi([])),
+    ));
+    fakeAuth.token = 'saved-session';
+    await openTickets(tester);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Đã giữ'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(QrImageView), findsOneWidget);
+  });
 }

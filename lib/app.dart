@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -44,23 +45,31 @@ class _VnvhAppState extends State<VnvhApp> {
   @override
   // Who is signed in is app-wide: every screen below can read AuthBloc.
   Widget build(BuildContext context) => BlocProvider(
-        lazy: false, // restore the saved session at launch, not when a screen first asks
-        create: (_) => sl<AuthBloc>()..add(const AuthStarted()),
-        child: BlocListener<AuthBloc, AuthState>(
-          listenWhen: (before, now) => before.session != now.session,
-          // Signed out: another account must not get this one's reminders. Signed in (also at launch):
-          // loading the tickets re-syncs the reminders, so they stay right after a reinstall or a new phone.
-          listener: (_, auth) => auth.session == AuthSession.signedIn
-              ? sl<GetMyReservationsUsecase>()(const NoParams())
-              : auth.session == AuthSession.signedOut
-                  ? sl<PickupReminders>().cancelAll()
-                  : null,
-          child: MaterialApp.router(
-            title: 'Vừa Ngon Vừa Hời',
-            theme: buildTheme(),
-            routerConfig: _router,
-            debugShowCheckedModeBanner: false,
-          ),
+    lazy:
+        false, // restore the saved session at launch, not when a screen first asks
+    create: (_) => sl<AuthBloc>()..add(const AuthStarted()),
+    child: BlocListener<AuthBloc, AuthState>(
+      listenWhen: (before, now) => before.session != now.session,
+      // Signed out: another account must not get this one's reminders. Signed in (also at launch):
+      // loading the tickets re-syncs the reminders, so they stay right after a reinstall or a new phone.
+      listener: (_, auth) => auth.session == AuthSession.signedIn
+          ? sl<GetMyReservationsUsecase>()(const NoParams())
+          : auth.session == AuthSession.signedOut
+          ? sl<PickupReminders>().cancelAll()
+          : null,
+      // 360x800 is the phone the layout was tuned on; sizes scale from there (see AGENTS.md).
+      child: ScreenUtilInit(
+        designSize: const Size(360, 800),
+        minTextAdapt: true,
+        splitScreenMode: true,
+        // The theme reads `.sp`, so it is built here, after ScreenUtil knows the screen.
+        builder: (context, _) => MaterialApp.router(
+          title: 'Vừa Ngon Vừa Hời',
+          theme: buildTheme(),
+          routerConfig: _router,
+          debugShowCheckedModeBanner: false,
         ),
-      );
+      ),
+    ),
+  );
 }

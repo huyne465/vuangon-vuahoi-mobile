@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -22,6 +23,7 @@ import '../bloc/bag_detail_state.dart';
 import '../widgets/bag_image.dart';
 import '../widgets/bag_placeholder.dart';
 import '../widgets/price_block.dart';
+import '../../../../core/utils/responsive.dart';
 
 /// One bag: the list's copy at once, then fresh stock and availability from [BagDetailBloc].
 /// Booking it ([ReserveBloc]) closes this screen and opens the ticket.
@@ -121,7 +123,7 @@ class _Detail extends StatelessWidget {
           expandedHeight: width * 3 / 4,
           backgroundColor: Colors.white,
           leading: Padding(
-            padding: const EdgeInsets.all(8),
+            padding: EdgeInsets.all(8.r),
             child: IconButton.filled(
               tooltip: 'Quay lại',
               style: IconButton.styleFrom(backgroundColor: Colors.white, foregroundColor: AppColors.ink),
@@ -146,14 +148,14 @@ class _Info extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
+      padding: EdgeInsets.fromLTRB(16.w, 20.h, 16.w, 32.h),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(bag.store.name, style: text.bodyMedium?.copyWith(color: AppColors.muted)),
-        const SizedBox(height: 4),
+        SizedBox(height: 4.h),
         Text(bag.name, style: text.headlineSmall),
-        const SizedBox(height: 12),
+        SizedBox(height: 12.h),
         Align(alignment: Alignment.centerLeft, child: PriceBlock(bag: bag, large: true)),
-        const Divider(height: 40),
+        Divider(height: 40.h),
         InfoRow(
           icon: Icons.schedule,
           title: 'Hôm nay, ${vnRange(bag.pickupStart, bag.pickupEnd)}',
@@ -164,9 +166,9 @@ class _Info extends StatelessWidget {
           icon: Icons.shopping_bag_outlined,
           title: bag.quantityLeft == 0 ? 'Đã hết túi' : 'Còn ${bag.quantityLeft} túi',
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: 16.h),
         Text('Trong túi có gì', style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-        const SizedBox(height: 6),
+        SizedBox(height: 6.h),
         Text(
           [
             ?bag.description,
@@ -174,9 +176,9 @@ class _Info extends StatelessWidget {
           ].join(' '),
           style: text.bodyMedium?.copyWith(height: 1.5),
         ),
-        const SizedBox(height: 20),
+        SizedBox(height: 20.h),
         Text('Dị ứng', style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-        const SizedBox(height: 6),
+        SizedBox(height: 6.h),
         Text(
           bag.allergens != null
               ? 'Có thể chứa: ${bag.allergens}.'
@@ -225,11 +227,11 @@ class _ReserveBarState extends State<_ReserveBar> {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+          padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 12.h),
           child: !bag.available
               ? FilledButton(
                   onPressed: null,
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                  style: FilledButton.styleFrom(minimumSize: Size.fromHeight(buttonHeight(52))),
                   child: Text(bag.quantityLeft == 0 ? 'Đã hết túi' : 'Đã hết giờ đặt'),
                 )
               : BlocBuilder<ReserveBloc, ReserveState>(builder: (context, reserve) {
@@ -239,7 +241,7 @@ class _ReserveBarState extends State<_ReserveBar> {
                       'Trả ${formatVnd(bag.salePrice * quantity)} tại quán khi nhận túi',
                       style: text.bodyMedium?.copyWith(color: AppColors.muted),
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8.h),
                     Row(children: [
                       IconButton.outlined(
                         tooltip: 'Bớt một túi',
@@ -247,7 +249,7 @@ class _ReserveBarState extends State<_ReserveBar> {
                         icon: const Icon(Icons.remove),
                       ),
                       SizedBox(
-                        width: 40,
+                        width: 40.w,
                         child: Text('$quantity', textAlign: TextAlign.center, style: text.titleLarge),
                       ),
                       IconButton.outlined(
@@ -255,11 +257,11 @@ class _ReserveBarState extends State<_ReserveBar> {
                         onPressed: busy || quantity >= max ? null : () => setState(() => _quantity = quantity + 1),
                         icon: const Icon(Icons.add),
                       ),
-                      const SizedBox(width: 12),
+                      SizedBox(width: 12.w),
                       Expanded(
                         child: FilledButton(
                           onPressed: busy ? null : () => _reserve(quantity),
-                          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                          style: FilledButton.styleFrom(minimumSize: Size.fromHeight(buttonHeight(52))),
                           child: busy
                               ? const SizedBox.square(
                                   dimension: 22,

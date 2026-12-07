@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/constants/themes/app_theme.dart';
 
@@ -12,10 +13,10 @@ class StockBadge extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: last ? AppColors.primaryStrong : Colors.white,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(999.r),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
         child: Text(
           last ? 'Chỉ còn 1 túi' : 'Còn $quantityLeft túi',
           style: Theme.of(context).textTheme.labelMedium?.copyWith(

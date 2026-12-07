@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -66,7 +67,7 @@ class _SearchBar extends StatelessWidget {
     final bloc = context.read<DiscoverBloc>();
     final query = context.select((DiscoverBloc b) => b.state.query);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: EdgeInsets.fromLTRB(16.w, 0.h, 16.w, 8.h),
       child: Row(children: [
         Expanded(
           child: TextField(
@@ -77,15 +78,15 @@ class _SearchBar extends StatelessWidget {
               prefixIcon: const Icon(Icons.search),
               filled: true,
               fillColor: AppColors.surface,
-              contentPadding: const EdgeInsets.symmetric(vertical: 12),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+              contentPadding: EdgeInsets.symmetric(vertical: 12.h),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide.none),
             ),
           ),
         ),
-        const SizedBox(width: 8),
+        SizedBox(width: 8.w),
         Badge(
           isLabelVisible: query.hasFilters,
-          smallSize: 8,
+          smallSize: 8.r,
           backgroundColor: AppColors.primary,
           child: IconButton.filledTonal(
             tooltip: 'Bộ lọc',
@@ -112,20 +113,20 @@ class _ActiveFilters extends StatelessWidget {
     void apply(String? category, BagSort sort) =>
         context.read<DiscoverBloc>().add(DiscoverFiltersChanged(category: category, sort: sort));
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: EdgeInsets.fromLTRB(16.w, 0.h, 16.w, 8.h),
       child: Align(
         alignment: Alignment.centerLeft,
-        child: Wrap(spacing: 8, children: [
+        child: Wrap(spacing: 8.w, children: [
           if (query.category case final category?)
             InputChip(
               label: Text(categoryLabels[category] ?? category),
-              deleteIcon: const Icon(Icons.close, size: 18),
+              deleteIcon: Icon(Icons.close, size: 18.r),
               onDeleted: () => apply(null, query.sort),
             ),
           if (query.sort != BagSort.soonest)
             InputChip(
               label: Text(query.sort.label),
-              deleteIcon: const Icon(Icons.close, size: 18),
+              deleteIcon: Icon(Icons.close, size: 18.r),
               onDeleted: () => apply(query.category, BagSort.soonest),
             ),
         ]),
@@ -141,7 +142,7 @@ class _Results extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const physics = AlwaysScrollableScrollPhysics(); // pull to refresh works even when short
-    const padding = EdgeInsets.fromLTRB(16, 8, 16, 24);
+    final padding = EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h);
     final bloc = context.read<DiscoverBloc>();
     final bags = state.bags;
 
@@ -194,7 +195,7 @@ class _Results extends StatelessWidget {
       itemCount: bags.length + 1,
       itemBuilder: (context, i) => i == 0
           ? Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: EdgeInsets.only(bottom: 12.h),
               child: Text(
                 'Hôm nay · ${bags.length} túi đang mở',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.muted),

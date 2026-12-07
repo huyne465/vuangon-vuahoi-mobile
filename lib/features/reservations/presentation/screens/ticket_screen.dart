@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -13,6 +14,7 @@ import '../../domain/entities/reservation.dart';
 import '../bloc/ticket_bloc.dart';
 import '../reservation_labels.dart';
 import '../reservation_placeholder.dart';
+import '../../../../core/utils/responsive.dart';
 
 /// One ticket: the QR and backup code to show at the counter, when and where to pick up,
 /// what to pay, and cancelling until pickup starts.
@@ -64,10 +66,10 @@ class _Ticket extends StatelessWidget {
         bottomNavigationBar: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 12.h),
             child: FilledButton.tonal(
               onPressed: () => context.go(AppRoutes.discover),
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+              style: FilledButton.styleFrom(minimumSize: Size.fromHeight(buttonHeight(52))),
               child: const Text('Xem túi khác'),
             ),
           ),
@@ -108,17 +110,17 @@ class _TicketBody extends StatelessWidget {
     final error = Theme.of(context).colorScheme.error;
     // A short page: build all of it (a lazy list would skip what is below the fold).
     return SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 32.h),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Icon(
             r.isCancelled ? Icons.cancel_outlined : Icons.check_circle,
             color: r.isCancelled ? AppColors.muted : AppColors.success,
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: 8.w),
           Expanded(child: Text(r.isCancelled ? 'Đã hủy giữ túi' : 'Đã giữ túi cho bạn', style: text.headlineSmall)),
         ]),
-        const SizedBox(height: 4),
+        SizedBox(height: 4.h),
         Text(
           r.isCancelled
               ? 'Túi đã được mở bán lại cho người khác.'
@@ -126,29 +128,29 @@ class _TicketBody extends StatelessWidget {
           style: text.bodyMedium?.copyWith(color: AppColors.muted),
         ),
         if (r.qrToken case final qr?) ...[
-          const SizedBox(height: 20),
+          SizedBox(height: 20.h),
           DecoratedBox(
-            decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(16)),
+            decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(16.r)),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+              padding: EdgeInsets.symmetric(vertical: 24.h, horizontal: 16.w),
               child: Column(children: [
                 DecoratedBox(
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12.r)),
                   child: QrImageView(
                     data: qr,
-                    size: 208,
-                    padding: const EdgeInsets.all(12),
+                    size: 208.r,
+                    padding: EdgeInsets.all(12.r),
                     semanticsLabel: 'Mã QR nhận túi',
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 Text('Mã dự phòng', style: text.bodyMedium?.copyWith(color: AppColors.muted)),
-                const SizedBox(height: 4),
+                SizedBox(height: 4.h),
                 Text(
                   ticketCode(r.code),
                   semanticsLabel: r.code.split('').join(' '), // read out one character at a time
                   style: text.headlineMedium?.copyWith(
-                    fontSize: 30,
+                    fontSize: 30.sp,
                     letterSpacing: 3,
                     color: AppColors.primaryStrong,
                     fontFeatures: const [FontFeature.tabularFigures()],
@@ -158,11 +160,11 @@ class _TicketBody extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(height: 24),
+        SizedBox(height: 24.h),
         Text(r.bagName, style: text.titleLarge),
-        const SizedBox(height: 2),
+        SizedBox(height: 2.h),
         Text(r.store.name, style: text.bodyMedium?.copyWith(color: AppColors.muted)),
-        const Divider(height: 32),
+        Divider(height: 32.h),
         InfoRow(
           icon: Icons.schedule,
           title: '${vnDay(r.pickupStart, now: now)}, ${vnRange(r.pickupStart, r.pickupEnd)}',
@@ -171,13 +173,13 @@ class _TicketBody extends StatelessWidget {
         InfoRow(icon: Icons.shopping_bag_outlined, title: '${r.quantity} túi'),
         InfoRow(icon: Icons.payments_outlined, title: 'Trả ${formatVnd(r.totalPrice)} tại quán khi nhận túi'),
         if (r.canCancel(now)) ...[
-          const SizedBox(height: 8),
+          SizedBox(height: 8.h),
           Center(
             child: TextButton.icon(
               onPressed: cancelling ? null : () => _confirmCancel(context),
               style: TextButton.styleFrom(foregroundColor: error),
               icon: cancelling
-                  ? SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2, color: error))
+                  ? SizedBox.square(dimension: 18.r, child: CircularProgressIndicator(strokeWidth: 2, color: error))
                   : const Icon(Icons.close),
               label: const Text('Hủy giữ túi'),
             ),
