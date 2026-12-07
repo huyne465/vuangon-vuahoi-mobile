@@ -46,7 +46,8 @@ void main() {
     await tester.tap(find.text('Túi bánh mì cuối ngày'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Thanh toán online 29.000đ, giữ chỗ 10 phút'), findsOneWidget);
+    expect(find.text('Thanh toán online'), findsOneWidget);
+    expect(find.text('Thanh toán online qua VNPay để giữ chỗ'), findsOneWidget);
     await tester.tap(find.text('Thanh toán'));
     await tester.pumpAndSettle();
 
@@ -122,7 +123,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Đặt giữ 0đ'), findsOneWidget);
-    expect(find.text('Trả 29.000đ tại quán khi nhận túi'), findsOneWidget);
+    expect(find.text('Thanh toán tại quán'), findsOneWidget);
+    expect(find.text('Thanh toán tại cửa hàng khi nhận túi · Không thu tiền trước'), findsOneWidget);
   });
 
   testWidgets('the payment result fits a small phone with large text', (tester) async {

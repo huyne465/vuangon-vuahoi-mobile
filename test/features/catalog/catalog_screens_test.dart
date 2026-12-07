@@ -181,7 +181,7 @@ void main() {
       await tester.tap(find.text('Túi bánh mì cuối ngày'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Hôm nay, 19:00–21:00'), findsOneWidget);
+      expect(find.text('19:00 – 21:00'), findsOneWidget);
       expect(find.text('Nhận đặt đến 18:45'), findsOneWidget);
       expect(find.text('42 Lê Thánh Tôn, Phường Sài Gòn, Quận 1'), findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing); // detail sits above the tabs
@@ -202,7 +202,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull); // no RenderFlex overflow
-      expect(find.text('Đặt giữ 0đ'), findsOneWidget); // quantity picker and button fit side by side
+      expect(find.text('Đặt giữ 0đ'), findsOneWidget); // total and button stack at large text
     });
 
     testWidgets('a bag removed since the list loaded says so and leads back', (tester) async {
@@ -232,7 +232,7 @@ void main() {
       await tester.tap(find.text('Túi bánh mì cuối ngày'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Hôm nay, 19:00–21:00'), findsOneWidget);
+      expect(find.text('19:00 – 21:00'), findsOneWidget);
       expect(find.text('Chưa cập nhật được túi này. Kiểm tra kết nối mạng rồi thử lại.'), findsOneWidget);
     });
   });

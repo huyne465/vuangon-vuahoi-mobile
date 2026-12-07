@@ -117,7 +117,7 @@ void main() {
 
       await tester.tap(find.text('Túi thứ hai'));
       await tester.pumpAndSettle();
-      expect(find.text('Hôm nay, 19:00–21:00'), findsOneWidget); // bag detail
+      expect(find.text('19:00 – 21:00'), findsOneWidget); // bag detail
     });
 
     testWidgets('without permission the map still works and explains', (tester) async {

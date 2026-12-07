@@ -10,6 +10,10 @@ import '../../../../core/constants/routes/app_routes.dart';
 import '../../../../core/constants/themes/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/info_row.dart';
+import '../../../../core/widgets/key_value_row.dart';
+import '../../../../core/widgets/note_box.dart';
+import '../../../../core/widgets/pill.dart';
+import '../../../../core/widgets/press_scale.dart';
 import '../../../../core/widgets/loading_skeleton.dart';
 import '../../../../core/widgets/status_message.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
@@ -23,6 +27,7 @@ import '../../domain/entities/bag.dart';
 import '../bloc/bag_detail_bloc.dart';
 import '../bloc/bag_detail_event.dart';
 import '../bloc/bag_detail_state.dart';
+import '../catalog_labels.dart';
 import '../widgets/bag_image.dart';
 import '../widgets/bag_placeholder.dart';
 import '../widgets/directions_button.dart';
@@ -87,7 +92,7 @@ class _BagDetail extends StatelessWidget {
                 ? LoadingSkeleton(
                     child: ListView(children: [
                       AspectRatio(aspectRatio: 4 / 3, child: BagImage(url: placeholderBag.imageLg)),
-                      _Info(bag: placeholderBag),
+                      _Info(bag: placeholderBag, quantity: 1, onQuantity: (_) {}),
                     ]),
                   )
                 : StatusMessage(
@@ -119,15 +124,25 @@ class _Gone extends StatelessWidget {
       );
 }
 
-class _Detail extends StatelessWidget {
+
+class _Detail extends StatefulWidget {
   const _Detail({required this.bag});
   final Bag bag;
 
   @override
+  State<_Detail> createState() => _DetailState();
+}
+
+class _DetailState extends State<_Detail> {
+  var _quantity = 1;
+
+  @override
   Widget build(BuildContext context) {
+    final bag = widget.bag;
     final width = MediaQuery.sizeOf(context).width;
+    final quantity = min(_quantity, max(1, min(3, bag.quantityLeft))); // stock may have dropped since it was picked
     return Scaffold(
-      bottomNavigationBar: _ReserveBar(bag: bag),
+      bottomNavigationBar: _ReserveBar(bag: bag, quantity: quantity),
       body: CustomScrollView(slivers: [
         SliverAppBar(
           pinned: true,
@@ -147,41 +162,63 @@ class _Detail extends StatelessWidget {
               icon: const Icon(Icons.arrow_back),
             ),
           ),
-          flexibleSpace: FlexibleSpaceBar(background: BagImage(url: bag.imageLg)),
+          flexibleSpace: FlexibleSpaceBar(
+            background: Stack(fit: StackFit.expand, children: [
+              BagImage(url: bag.imageLg),
+              Positioned(
+                left: 16.w,
+                bottom: 12.h,
+                right: 16.w,
+                child: Align(
+                  alignment: Alignment.bottomLeft,
+                  child: Pill(
+                    bag.quantityLeft == 0
+                        ? 'Đã hết túi'
+                        : bag.available
+                            ? 'Nhận đặt đến ${vnHm(bag.bookingClosesAt)}'
+                            : 'Đã hết giờ đặt',
+                    tone: PillTone.dark,
+                    icon: Icons.schedule,
+                  ),
+                ),
+              ),
+            ]),
+          ),
         ),
-        SliverToBoxAdapter(child: _Info(bag: bag)),
+        SliverToBoxAdapter(
+          child: _Info(bag: bag, quantity: quantity, onQuantity: (q) => setState(() => _quantity = q)),
+        ),
       ]),
     );
   }
 }
 
-/// Everything under the photo: store, name, price, pickup, what is inside, allergens.
+/// Everything under the photo: category, store, name, the booking block, address, what is inside, allergens.
 class _Info extends StatelessWidget {
-  const _Info({required this.bag});
+  const _Info({required this.bag, required this.quantity, required this.onQuantity});
   final Bag bag;
+  final int quantity;
+  final ValueChanged<int> onQuantity;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final category = categoryLabels[bag.category] ?? bag.category;
     return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 20.h, 16.w, 32.h),
+      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 32.h),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Pill([category, ?bag.store.district].join(' · ')),
+        ),
+        SizedBox(height: 10.h),
         Text(bag.store.name, style: text.bodyMedium?.copyWith(color: AppColors.muted)),
         SizedBox(height: 4.h),
         Text(bag.name, style: text.headlineSmall),
-        SizedBox(height: 12.h),
-        Align(alignment: Alignment.centerLeft, child: PriceBlock(bag: bag, large: true)),
-        Divider(height: 40.h),
-        InfoRow(
-          icon: Icons.schedule,
-          title: 'Hôm nay, ${vnRange(bag.pickupStart, bag.pickupEnd)}',
-          subtitle: 'Nhận đặt đến ${vnHm(bag.bookingClosesAt)}',
-        ),
+        SizedBox(height: 16.h),
+        _BookingBlock(bag: bag, quantity: quantity, onQuantity: onQuantity),
+        SizedBox(height: 8.h),
         InfoRow(icon: Icons.place_outlined, title: bag.store.fullAddress, trailing: DirectionsButton(store: bag.store)),
-        InfoRow(
-          icon: Icons.shopping_bag_outlined,
-          title: bag.quantityLeft == 0 ? 'Đã hết túi' : 'Còn ${bag.quantityLeft} túi',
-        ),
         SizedBox(height: 16.h),
         Text('Trong túi có gì', style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
         SizedBox(height: 6.h),
@@ -206,18 +243,150 @@ class _Info extends StatelessWidget {
   }
 }
 
-/// How many bags (1 to 3, no more than are left), what that costs at the store, and the button.
-class _ReserveBar extends StatefulWidget {
-  const _ReserveBar({required this.bag});
+/// Price, pickup window and stock, then (while it can be booked) the portion picker and the payment note.
+class _BookingBlock extends StatelessWidget {
+  const _BookingBlock({required this.bag, required this.quantity, required this.onQuantity});
   final Bag bag;
+  final int quantity;
+  final ValueChanged<int> onQuantity;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final max = min(3, bag.quantityLeft);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(16.r),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          PriceBlock(bag: bag, large: true),
+          Divider(height: 24.h),
+          KeyValueRow(
+            label: 'Khung giờ nhận',
+            value: Pill('${vnHm(bag.pickupStart)} – ${vnHm(bag.pickupEnd)}', tone: PillTone.warning),
+          ),
+          KeyValueRow(label: 'Ngày nhận', value: Text('Hôm nay', style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600))),
+          KeyValueRow(
+            label: 'Tình trạng',
+            value: bag.quantityLeft == 0
+                ? const Pill('Đã hết túi', tone: PillTone.neutral)
+                : Pill('Còn ${bag.quantityLeft} túi', tone: PillTone.success),
+          ),
+          if (bag.available && max > 0) ...[
+            Divider(height: 24.h),
+            Text('Chọn số phần', style: text.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+            SizedBox(height: 8.h),
+            for (var n = 1; n <= max; n++) ...[
+              _QuantityCard(bag: bag, n: n, selected: n == quantity, onTap: () => onQuantity(n)),
+              SizedBox(height: 8.h),
+            ],
+            Text('Tối đa 3 túi mỗi người mỗi ngày.', style: text.bodySmall?.copyWith(color: AppColors.muted)),
+            SizedBox(height: 12.h),
+            ValueListenableBuilder<bool>(
+              valueListenable: sl<AppConfig>().paymentsOn,
+              builder: (context, payOnline, _) => NoteBox(
+                payOnline
+                    ? 'Thanh toán online qua VNPay để giữ chỗ'
+                    : 'Thanh toán tại cửa hàng khi nhận túi · Không thu tiền trước',
+              ),
+            ),
+            SizedBox(height: 8.h),
+            Text(
+              'Hủy giữ túi miễn phí trước giờ nhận',
+              textAlign: TextAlign.center,
+              style: text.bodySmall?.copyWith(color: AppColors.muted),
+            ),
+          ],
+        ]),
+      ),
+    );
+  }
+}
+
+class _QuantityCard extends StatelessWidget {
+  const _QuantityCard({required this.bag, required this.n, required this.selected, required this.onTap});
+  final Bag bag;
+  final int n;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final radius = BorderRadius.circular(12.r);
+    return Semantics(
+      selected: selected,
+      button: true,
+      inMutuallyExclusiveGroup: true,
+      child: Material(
+        color: selected ? AppColors.soft : Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(color: selected ? AppColors.primaryStrong : AppColors.line, width: selected ? 1.5 : 1),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+              child: Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('$n phần ăn', style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                    Text(
+                      formatVnd(bag.salePrice * n),
+                      style: text.titleMedium?.copyWith(color: AppColors.primaryStrong, fontWeight: FontWeight.w700),
+                    ),
+                    Text(
+                      'Tiết kiệm ${formatVnd((bag.originalPrice - bag.salePrice) * n)}',
+                      style: text.bodySmall?.copyWith(color: AppColors.muted),
+                    ),
+                  ]),
+                ),
+                SizedBox(width: 8.w),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: selected ? AppColors.primaryStrong : AppColors.muted, width: 1.5),
+                  ),
+                  child: SizedBox.square(
+                    dimension: 20.r,
+                    child: selected
+                        ? Padding(
+                            padding: EdgeInsets.all(4.r),
+                            child: const DecoratedBox(
+                              decoration: BoxDecoration(color: AppColors.primaryStrong, shape: BoxShape.circle),
+                            ),
+                          )
+                        : null,
+                  ),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// What the chosen bags cost at the store (counts up or down as the choice changes), and the button.
+class _ReserveBar extends StatefulWidget {
+  const _ReserveBar({required this.bag, required this.quantity});
+  final Bag bag;
+  final int quantity;
 
   @override
   State<_ReserveBar> createState() => _ReserveBarState();
 }
 
 class _ReserveBarState extends State<_ReserveBar> {
-  var _quantity = 1;
-
   static bool _canBook(AuthState auth) => auth.session == AuthSession.signedIn && auth.me?.profile != null;
 
   Future<void> _reserve(int quantity) async {
@@ -232,8 +401,7 @@ class _ReserveBarState extends State<_ReserveBar> {
   @override
   Widget build(BuildContext context) {
     final bag = widget.bag;
-    final max = min(3, bag.quantityLeft);
-    final quantity = min(_quantity, max); // stock may have dropped since it was picked
+    final quantity = widget.quantity;
     final text = Theme.of(context).textTheme;
     return DecoratedBox(
       decoration: const BoxDecoration(
@@ -244,7 +412,7 @@ class _ReserveBarState extends State<_ReserveBar> {
         top: false,
         child: Padding(
           padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 12.h),
-          child: !bag.available
+          child: !bag.available || bag.quantityLeft == 0
               ? FilledButton(
                   onPressed: null,
                   style: FilledButton.styleFrom(minimumSize: Size.fromHeight(buttonHeight(52))),
@@ -253,44 +421,49 @@ class _ReserveBarState extends State<_ReserveBar> {
               : BlocBuilder<ReserveBloc, ReserveState>(builder: (context, reserve) {
                   final busy = reserve.status == Status.loading;
                   final payOnline = sl<AppConfig>().paymentsOn.value; // set at launch from GET /config
-                  return Column(mainAxisSize: MainAxisSize.min, children: [
+                  final total = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                     Text(
-                      payOnline
-                          ? 'Thanh toán online ${formatVnd(bag.salePrice * quantity)}, giữ chỗ 10 phút'
-                          : 'Trả ${formatVnd(bag.salePrice * quantity)} tại quán khi nhận túi',
-                      style: text.bodyMedium?.copyWith(color: AppColors.muted),
+                      payOnline ? 'Thanh toán online' : 'Thanh toán tại quán',
+                      style: text.bodySmall?.copyWith(color: AppColors.muted),
                     ),
-                    SizedBox(height: 8.h),
-                    Row(children: [
-                      IconButton.outlined(
-                        tooltip: 'Bớt một túi',
-                        onPressed: busy || quantity <= 1 ? null : () => setState(() => _quantity = quantity - 1),
-                        icon: const Icon(Icons.remove),
-                      ),
-                      SizedBox(
-                        width: 40.w,
-                        child: Text('$quantity', textAlign: TextAlign.center, style: text.titleLarge),
-                      ),
-                      IconButton.outlined(
-                        tooltip: 'Thêm một túi',
-                        onPressed: busy || quantity >= max ? null : () => setState(() => _quantity = quantity + 1),
-                        icon: const Icon(Icons.add),
-                      ),
-                      SizedBox(width: 12.w),
-                      Expanded(
-                        child: FilledButton(
-                          onPressed: busy ? null : () => _reserve(quantity),
-                          style: FilledButton.styleFrom(minimumSize: Size.fromHeight(buttonHeight(52))),
-                          child: busy
-                              ? SizedBox.square(
-                                  dimension: 22.r,
-                                  child: const CircularProgressIndicator(strokeWidth: 2.5),
-                                )
-                              : Text(payOnline ? 'Thanh toán' : 'Đặt giữ 0đ'),
+                    Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6.w, children: [
+                      TweenAnimationBuilder<int>(
+                        tween: IntTween(begin: bag.salePrice * quantity, end: bag.salePrice * quantity),
+                        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 300),
+                        builder: (context, value, _) => Text(
+                          formatVnd(value),
+                          style: text.titleLarge?.copyWith(
+                            fontFamily: 'BeVietnamPro',
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primaryStrong,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                         ),
+                      ),
+                      Text(
+                        formatVnd(bag.originalPrice * quantity),
+                        style: text.bodySmall?.copyWith(color: AppColors.muted, decoration: TextDecoration.lineThrough),
                       ),
                     ]),
                   ]);
+                  final button = PressScale(
+                    child: FilledButton(
+                      onPressed: busy ? null : () => _reserve(quantity),
+                      style: FilledButton.styleFrom(minimumSize: Size(0, buttonHeight(52))),
+                      child: busy
+                          ? SizedBox.square(dimension: 22.r, child: const CircularProgressIndicator(strokeWidth: 2.5))
+                          : Text(payOnline ? 'Thanh toán' : 'Đặt giữ 0đ'),
+                    ),
+                  );
+                  // With very large text the total and the button do not fit side by side: stack them.
+                  if (MediaQuery.textScalerOf(context).scale(10) > 14) {
+                    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      total,
+                      SizedBox(height: 8.h),
+                      button,
+                    ]);
+                  }
+                  return Row(children: [Expanded(child: total), SizedBox(width: 12.w), button]);
                 }),
         ),
       ),

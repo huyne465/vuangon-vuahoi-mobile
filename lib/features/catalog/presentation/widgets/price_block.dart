@@ -3,11 +3,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/constants/themes/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/pill.dart';
 import '../../domain/entities/bag.dart';
 
 const _tabular = [FontFeature.tabularFigures()];
 
 /// Struck-through original price over the discount and the sale price.
+/// [large] (detail screen): big sale price with the struck original beside it, a "Tiết kiệm" pill below.
 class PriceBlock extends StatelessWidget {
   const PriceBlock({super.key, required this.bag, this.large = false});
   final Bag bag;
@@ -16,6 +18,31 @@ class PriceBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    if (large) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        Wrap(crossAxisAlignment: WrapCrossAlignment.end, spacing: 8.w, children: [
+          Text(
+            formatVnd(bag.salePrice),
+            style: text.headlineMedium?.copyWith(
+              fontFamily: 'BeVietnamPro',
+              fontWeight: FontWeight.w700,
+              color: AppColors.primaryStrong,
+              fontFeatures: _tabular,
+            ),
+          ),
+          Text(
+            formatVnd(bag.originalPrice),
+            style: text.bodyMedium?.copyWith(
+              color: AppColors.muted,
+              decoration: TextDecoration.lineThrough,
+              fontFeatures: _tabular,
+            ),
+          ),
+        ]),
+        SizedBox(height: 6.h),
+        Pill('Tiết kiệm ${formatVnd(bag.originalPrice - bag.salePrice)}'),
+      ]);
+    }
     return Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
       Text(
         formatVnd(bag.originalPrice),
@@ -37,7 +64,7 @@ class PriceBlock extends StatelessWidget {
         ),
         Text(
           formatVnd(bag.salePrice),
-          style: (large ? text.headlineSmall : text.titleMedium)?.copyWith(
+          style: text.titleMedium?.copyWith(
             fontFamily: 'BeVietnamPro',
             fontWeight: FontWeight.w700,
             color: AppColors.primaryStrong,
