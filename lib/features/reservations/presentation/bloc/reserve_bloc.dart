@@ -7,7 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/abstracts/base_state.dart';
 import '../../../../core/error/failures.dart';
 import '../../domain/entities/reservation.dart';
-import '../../domain/usecases/reserve_bag_usecase.dart';
+import '../../domain/usecases/reservation_usecases.dart';
 
 class ReserveSubmitted extends Equatable {
   const ReserveSubmitted(this.quantity);

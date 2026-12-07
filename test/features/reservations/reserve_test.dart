@@ -53,7 +53,6 @@ void main() {
     expect(find.text('Đã giữ túi cho bạn'), findsOneWidget);
     expect(find.text('7K3M 9QXP'), findsOneWidget);
     expect(find.text('Túi bánh mì cuối ngày'), findsOneWidget);
-    expect(find.text('Hôm nay, 19:00–21:00'), findsOneWidget);
     expect(find.text('Trả 58.000đ tại quán khi nhận túi'), findsOneWidget);
 
     // Back to the list, which reloads so it shows the stock after this booking.

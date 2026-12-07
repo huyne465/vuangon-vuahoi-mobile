@@ -17,6 +17,8 @@ class Reservation extends Equatable {
     required this.bagName,
     required this.imageMd,
     required this.store,
+    this.qrToken,
+    this.cancelledAt,
   });
 
   final String id;
@@ -24,8 +26,12 @@ class Reservation extends Equatable {
   /// 8 characters the store types when the QR cannot be scanned.
   final String code;
 
-  /// Backend status key: reserved (more arrive with cancelling and pickup).
+  /// What the ticket's QR encodes; null unless [isReserved].
+  final String? qrToken;
+
+  /// Backend status key: reserved or cancelled (picked_up arrives with store pickup).
   final String status;
+  final DateTime? cancelledAt;
   final int quantity;
   final int unitPrice;
   final int totalPrice;
@@ -36,7 +42,18 @@ class Reservation extends Equatable {
   final String imageMd;
   final Store store;
 
+  bool get isReserved => status == 'reserved';
+  bool get isCancelled => status == 'cancelled';
+
+  /// Still to come: held, and the pickup window has not closed.
+  bool isUpcoming(DateTime now) => isReserved && now.isBefore(pickupEnd);
+
+  /// Buyers can cancel a held ticket until pickup starts.
+  bool canCancel(DateTime now) => isReserved && now.isBefore(pickupStart);
+
   @override
-  List<Object?> get props =>
-      [id, code, status, quantity, unitPrice, totalPrice, pickupStart, pickupEnd, bagId, bagName, imageMd, store];
+  List<Object?> get props => [
+        id, code, qrToken, status, cancelledAt, quantity, unitPrice, totalPrice, //
+        pickupStart, pickupEnd, bagId, bagName, imageMd, store,
+      ];
 }

@@ -18,3 +18,10 @@ bool bagChanged(Failure failure) =>
 
 /// "7K3M9QXP" → "7K3M 9QXP", easier to read out at the counter.
 String ticketCode(String code) => code.length == 8 ? '${code.substring(0, 4)} ${code.substring(4)}' : code;
+
+/// What to say when cancelling fails.
+String cancelError(Failure failure) => switch (failure) {
+      ServerFailure(code: 'CANCEL_WINDOW_CLOSED') => 'Đã tới giờ nhận túi nên không hủy được nữa.',
+      ServerFailure(code: 'RESERVATION_NOT_FOUND') => 'Không tìm thấy vé này.',
+      _ => 'Chưa hủy được. ${failureHint(failure)}',
+    };

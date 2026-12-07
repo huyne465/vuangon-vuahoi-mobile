@@ -16,4 +16,20 @@ class ReservationRemoteDataSource extends BaseRemoteDataSource {
         ),
         (data) => ReservationModel.fromJson(data as Map<String, dynamic>),
       );
+
+  Future<List<ReservationModel>> getMine() => safeCall(
+        () => dio.get('/me/reservations'),
+        (data) => [
+          for (final item in (data as Map<String, dynamic>)['items'] as List)
+            ReservationModel.fromJson(item as Map<String, dynamic>),
+        ],
+      );
+
+  Future<ReservationModel> getOne(String id) =>
+      safeCall(() => dio.get('/me/reservations/$id'), (data) => ReservationModel.fromJson(data as Map<String, dynamic>));
+
+  Future<ReservationModel> cancel(String id) => safeCall(
+        () => dio.post('/me/reservations/$id/cancel'),
+        (data) => ReservationModel.fromJson(data as Map<String, dynamic>),
+      );
 }

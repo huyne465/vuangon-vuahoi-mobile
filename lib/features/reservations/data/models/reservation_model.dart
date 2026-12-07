@@ -1,7 +1,7 @@
 import '../../../catalog/data/models/bag_model.dart';
 import '../../domain/entities/reservation.dart';
 
-/// [Reservation] as `POST /reservations` returns it.
+/// [Reservation] as `POST /reservations` and `/me/reservations[/:id]` return it.
 class ReservationModel extends Reservation {
   const ReservationModel({
     required super.id,
@@ -16,6 +16,8 @@ class ReservationModel extends Reservation {
     required super.bagName,
     required super.imageMd,
     required super.store,
+    super.qrToken,
+    super.cancelledAt,
   });
 
   factory ReservationModel.fromJson(Map<String, dynamic> j) {
@@ -23,7 +25,9 @@ class ReservationModel extends Reservation {
     return ReservationModel(
       id: j['id'] as String,
       code: j['code'] as String,
+      qrToken: j['qrToken'] as String?,
       status: j['status'] as String,
+      cancelledAt: switch (j['cancelledAt']) { final String t => DateTime.parse(t), _ => null },
       quantity: j['quantity'] as int,
       unitPrice: j['unitPrice'] as int,
       totalPrice: j['totalPrice'] as int,

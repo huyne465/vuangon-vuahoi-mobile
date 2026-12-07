@@ -24,3 +24,17 @@ String vnPhone(String e164) {
   final m = RegExp(r'^\+84(\d{3})(\d{3})(\d{3})$').firstMatch(e164);
   return m == null ? e164 : '0${m[1]} ${m[2]} ${m[3]}';
 }
+
+/// "Hôm nay", "Ngày mai" or "08/12": the Vietnam calendar day of [t], as seen on [now].
+String vnDay(DateTime t, {DateTime? now}) {
+  DateTime day(DateTime d) {
+    final vn = d.toUtc().add(const Duration(hours: 7));
+    return DateTime.utc(vn.year, vn.month, vn.day);
+  }
+
+  final days = day(t).difference(day(now ?? DateTime.now())).inDays;
+  if (days == 0) return 'Hôm nay';
+  if (days == 1) return 'Ngày mai';
+  final vn = day(t);
+  return '${vn.day.toString().padLeft(2, '0')}/${vn.month.toString().padLeft(2, '0')}';
+}

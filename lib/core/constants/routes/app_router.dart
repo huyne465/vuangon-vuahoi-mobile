@@ -16,7 +16,10 @@ import '../../../features/catalog/presentation/screens/bag_detail_screen.dart';
 import '../../../features/catalog/presentation/screens/discover_screen.dart';
 import '../../../features/reservations/domain/entities/reservation.dart';
 import '../../../features/reservations/presentation/bloc/reserve_bloc.dart';
+import '../../../features/reservations/presentation/bloc/ticket_bloc.dart';
+import '../../../features/reservations/presentation/bloc/tickets_bloc.dart';
 import '../../../features/reservations/presentation/screens/ticket_screen.dart';
+import '../../../features/reservations/presentation/screens/tickets_screen.dart';
 import '../../di/injection.dart';
 import '../../widgets/main_shell.dart';
 import 'app_routes.dart';
@@ -88,14 +91,22 @@ GoRouter buildRouter({required bool showStoreTab}) {
               else if (tab.path == AppRoutes.tickets)
                 GoRoute(
                   path: tab.path,
-                  builder: (_, _) => PlaceholderScreen(tab.label),
+                  builder: (_, _) => BlocProvider(
+                    create: (_) => sl<TicketsBloc>()..add(const TicketsStarted()),
+                    child: const TicketsScreen(),
+                  ),
                   routes: [
+                    // Above the tab bar, like the bag detail. Opened from the list or right after booking.
                     GoRoute(
                       path: ':id',
                       parentNavigatorKey: root,
-                      // ponytail: opened only right after booking, with the reservation in hand;
-                      // T07 loads it by id for the ticket list.
-                      builder: (_, state) => TicketScreen(reservation: state.extra! as Reservation),
+                      builder: (_, state) => BlocProvider(
+                        create: (_) => sl<TicketBloc>(
+                          param1: state.pathParameters['id']!,
+                          param2: state.extra is Reservation ? state.extra as Reservation : null, // shown while it refreshes
+                        )..add(const TicketRequested()),
+                        child: const TicketScreen(),
+                      ),
                     ),
                   ],
                 )

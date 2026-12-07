@@ -21,8 +21,11 @@ import '../../features/catalog/presentation/bloc/discover_bloc.dart';
 import '../../features/reservations/data/datasources/reservation_remote_datasource.dart';
 import '../../features/reservations/data/repositories/reservation_repository_impl.dart';
 import '../../features/reservations/domain/repositories/reservation_repository.dart';
-import '../../features/reservations/domain/usecases/reserve_bag_usecase.dart';
+import '../../features/reservations/domain/entities/reservation.dart';
+import '../../features/reservations/domain/usecases/reservation_usecases.dart';
 import '../../features/reservations/presentation/bloc/reserve_bloc.dart';
+import '../../features/reservations/presentation/bloc/ticket_bloc.dart';
+import '../../features/reservations/presentation/bloc/tickets_bloc.dart';
 import '../constants/config/env.dart';
 import '../network/dio_client.dart';
 
@@ -67,6 +70,15 @@ void initDependencies({String baseUrl = apiBaseUrl}) {
   sl.registerLazySingleton(() => ReservationRemoteDataSource(sl()));
   sl.registerLazySingleton<ReservationRepository>(() => ReservationRepositoryImpl(remote: sl()));
   sl.registerLazySingleton(() => ReserveBagUsecase(sl()));
+  sl.registerLazySingleton(() => GetMyReservationsUsecase(sl()));
+  sl.registerLazySingleton(() => GetReservationUsecase(sl()));
+  sl.registerLazySingleton(() => CancelReservationUsecase(sl()));
+  sl.registerLazySingleton(() => WatchReservationChangesUsecase(sl()));
   // sl<ReserveBloc>(param1: listingId)
   sl.registerFactoryParam<ReserveBloc, String, void>((id, _) => ReserveBloc(reserveBag: sl(), listingId: id));
+  sl.registerFactory(() => TicketsBloc(watchSignedIn: sl(), watchChanges: sl(), getMine: sl()));
+  // sl<TicketBloc>(param1: id, param2: ticketAlreadyInHand)
+  sl.registerFactoryParam<TicketBloc, String, Reservation?>(
+    (id, initial) => TicketBloc(getOne: sl(), cancel: sl(), id: id, initial: initial),
+  );
 }
