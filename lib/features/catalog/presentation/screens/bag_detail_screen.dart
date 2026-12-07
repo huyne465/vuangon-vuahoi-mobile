@@ -9,6 +9,7 @@ import '../../../../core/constants/routes/app_routes.dart';
 import '../../../../core/constants/themes/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/info_row.dart';
+import '../../../../core/widgets/loading_skeleton.dart';
 import '../../../../core/widgets/status_message.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
@@ -19,6 +20,7 @@ import '../bloc/bag_detail_bloc.dart';
 import '../bloc/bag_detail_event.dart';
 import '../bloc/bag_detail_state.dart';
 import '../widgets/bag_image.dart';
+import '../widgets/bag_placeholder.dart';
 import '../widgets/price_block.dart';
 
 /// One bag: the list's copy at once, then fresh stock and availability from [BagDetailBloc].
@@ -69,7 +71,12 @@ class _BagDetail extends StatelessWidget {
           return Scaffold(
             appBar: AppBar(),
             body: state.failure == null
-                ? const Center(child: CircularProgressIndicator())
+                ? LoadingSkeleton(
+                    child: ListView(children: [
+                      AspectRatio(aspectRatio: 4 / 3, child: BagImage(url: placeholderBag.imageLg)),
+                      _Info(bag: placeholderBag),
+                    ]),
+                  )
                 : StatusMessage(
                     icon: Icons.wifi_off_rounded,
                     title: 'Chưa tải được túi này',
@@ -105,7 +112,6 @@ class _Detail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final width = MediaQuery.sizeOf(context).width;
     return Scaffold(
       bottomNavigationBar: _ReserveBar(bag: bag),
@@ -125,45 +131,57 @@ class _Detail extends StatelessWidget {
           ),
           flexibleSpace: FlexibleSpaceBar(background: BagImage(url: bag.imageLg)),
         ),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
-          sliver: SliverList.list(children: [
-            Text(bag.store.name, style: text.bodyMedium?.copyWith(color: AppColors.muted)),
-            const SizedBox(height: 4),
-            Text(bag.name, style: text.headlineSmall),
-            const SizedBox(height: 12),
-            Align(alignment: Alignment.centerLeft, child: PriceBlock(bag: bag, large: true)),
-            const Divider(height: 40),
-            InfoRow(
-              icon: Icons.schedule,
-              title: 'Hôm nay, ${vnRange(bag.pickupStart, bag.pickupEnd)}',
-              subtitle: 'Nhận đặt đến ${vnHm(bag.bookingClosesAt)}',
-            ),
-            InfoRow(icon: Icons.place_outlined, title: bag.store.fullAddress),
-            InfoRow(
-              icon: Icons.shopping_bag_outlined,
-              title: bag.quantityLeft == 0 ? 'Đã hết túi' : 'Còn ${bag.quantityLeft} túi',
-            ),
-            const SizedBox(height: 16),
-            Text('Trong túi có gì', style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 6),
-            Text(
-              [
-                ?bag.description,
-                'Món trong túi do quán chọn theo những gì còn lại cuối ngày.',
-              ].join(' '),
-              style: text.bodyMedium?.copyWith(height: 1.5),
-            ),
-            const SizedBox(height: 20),
-            Text('Dị ứng', style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 6),
-            Text(
-              bag.allergens != null
-                  ? 'Có thể chứa: ${bag.allergens}.'
-                  : 'Quán chưa ghi thông tin dị ứng. Nếu bạn bị dị ứng, hãy hỏi nhân viên khi nhận túi.',
-              style: text.bodyMedium?.copyWith(height: 1.5),
-            ),
-          ]),
+        SliverToBoxAdapter(child: _Info(bag: bag)),
+      ]),
+    );
+  }
+}
+
+/// Everything under the photo: store, name, price, pickup, what is inside, allergens.
+class _Info extends StatelessWidget {
+  const _Info({required this.bag});
+  final Bag bag;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(bag.store.name, style: text.bodyMedium?.copyWith(color: AppColors.muted)),
+        const SizedBox(height: 4),
+        Text(bag.name, style: text.headlineSmall),
+        const SizedBox(height: 12),
+        Align(alignment: Alignment.centerLeft, child: PriceBlock(bag: bag, large: true)),
+        const Divider(height: 40),
+        InfoRow(
+          icon: Icons.schedule,
+          title: 'Hôm nay, ${vnRange(bag.pickupStart, bag.pickupEnd)}',
+          subtitle: 'Nhận đặt đến ${vnHm(bag.bookingClosesAt)}',
+        ),
+        InfoRow(icon: Icons.place_outlined, title: bag.store.fullAddress),
+        InfoRow(
+          icon: Icons.shopping_bag_outlined,
+          title: bag.quantityLeft == 0 ? 'Đã hết túi' : 'Còn ${bag.quantityLeft} túi',
+        ),
+        const SizedBox(height: 16),
+        Text('Trong túi có gì', style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 6),
+        Text(
+          [
+            ?bag.description,
+            'Món trong túi do quán chọn theo những gì còn lại cuối ngày.',
+          ].join(' '),
+          style: text.bodyMedium?.copyWith(height: 1.5),
+        ),
+        const SizedBox(height: 20),
+        Text('Dị ứng', style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 6),
+        Text(
+          bag.allergens != null
+              ? 'Có thể chứa: ${bag.allergens}.'
+              : 'Quán chưa ghi thông tin dị ứng. Nếu bạn bị dị ứng, hãy hỏi nhân viên khi nhận túi.',
+          style: text.bodyMedium?.copyWith(height: 1.5),
         ),
       ]),
     );

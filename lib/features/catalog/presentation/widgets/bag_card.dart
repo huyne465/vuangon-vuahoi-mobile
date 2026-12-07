@@ -95,35 +95,3 @@ class BagCard extends StatelessWidget {
     );
   }
 }
-
-/// Grey card shape shown before the first answer arrives.
-class BagCardSkeleton extends StatelessWidget {
-  const BagCardSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    Widget bar(double width) => Container(
-      width: width,
-      height: 12,
-      margin: const EdgeInsets.only(top: 10),
-      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(6)),
-    );
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AspectRatio(
-            aspectRatio: 16 / 10,
-            child: DecoratedBox(
-              decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16)),
-            ),
-          ),
-          bar(120),
-          bar(220),
-          bar(160),
-        ],
-      ),
-    );
-  }
-}

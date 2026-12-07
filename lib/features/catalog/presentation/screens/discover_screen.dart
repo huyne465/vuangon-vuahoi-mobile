@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/abstracts/base_state.dart';
 import '../../../../core/constants/routes/app_routes.dart';
 import '../../../../core/constants/themes/app_theme.dart';
+import '../../../../core/widgets/loading_skeleton.dart';
 import '../../../../core/widgets/status_message.dart';
 import '../../domain/entities/bag_query.dart';
 import '../bloc/discover_bloc.dart';
@@ -12,6 +13,7 @@ import '../bloc/discover_event.dart';
 import '../bloc/discover_state.dart';
 import '../catalog_labels.dart';
 import '../widgets/bag_card.dart';
+import '../widgets/bag_placeholder.dart';
 import '../widgets/filter_sheet.dart';
 
 /// Today's bags: search, filter sheet, removable filter chips, pull to refresh.
@@ -154,7 +156,13 @@ class _Results extends StatelessWidget {
           ),
         ]);
       }
-      return ListView(physics: physics, padding: padding, children: const [BagCardSkeleton(), BagCardSkeleton()]);
+      return LoadingSkeleton(
+        child: ListView(
+          physics: physics,
+          padding: padding,
+          children: [for (var i = 0; i < 3; i++) BagCard(bag: placeholderBag, onTap: () {})],
+        ),
+      );
     }
 
     if (bags.isEmpty) {

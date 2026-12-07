@@ -20,11 +20,15 @@ class FakeHttpAdapter implements HttpClientAdapter {
   final List<RequestOptions> requests = [];
   bool offline = false;
 
+  /// Return a future for requests that should stay pending until it completes (e.g. a `Completer`'s).
+  Future<void>? Function(RequestOptions options)? gate;
+
   RequestOptions get last => requests.last;
 
   @override
   Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
     requests.add(options);
+    await gate?.call(options);
     if (offline) throw DioException.connectionError(requestOptions: options, reason: 'offline');
     final reply = respond?.call(options) ?? const <String, Object?>{};
     final (status, body) = reply is FakeReply ? (reply.status, reply.body) : (200, reply);

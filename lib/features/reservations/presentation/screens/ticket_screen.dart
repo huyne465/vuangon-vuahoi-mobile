@@ -7,10 +7,12 @@ import '../../../../core/constants/routes/app_routes.dart';
 import '../../../../core/constants/themes/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/info_row.dart';
+import '../../../../core/widgets/loading_skeleton.dart';
 import '../../../../core/widgets/status_message.dart';
 import '../../domain/entities/reservation.dart';
 import '../bloc/ticket_bloc.dart';
 import '../reservation_labels.dart';
+import '../reservation_placeholder.dart';
 
 /// One ticket: the QR and backup code to show at the counter, when and where to pick up,
 /// what to pay, and cancelling until pickup starts.
@@ -29,7 +31,7 @@ class TicketScreen extends StatelessWidget {
           return Scaffold(
             appBar: AppBar(),
             body: switch (state.failure) {
-              null => const Center(child: CircularProgressIndicator()),
+              null => LoadingSkeleton(child: _TicketBody(ticket: placeholderTicket, cancelling: false)),
               _ when state.isGone => const StatusMessage(
                   icon: Icons.confirmation_number_outlined,
                   title: 'Không tìm thấy vé này',
@@ -52,6 +54,30 @@ class TicketScreen extends StatelessWidget {
 
 class _Ticket extends StatelessWidget {
   const _Ticket({required this.ticket, required this.cancelling});
+  final Reservation ticket;
+  final bool cancelling;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Vé của bạn')),
+        body: _TicketBody(ticket: ticket, cancelling: cancelling),
+        bottomNavigationBar: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: FilledButton.tonal(
+              onPressed: () => context.go(AppRoutes.discover),
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+              child: const Text('Xem túi khác'),
+            ),
+          ),
+        ),
+      );
+}
+
+/// QR, code, pickup details and cancel. Also drawn from sample data as the loading skeleton.
+class _TicketBody extends StatelessWidget {
+  const _TicketBody({required this.ticket, required this.cancelling});
   final Reservation ticket;
   final bool cancelling;
 
@@ -80,10 +106,8 @@ class _Ticket extends StatelessWidget {
     final now = DateTime.now();
     final text = Theme.of(context).textTheme;
     final error = Theme.of(context).colorScheme.error;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Vé của bạn')),
-      // A short page: build all of it (a lazy list would skip what is below the fold).
-      body: SingleChildScrollView(
+    // A short page: build all of it (a lazy list would skip what is below the fold).
+    return SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
@@ -163,18 +187,6 @@ class _Ticket extends StatelessWidget {
           ),
         ],
         ]),
-      ),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: FilledButton.tonal(
-            onPressed: () => context.go(AppRoutes.discover),
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-            child: const Text('Xem túi khác'),
-          ),
-        ),
-      ),
     );
   }
 }

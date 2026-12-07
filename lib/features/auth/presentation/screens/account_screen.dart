@@ -7,6 +7,7 @@ import '../../../../core/constants/routes/app_routes.dart';
 import '../../../../core/constants/themes/app_theme.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/loading_skeleton.dart';
 import '../../../../core/widgets/status_message.dart';
 import '../../domain/entities/me.dart';
 import '../bloc/auth_bloc.dart';
@@ -31,7 +32,12 @@ class AccountScreen extends StatelessWidget {
             return BlocProvider(create: (_) => sl<SignInBloc>(), child: const SignInForm());
           }
           if (auth.session == AuthSession.unknown || (me == null && auth.status != Status.failure)) {
-            return const Center(child: CircularProgressIndicator());
+            return const LoadingSkeleton(
+              child: _Account(
+                me: Me(id: 'placeholder', email: 'ten@example.com', isAdmin: false, profile: null),
+                profile: Profile(fullName: 'Nguyễn Văn An', phone: '+84912345678'),
+              ),
+            );
           }
           if (me == null) return _LoadFailed(hint: failureHint(auth.failure!));
           if (me.profile == null) {

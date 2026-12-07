@@ -6,10 +6,12 @@ import '../../../../core/abstracts/base_state.dart';
 import '../../../../core/constants/routes/app_routes.dart';
 import '../../../../core/constants/themes/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/loading_skeleton.dart';
 import '../../../../core/widgets/status_message.dart';
 import '../../../catalog/presentation/widgets/bag_image.dart';
 import '../../domain/entities/reservation.dart';
 import '../bloc/tickets_bloc.dart';
+import '../reservation_placeholder.dart';
 
 /// "Vé của tôi" tab: tickets still to pick up first (soonest on top), then the rest.
 class TicketsScreen extends StatelessWidget {
@@ -30,7 +32,13 @@ class TicketsScreen extends StatelessWidget {
           final items = state.items;
           if (items == null) {
             return state.failure == null
-                ? const Center(child: CircularProgressIndicator())
+                ? LoadingSkeleton(
+                    child: ListView(
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                      children: [for (var i = 0; i < 3; i++) _TicketCard(placeholderTicket, now: DateTime.now())],
+                    ),
+                  )
                 : StatusMessage(
                     icon: Icons.wifi_off_rounded,
                     title: 'Chưa tải được vé',

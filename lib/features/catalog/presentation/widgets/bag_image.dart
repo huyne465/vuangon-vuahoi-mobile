@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/constants/themes/app_theme.dart';
 
@@ -20,6 +21,7 @@ class BagImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (Skeletonizer.maybeOf(context)?.enabled ?? false) return const ColoredBox(color: AppColors.surface);
     final stub = testBuilder;
     if (stub != null) return stub(url);
     final dpr = MediaQuery.devicePixelRatioOf(context);
