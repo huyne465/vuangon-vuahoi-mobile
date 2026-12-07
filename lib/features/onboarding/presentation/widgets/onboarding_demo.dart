@@ -377,7 +377,7 @@ class _SaveTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-        decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(999)),
+        decoration: BoxDecoration(color: AppColors.primaryStrong, borderRadius: BorderRadius.circular(4)), // the app's price tag
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
           child: Text(text, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white)),
@@ -422,10 +422,10 @@ class _MiniBag extends StatelessWidget {
                 left: 6,
                 top: 6,
                 child: DecoratedBox(
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(999)),
+                  decoration: BoxDecoration(color: AppColors.ink.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(4)),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                    child: Text(left, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: AppColors.primaryStrong)),
+                    child: Text(left, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white)),
                   ),
                 ),
               ),
