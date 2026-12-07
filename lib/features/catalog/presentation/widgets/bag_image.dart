@@ -38,31 +38,28 @@ class BagImage extends StatelessWidget {
     }
     final stub = testBuilder;
     if (stub != null) return stub(url);
-    final dpr = MediaQuery.devicePixelRatioOf(context);
-    return LayoutBuilder(
-      builder: (context, box) {
-        // Decode at the size it is shown, not the file's full resolution.
-        final width = box.hasBoundedWidth ? (box.maxWidth * dpr).round() : null;
-        Widget network(String src, {required PlaceholderWidgetBuilder placeholder, required LoadingErrorWidgetBuilder onError}) =>
-            CachedNetworkImage(
-              imageUrl: src,
-              fit: BoxFit.cover,
-              memCacheWidth: width,
-              fadeInDuration: const Duration(milliseconds: 150),
-              fadeOutDuration: const Duration(milliseconds: 150),
-              imageBuilder: (context, provider) => Image(image: provider, fit: BoxFit.cover, excludeFromSemantics: true),
-              placeholder: placeholder,
-              errorWidget: onError,
-            );
-        final first = preview;
-        return network(
-          url,
-          placeholder: (context, _) => first == null
-              ? loading(context)
-              : network(first, placeholder: (context, _) => loading(context), onError: (context, _, _) => loading(context)),
-          onError: (context, _, _) => _fallback,
+    // Decode at screen width, not the file's full size nor the box's: a hero flight resizes the box every
+    // frame, and a per-frame width would re-decode (and flash) the photo all the way. One width also lets
+    // the card and the detail share the decoded medium photo.
+    final width = (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round();
+    Widget network(String src, {required PlaceholderWidgetBuilder placeholder, required LoadingErrorWidgetBuilder onError}) =>
+        CachedNetworkImage(
+          imageUrl: src,
+          fit: BoxFit.cover,
+          memCacheWidth: width,
+          fadeInDuration: const Duration(milliseconds: 150),
+          fadeOutDuration: const Duration(milliseconds: 150),
+          imageBuilder: (context, provider) => Image(image: provider, fit: BoxFit.cover, excludeFromSemantics: true),
+          placeholder: placeholder,
+          errorWidget: onError,
         );
-      },
+    final first = preview;
+    return network(
+      url,
+      placeholder: (context, _) => first == null
+          ? loading(context)
+          : network(first, placeholder: (context, _) => loading(context), onError: (context, _, _) => loading(context)),
+      onError: (context, _, _) => _fallback,
     );
   }
 }
