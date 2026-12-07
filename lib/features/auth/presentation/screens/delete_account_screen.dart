@@ -8,7 +8,7 @@ import '../../../../core/constants/themes/app_theme.dart';
 import '../../../../core/utils/responsive.dart';
 import '../../../../core/widgets/status_message.dart';
 import '../bloc/delete_account_bloc.dart';
-import '../widgets/form_error.dart';
+import '../../../../core/widgets/form_error.dart';
 
 /// Says plainly what deleting the account does, then asks once more.
 class DeleteAccountScreen extends StatelessWidget {

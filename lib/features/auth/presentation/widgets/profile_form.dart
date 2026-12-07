@@ -10,7 +10,7 @@ import '../auth_labels.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/profile_bloc.dart';
-import 'form_error.dart';
+import '../../../../core/widgets/form_error.dart';
 
 /// Name and phone number. Once the API saved them, tells [AuthBloc] and calls [onSaved].
 class ProfileForm extends StatefulWidget {

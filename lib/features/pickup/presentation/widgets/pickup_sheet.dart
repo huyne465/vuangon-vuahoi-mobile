@@ -7,7 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/constants/themes/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/info_row.dart';
-import '../../../auth/presentation/widgets/form_error.dart';
+import '../../../../core/widgets/form_error.dart';
 import '../../../reservations/presentation/reservation_labels.dart';
 import '../../domain/entities/pickup_check.dart';
 import '../bloc/pickup_bloc.dart';

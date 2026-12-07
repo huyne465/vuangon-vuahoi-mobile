@@ -10,7 +10,7 @@ import '../../../../core/widgets/loading_skeleton.dart';
 import '../../../../core/widgets/status_message.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_event.dart';
-import '../../../auth/presentation/widgets/form_error.dart';
+import '../../../../core/widgets/form_error.dart';
 import '../../../pickup/presentation/bloc/pickup_bloc.dart';
 import '../../../pickup/presentation/pickup_labels.dart';
 import '../../../pickup/presentation/widgets/pickup_sheet.dart';

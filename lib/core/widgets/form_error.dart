@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../core/utils/responsive.dart';
+import '../utils/responsive.dart';
 
 /// A failed request, said right under the button that sent it.
 class FormError extends StatelessWidget {

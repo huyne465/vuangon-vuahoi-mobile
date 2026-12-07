@@ -10,7 +10,7 @@ import '../bloc/sign_in_bloc.dart';
 import '../bloc/sign_in_event.dart';
 import '../bloc/sign_in_state.dart';
 import 'app_links.dart';
-import 'form_error.dart';
+import '../../../../core/widgets/form_error.dart';
 
 /// Email → code, or email + password for store staff and the App Store reviewer.
 class SignInForm extends StatefulWidget {
