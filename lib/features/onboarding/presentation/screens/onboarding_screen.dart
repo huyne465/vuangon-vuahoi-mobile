@@ -79,7 +79,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       width: (i == _page ? 20 : 8).w,
                       height: 8.h,
                       decoration: BoxDecoration(
-                        color: i == _page ? AppColors.primaryStrong : AppColors.soft,
+                        // Inactive dots must still show on white (the soft tint alone vanished).
+                        color: i == _page ? AppColors.primaryStrong : AppColors.primary.withValues(alpha: 0.25),
                         borderRadius: BorderRadius.circular(4.r),
                       ),
                     ),
