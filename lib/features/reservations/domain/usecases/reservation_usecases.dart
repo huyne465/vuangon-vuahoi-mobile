@@ -47,3 +47,11 @@ class WatchReservationChangesUsecase {
 
   Stream<void> call() => repository.changes;
 }
+
+/// Reloads ticket lists (and with them the pickup reminders) after a change made elsewhere, such as a payment.
+class AnnounceReservationsChangedUsecase {
+  AnnounceReservationsChangedUsecase(this.repository);
+  final ReservationRepository repository;
+
+  void call() => repository.markChanged();
+}

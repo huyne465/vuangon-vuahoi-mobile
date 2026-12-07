@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'core/config/app_config.dart';
 import 'core/constants/routes/app_router.dart';
 import 'core/constants/routes/app_routes.dart';
 import 'core/constants/themes/app_theme.dart';
@@ -29,6 +30,7 @@ class _VnvhAppState extends State<VnvhApp> {
   void initState() {
     super.initState();
     // Tapping a reminder opens its ticket (after the first frame when it launched the app).
+    sl<AppConfig>().load(); // payments on or off: only the booking button's wording depends on it
     sl<PickupReminders>().init((id) {
       WidgetsBinding.instance
         ..addPostFrameCallback((_) => _router.push(AppRoutes.ticket(id)))

@@ -18,6 +18,8 @@ import '../../../features/catalog/presentation/screens/bag_detail_screen.dart';
 import '../../../features/catalog/presentation/screens/discover_screen.dart';
 import '../../../features/reservations/domain/entities/reservation.dart';
 import '../../../features/reservations/presentation/bloc/reserve_bloc.dart';
+import '../../../features/payment/presentation/bloc/payment_bloc.dart';
+import '../../../features/payment/presentation/screens/payment_screen.dart';
 import '../../../features/pickup/presentation/bloc/pickup_bloc.dart';
 import '../../../features/pickup/presentation/screens/pickup_scan_screen.dart';
 import '../../../features/reservations/presentation/bloc/ticket_bloc.dart';
@@ -122,6 +124,16 @@ GoRouter buildRouter() {
                         )..add(const TicketRequested()),
                         child: const TicketScreen(),
                       ),
+                      routes: [
+                        GoRoute(
+                          path: 'pay',
+                          parentNavigatorKey: root,
+                          builder: (_, state) => BlocProvider(
+                            create: (_) => sl<PaymentBloc>(param1: state.pathParameters['id']!)..add(const PaymentStarted()),
+                            child: const PaymentScreen(),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 )

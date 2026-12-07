@@ -159,6 +159,17 @@ class _TicketBody extends StatelessWidget {
             ),
           ),
         ],
+        if (r.isPendingPayment && (r.holdExpiresAt?.isAfter(DateTime.now()) ?? false)) ...[
+          SizedBox(height: 20.h),
+          FilledButton(
+            onPressed: () async {
+              await context.push(AppRoutes.pay(r.id));
+              if (context.mounted) context.read<TicketBloc>().add(const TicketRequested()); // paid or not, show it as it is
+            },
+            style: FilledButton.styleFrom(minimumSize: Size.fromHeight(buttonHeight())),
+            child: Text('Thanh toán ${formatVnd(r.totalPrice)}'),
+          ),
+        ],
         SizedBox(height: 24.h),
         Text(r.bagName, style: text.titleLarge),
         SizedBox(height: 2.h),

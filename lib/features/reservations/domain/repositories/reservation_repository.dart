@@ -7,6 +7,9 @@ abstract class ReservationRepository {
   /// Fires after this app books or cancels, so ticket lists can reload.
   Stream<void> get changes;
 
+  /// Tells [changes] listeners that tickets changed outside this repository (e.g. an online payment was confirmed).
+  void markChanged();
+
   /// Holds [quantity] bags of [listingId]. The same [idempotencyKey] never books twice:
   /// a retry returns the first reservation.
   Future<Either<Failure, Reservation>> reserve({

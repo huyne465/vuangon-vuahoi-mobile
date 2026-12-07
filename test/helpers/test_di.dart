@@ -5,6 +5,7 @@ import 'package:vuangon_vuahoi/core/location/device_location.dart';
 import 'package:vuangon_vuahoi/features/catalog/presentation/widgets/bag_image.dart';
 import 'package:vuangon_vuahoi/features/catalog/presentation/widgets/bags_map.dart';
 import 'package:vuangon_vuahoi/core/di/injection.dart';
+import 'package:vuangon_vuahoi/features/payment/presentation/widgets/payment_web_view.dart';
 import 'package:vuangon_vuahoi/features/auth/data/datasources/auth_remote_datasource.dart';
 
 import 'package:vuangon_vuahoi/features/reservations/domain/pickup_reminders.dart';
@@ -20,6 +21,9 @@ import 'fake_location.dart';
 Future<FakeHttpAdapter> useFakeApi([Object? Function(RequestOptions options)? respond]) async {
   // No sockets or disk cache in widget tests: bag photos show the placeholder.
   BagImage.testBuilder = (_) => const ColoredBox(color: Colors.grey);
+  // No platform web view in tests: VNPay is a button that "finishes" by heading to the return URL.
+  PaymentWebView.testBuilder = (_, onReturn) =>
+      Center(child: TextButton(onPressed: onReturn, child: const Text('Giả lập VNPay xong')));
   PackageInfo.setMockInitialValues(
     appName: 'vnvh',
     packageName: 'vn.test',

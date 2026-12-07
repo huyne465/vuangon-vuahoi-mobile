@@ -19,6 +19,9 @@ class ReservationRepositoryImpl with BaseRepository implements ReservationReposi
   @override
   Stream<void> get changes => _changes.stream;
 
+  @override
+  void markChanged() => _changes.add(null);
+
   /// Runs [call]; once it succeeded, tells [changes] listeners.
   Future<Either<Failure, T>> _changing<T>(Future<T> Function() call) async {
     final result = await guard(call);

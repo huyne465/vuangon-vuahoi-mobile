@@ -14,6 +14,9 @@ import '../../../../core/widgets/loading_skeleton.dart';
 import '../../../../core/widgets/status_message.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
+import '../../../../core/config/app_config.dart';
+import '../../../../core/di/injection.dart';
+import '../../../reservations/domain/entities/reservation.dart';
 import '../../../reservations/presentation/bloc/reserve_bloc.dart';
 import '../../../reservations/presentation/reservation_labels.dart';
 import '../../domain/entities/bag.dart';
@@ -36,10 +39,17 @@ class BagDetailScreen extends StatelessWidget {
         listenWhen: (prev, next) => prev.status != next.status,
         listener: (context, state) {
           if (state.reservation case final reservation?) {
-            // Close the bag first (the list behind it reloads its stock), then show the ticket.
+            // Close the bag first (the list behind it reloads its stock), then show the ticket —
+            // after paying for it when the booking is a hold waiting for online payment.
             final router = GoRouter.of(context);
             context.pop();
-            router.push(AppRoutes.ticket(reservation.id), extra: reservation);
+            if (reservation.isPendingPayment) {
+              router.push<Reservation>(AppRoutes.pay(reservation.id)).then(
+                    (seen) => router.push(AppRoutes.ticket(reservation.id), extra: seen ?? reservation),
+                  );
+            } else {
+              router.push(AppRoutes.ticket(reservation.id), extra: reservation);
+            }
           } else if (state.failure case final failure?) {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
@@ -238,9 +248,12 @@ class _ReserveBarState extends State<_ReserveBar> {
                 )
               : BlocBuilder<ReserveBloc, ReserveState>(builder: (context, reserve) {
                   final busy = reserve.status == Status.loading;
+                  final payOnline = sl<AppConfig>().paymentsOn.value; // set at launch from GET /config
                   return Column(mainAxisSize: MainAxisSize.min, children: [
                     Text(
-                      'Trả ${formatVnd(bag.salePrice * quantity)} tại quán khi nhận túi',
+                      payOnline
+                          ? 'Thanh toán online ${formatVnd(bag.salePrice * quantity)}, giữ chỗ 10 phút'
+                          : 'Trả ${formatVnd(bag.salePrice * quantity)} tại quán khi nhận túi',
                       style: text.bodyMedium?.copyWith(color: AppColors.muted),
                     ),
                     SizedBox(height: 8.h),
@@ -269,7 +282,7 @@ class _ReserveBarState extends State<_ReserveBar> {
                                   dimension: 22,
                                   child: CircularProgressIndicator(strokeWidth: 2.5),
                                 )
-                              : const Text('Đặt giữ 0đ'),
+                              : Text(payOnline ? 'Thanh toán' : 'Đặt giữ 0đ'),
                         ),
                       ),
                     ]),

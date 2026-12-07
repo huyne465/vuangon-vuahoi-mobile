@@ -17,4 +17,7 @@ abstract final class AppRoutes {
   static String scan(String storeId) => '$store/scan/$storeId';
 
   static String ticket(String id) => '$tickets/$id';
+
+  /// VNPay for a ticket held for payment; pops with the ticket as last seen.
+  static String pay(String id) => '${ticket(id)}/pay';
 }

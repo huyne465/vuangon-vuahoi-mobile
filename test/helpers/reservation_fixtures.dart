@@ -37,18 +37,41 @@ Map<String, dynamic> ticketJson({
 }
 
 /// The reservation endpoints, remembering what was booked and cancelled:
+/// Where the fake VNPay sends the buyer back.
+const fakeReturnUrl = 'https://api.test/payments/vnpay/return';
+
 /// `POST /reservations` books (code 7K3M9QXP) or answers 409 [error];
 /// `GET /me/reservations[/:id]`; `POST /me/reservations/:id/cancel` cancels or answers 409 [cancelError].
+/// With [payments] (PAYMENTS_MODE=sandbox): `GET /config` says so, bookings are `pending_payment` holds, and
+/// `POST /payments/:id/checkout` returns a VNPay-like URL (or 409 [checkoutError]); when [paid], VNPay's IPN is
+/// taken to arrive right away, so the ticket reads `reserved` from then on.
 /// Anything else goes to [fallback].
 Object? Function(RequestOptions options) fakeReservationsApi({
   String? error,
   String? cancelError,
   List<Map<String, dynamic>>? tickets,
+  bool payments = false,
+  bool paid = true,
+  String? checkoutError,
   Object? Function(RequestOptions options)? fallback,
 }) {
   final saved = [...?tickets];
+  var checkouts = 0;
   return (options) {
     final path = options.uri.pathSegments; // [reservations] or [me, reservations, id?, cancel?]
+    if (options.path == '/config') return {'paymentsMode': payments ? 'sandbox' : 'off', 'holdMinutes': 10};
+    if (options.method == 'POST' && path.length == 3 && path[0] == 'payments' && path[2] == 'checkout') {
+      if (checkoutError != null) return FakeReply(409, {'code': checkoutError, 'message': checkoutError});
+      final i = saved.indexWhere((t) => t['id'] == path[1]);
+      if (i < 0) return const FakeReply(404, {'code': 'RESERVATION_NOT_FOUND', 'message': 'no such ticket'});
+      checkouts++;
+      if (paid) saved[i] = {...saved[i], 'status': 'reserved', 'holdExpiresAt': null, 'qrToken': 'qr-${path[1]}-paid-0123456789abcdefghij'};
+      return {
+        'url': 'https://sandbox.test/pay?vnp_TxnRef=t$checkouts&vnp_ReturnUrl=${Uri.encodeQueryComponent(fakeReturnUrl)}',
+        'txnRef': 't$checkouts',
+        'expiresAt': DateTime.now().toUtc().add(const Duration(minutes: 10)).toIso8601String(),
+      };
+    }
     if (options.method == 'POST' && options.path == '/reservations') {
       if (error != null) return FakeReply(409, {'code': error, 'message': error});
       final body = options.data as Map;
@@ -56,6 +79,8 @@ Object? Function(RequestOptions options) fakeReservationsApi({
         id: 'res-${saved.length + 1}',
         bagId: body['listingId'] as String,
         quantity: body['quantity'] as int,
+        status: payments ? 'pending_payment' : 'reserved',
+        holdEndsIn: payments ? const Duration(minutes: 10) : null,
       );
       saved.insert(0, ticket);
       return FakeReply(201, ticket);

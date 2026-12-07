@@ -46,7 +46,13 @@ import '../../features/store/domain/usecases/get_store_usecase.dart';
 import '../../features/store/presentation/bloc/store_bloc.dart';
 import '../constants/config/env.dart';
 import '../location/device_location.dart';
+import '../config/app_config.dart';
 import '../network/dio_client.dart';
+import '../../features/payment/data/datasources/payment_remote_datasource.dart';
+import '../../features/payment/data/repositories/payment_repository_impl.dart';
+import '../../features/payment/domain/repositories/payment_repository.dart';
+import '../../features/payment/domain/usecases/payment_usecases.dart';
+import '../../features/payment/presentation/bloc/payment_bloc.dart';
 
 final sl = GetIt.instance;
 
@@ -102,6 +108,17 @@ void initDependencies({String baseUrl = apiBaseUrl}) {
   sl.registerLazySingleton(() => WatchReservationChangesUsecase(sl()));
   // sl<ReserveBloc>(param1: listingId)
   sl.registerFactoryParam<ReserveBloc, String, void>((id, _) => ReserveBloc(reserveBag: sl(), listingId: id));
+  sl.registerLazySingleton(() => AnnounceReservationsChangedUsecase(sl()));
+
+  // Online payment (PAYMENTS_MODE=sandbox): GET /config, VNPay checkout
+  sl.registerLazySingleton(() => AppConfig(sl()));
+  sl.registerLazySingleton(() => PaymentRemoteDataSource(sl()));
+  sl.registerLazySingleton<PaymentRepository>(() => PaymentRepositoryImpl(remote: sl()));
+  sl.registerLazySingleton(() => CheckoutUsecase(sl()));
+  // sl<PaymentBloc>(param1: reservationId)
+  sl.registerFactoryParam<PaymentBloc, String, void>(
+    (id, _) => PaymentBloc(checkout: sl(), getTicket: sl(), announceChanged: sl(), reservationId: id),
+  );
   sl.registerFactory(() => TicketsBloc(watchSignedIn: sl(), watchChanges: sl(), getMine: sl()));
   // sl<TicketBloc>(param1: id, param2: ticketAlreadyInHand)
   sl.registerFactoryParam<TicketBloc, String, Reservation?>(
