@@ -4,6 +4,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:vuangon_vuahoi/app.dart';
 import 'package:vuangon_vuahoi/core/utils/formatters.dart';
 
+import 'package:vuangon_vuahoi/features/reservations/presentation/widgets/ticket_stamp.dart';
 import '../../helpers/auth_fixtures.dart';
 import '../../helpers/catalog_fixtures.dart';
 import '../../helpers/reservation_fixtures.dart';
@@ -87,6 +88,7 @@ void main() {
     await openTickets(tester);
     await tester.tap(find.textContaining('2 túi'));
     await tester.pumpAndSettle();
+    expect(tester.widget<TicketStamp>(find.byType(TicketStamp)).animate, isFalse); // from the list: no slam
 
     await scrollAndTap(tester, find.text('Hủy giữ túi'));
     expect(find.text('Quán sẽ mở bán lại 2 túi này cho người khác.'), findsOneWidget);
@@ -165,6 +167,7 @@ void main() {
     await tester.tap(find.text('Đã nhận'));
     await tester.pumpAndSettle();
     expect(find.text('Đã nhận túi'), findsOneWidget);
+    expect(find.text('ĐÃ NHẬN'), findsOneWidget);
     expect(find.byType(QrImageView), findsNothing);
     expect(find.text('Hủy giữ túi'), findsNothing);
   });

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vuangon_vuahoi/app.dart';
 
+import 'package:vuangon_vuahoi/features/reservations/presentation/widgets/ticket_stamp.dart';
 import '../../helpers/auth_fixtures.dart';
 import '../../helpers/catalog_fixtures.dart';
 import '../../helpers/fake_auth_datasource.dart';
@@ -51,6 +52,8 @@ void main() {
     expect(post.headers['Authorization'], 'Bearer saved-session');
 
     expect(find.text('Đã giữ túi cho bạn'), findsOneWidget);
+    expect(find.text('ĐÃ GIỮ'), findsOneWidget); // stamped, with the slam since it was just booked
+    expect(tester.widget<TicketStamp>(find.byType(TicketStamp)).animate, isTrue);
     expect(find.text('7K3M 9QXP'), findsOneWidget);
     expect(find.text('Túi bánh mì cuối ngày'), findsOneWidget);
     expect(find.text('Trả 58.000đ tại quán khi nhận túi'), findsOneWidget);

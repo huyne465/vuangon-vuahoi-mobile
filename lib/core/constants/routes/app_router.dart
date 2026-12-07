@@ -131,7 +131,7 @@ GoRouter buildRouter() {
                           param1: state.pathParameters['id']!,
                           param2: state.extra is Reservation ? state.extra as Reservation : null, // shown while it refreshes
                         )..add(const TicketRequested()),
-                        child: const TicketScreen(),
+                        child: TicketScreen(justBooked: state.uri.queryParameters['booked'] == '1'),
                       ),
                       routes: [
                         GoRoute(

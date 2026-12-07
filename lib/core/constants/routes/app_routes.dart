@@ -28,7 +28,8 @@ abstract final class AppRoutes {
   /// Add (`extra` null) or edit (`extra` the template) one bag template.
   static String editTemplate(String storeId) => '${templates(storeId)}/edit';
 
-  static String ticket(String id) => '$tickets/$id';
+  /// [booked]: opened right after booking, so the ticket gets stamped.
+  static String ticket(String id, {bool booked = false}) => '$tickets/$id${booked ? '?booked=1' : ''}';
 
   /// VNPay for a ticket held for payment; pops with the ticket as last seen.
   static String pay(String id) => '${ticket(id)}/pay';

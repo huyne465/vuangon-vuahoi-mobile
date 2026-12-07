@@ -45,10 +45,10 @@ class BagDetailScreen extends StatelessWidget {
             context.pop();
             if (reservation.isPendingPayment) {
               router.push<Reservation>(AppRoutes.pay(reservation.id)).then(
-                    (seen) => router.push(AppRoutes.ticket(reservation.id), extra: seen ?? reservation),
+                    (seen) => router.push(AppRoutes.ticket(reservation.id, booked: true), extra: seen ?? reservation),
                   );
             } else {
-              router.push(AppRoutes.ticket(reservation.id), extra: reservation);
+              router.push(AppRoutes.ticket(reservation.id, booked: true), extra: reservation);
             }
           } else if (state.failure case final failure?) {
             ScaffoldMessenger.of(context)

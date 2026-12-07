@@ -15,12 +15,16 @@ import '../../domain/entities/reservation.dart';
 import '../bloc/ticket_bloc.dart';
 import '../reservation_labels.dart';
 import '../reservation_placeholder.dart';
+import '../widgets/ticket_stamp.dart';
 import '../../../../core/utils/responsive.dart';
 
 /// One ticket: the QR and backup code to show at the counter, when and where to pick up,
 /// what to pay, and cancelling until pickup starts.
 class TicketScreen extends StatelessWidget {
-  const TicketScreen({super.key});
+  const TicketScreen({super.key, this.justBooked = false});
+
+  /// Opened right after booking: the "ĐÃ GIỮ" stamp slams down once.
+  final bool justBooked;
 
   @override
   Widget build(BuildContext context) => BlocConsumer<TicketBloc, TicketState>(
@@ -30,7 +34,7 @@ class TicketScreen extends StatelessWidget {
           ..showSnackBar(SnackBar(content: Text(cancelError(state.cancelFailure!)))),
         builder: (context, state) {
           final ticket = state.reservation;
-          if (ticket != null) return _Ticket(ticket: ticket, cancelling: state.cancelling);
+          if (ticket != null) return _Ticket(ticket: ticket, cancelling: state.cancelling, justBooked: justBooked);
           return Scaffold(
             appBar: AppBar(),
             body: switch (state.failure) {
@@ -56,14 +60,15 @@ class TicketScreen extends StatelessWidget {
 }
 
 class _Ticket extends StatelessWidget {
-  const _Ticket({required this.ticket, required this.cancelling});
+  const _Ticket({required this.ticket, required this.cancelling, required this.justBooked});
   final Reservation ticket;
   final bool cancelling;
+  final bool justBooked;
 
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Vé của bạn')),
-        body: _TicketBody(ticket: ticket, cancelling: cancelling),
+        body: _TicketBody(ticket: ticket, cancelling: cancelling, justBooked: justBooked),
         bottomNavigationBar: SafeArea(
           top: false,
           child: Padding(
@@ -80,9 +85,10 @@ class _Ticket extends StatelessWidget {
 
 /// QR, code, pickup details and cancel. Also drawn from sample data as the loading skeleton.
 class _TicketBody extends StatelessWidget {
-  const _TicketBody({required this.ticket, required this.cancelling});
+  const _TicketBody({required this.ticket, required this.cancelling, this.justBooked = false});
   final Reservation ticket;
   final bool cancelling;
+  final bool justBooked;
 
   Future<void> _confirmCancel(BuildContext context) async {
     final ok = await showDialog<bool>(
@@ -120,6 +126,12 @@ class _TicketBody extends StatelessWidget {
           ),
           SizedBox(width: 8.w),
           Expanded(child: Text(ticketHeadline(r), style: text.headlineSmall)),
+          if (r.isReserved || r.isPickedUp) ...[
+            SizedBox(width: 8.w),
+            r.isReserved
+                ? TicketStamp(label: 'ĐÃ GIỮ', color: AppColors.primaryStrong, animate: justBooked)
+                : const TicketStamp(label: 'ĐÃ NHẬN', color: AppColors.success),
+          ],
         ]),
         SizedBox(height: 4.h),
         Text(
