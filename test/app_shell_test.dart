@@ -34,4 +34,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.widgetWithText(AppBar, 'Tài khoản'), findsOneWidget);
   });
+
+  testWidgets('an animated splash covers the first second, then only the app is left', (tester) async {
+    await tester.pumpWidget(const VnvhApp());
+    await tester.pump();
+    expect(find.text('Vừa Ngon Vừa Hời'), findsOneWidget);
+
+    await tester.pumpAndSettle();
+    expect(find.text('Vừa Ngon Vừa Hời'), findsNothing);
+    expect(find.widgetWithText(AppBar, 'Khám phá'), findsOneWidget);
+  });
+
+  testWidgets('no splash when the phone asks for less motion', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(const VnvhApp());
+    await tester.pump();
+    expect(find.text('Vừa Ngon Vừa Hời'), findsNothing);
+    await tester.pumpAndSettle();
+  });
 }

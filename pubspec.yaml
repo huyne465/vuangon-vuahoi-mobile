@@ -62,6 +62,7 @@ flutter_native_splash:
 flutter:
   uses-material-design: true
   assets:
+    - assets/brand/icon-foreground.png
     - assets/fonts/OFL-BeVietnamPro.txt
     - assets/fonts/OFL-BricolageGrotesque.txt
   fonts:

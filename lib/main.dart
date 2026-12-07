@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -9,6 +11,7 @@ import 'core/constants/config/env.dart';
 import 'core/di/injection.dart';
 import 'core/logging/app_bloc_observer.dart';
 import 'core/logging/app_logger.dart';
+import 'core/widgets/splash_overlay.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -42,6 +45,15 @@ Future<void> main() async {
   );
   initDependencies();
   Bloc.observer = AppBlocObserver();
+
+  // Decoded while the native splash is still up, so the animated one starts on the same picture.
+  final logo = Completer<void>();
+  void ready() => logo.isCompleted ? null : logo.complete();
+  const AssetImage(splashLogo)
+      .resolve(ImageConfiguration.empty)
+      .addListener(ImageStreamListener((_, _) => ready(), onError: (_, _) => ready()));
+  await logo.future;
+
   AppLogger.i('App', 'start api=$apiBaseUrl');
   runApp(const VnvhApp());
 }

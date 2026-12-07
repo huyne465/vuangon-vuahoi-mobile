@@ -9,6 +9,7 @@ import 'core/constants/routes/app_routes.dart';
 import 'core/constants/themes/app_theme.dart';
 import 'core/abstracts/base_usecase.dart';
 import 'core/di/injection.dart';
+import 'core/widgets/splash_overlay.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/bloc/auth_event.dart';
 import 'features/auth/presentation/bloc/auth_state.dart';
@@ -75,6 +76,7 @@ class _VnvhAppState extends State<VnvhApp> {
           theme: buildTheme(),
           routerConfig: _router,
           debugShowCheckedModeBanner: false,
+          builder: (context, child) => SplashOverlay(child: child!),
         ),
       ),
     ),
