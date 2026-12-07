@@ -1,5 +1,13 @@
 import '../../domain/entities/bag.dart';
 
+/// The `store` object the API nests in bags and reservations.
+Store storeFromJson(Map<String, dynamic> s) => Store(
+      id: s['id'] as String,
+      name: s['name'] as String,
+      address: s['address'] as String,
+      district: s['district'] as String?,
+    );
+
 /// [Bag] as `GET /catalog/bags[/:id]` returns it.
 class BagModel extends Bag {
   const BagModel({
@@ -22,7 +30,6 @@ class BagModel extends Bag {
 
   factory BagModel.fromJson(Map<String, dynamic> j) {
     final image = j['image'] as Map<String, dynamic>;
-    final s = j['store'] as Map<String, dynamic>;
     return BagModel(
       id: j['id'] as String,
       name: j['name'] as String,
@@ -37,12 +44,7 @@ class BagModel extends Bag {
       bookingClosesAt: DateTime.parse(j['bookingClosesAt'] as String),
       imageMd: image['md'] as String,
       imageLg: image['lg'] as String,
-      store: Store(
-        id: s['id'] as String,
-        name: s['name'] as String,
-        address: s['address'] as String,
-        district: s['district'] as String?,
-      ),
+      store: storeFromJson(j['store'] as Map<String, dynamic>),
       // The list only returns bookable bags; the detail endpoint says so explicitly.
       available: j['available'] as bool? ?? true,
     );

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../../../features/auth/presentation/bloc/auth_state.dart';
 import '../../../features/auth/presentation/bloc/profile_bloc.dart';
 import '../../../features/auth/presentation/screens/account_screen.dart';
 import '../../../features/auth/presentation/screens/edit_profile_screen.dart';
@@ -12,6 +14,9 @@ import '../../../features/catalog/presentation/bloc/discover_bloc.dart';
 import '../../../features/catalog/presentation/bloc/discover_event.dart';
 import '../../../features/catalog/presentation/screens/bag_detail_screen.dart';
 import '../../../features/catalog/presentation/screens/discover_screen.dart';
+import '../../../features/reservations/domain/entities/reservation.dart';
+import '../../../features/reservations/presentation/bloc/reserve_bloc.dart';
+import '../../../features/reservations/presentation/screens/ticket_screen.dart';
 import '../../di/injection.dart';
 import '../../widgets/main_shell.dart';
 import 'app_routes.dart';
@@ -41,13 +46,30 @@ GoRouter buildRouter({required bool showStoreTab}) {
                     GoRoute(
                       path: 'bag/:id',
                       parentNavigatorKey: root,
-                      builder: (_, state) => BlocProvider(
-                        create: (_) => sl<BagDetailBloc>(
-                          param1: state.pathParameters['id']!,
-                          param2: state.extra is Bag ? state.extra as Bag : null, // the list's copy, if any
-                        )..add(const BagDetailRequested()),
+                      builder: (_, state) => MultiBlocProvider(
+                        providers: [
+                          BlocProvider(
+                            create: (_) => sl<BagDetailBloc>(
+                              param1: state.pathParameters['id']!,
+                              param2: state.extra is Bag ? state.extra as Bag : null, // the list's copy, if any
+                            )..add(const BagDetailRequested()),
+                          ),
+                          BlocProvider(create: (_) => sl<ReserveBloc>(param1: state.pathParameters['id']!)),
+                        ],
                         child: const BagDetailScreen(),
                       ),
+                      routes: [
+                        // The account tab's flow; leaves with `true` once signed in with a profile.
+                        GoRoute(
+                          path: 'sign-in',
+                          parentNavigatorKey: root,
+                          builder: (_, _) => BlocListener<AuthBloc, AuthState>(
+                            listenWhen: (_, auth) => auth.session == AuthSession.signedIn && auth.me?.profile != null,
+                            listener: (context, _) => context.pop(true),
+                            child: const AccountScreen(),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 )
@@ -60,6 +82,20 @@ GoRouter buildRouter({required bool showStoreTab}) {
                       path: 'profile',
                       parentNavigatorKey: root,
                       builder: (_, _) => BlocProvider(create: (_) => sl<ProfileBloc>(), child: const EditProfileScreen()),
+                    ),
+                  ],
+                )
+              else if (tab.path == AppRoutes.tickets)
+                GoRoute(
+                  path: tab.path,
+                  builder: (_, _) => PlaceholderScreen(tab.label),
+                  routes: [
+                    GoRoute(
+                      path: ':id',
+                      parentNavigatorKey: root,
+                      // ponytail: opened only right after booking, with the reservation in hand;
+                      // T07 loads it by id for the ticket list.
+                      builder: (_, state) => TicketScreen(reservation: state.extra! as Reservation),
                     ),
                   ],
                 )

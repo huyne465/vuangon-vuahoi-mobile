@@ -171,7 +171,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull); // no RenderFlex overflow
-      expect(find.text('Giữ túi · 29.000đ'), findsOneWidget);
+      expect(find.text('Đặt giữ 0đ'), findsOneWidget); // quantity picker and button fit side by side
     });
 
     testWidgets('a bag removed since the list loaded says so and leads back', (tester) async {

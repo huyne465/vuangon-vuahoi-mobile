@@ -18,6 +18,11 @@ import '../../features/catalog/domain/usecases/get_bag_usecase.dart';
 import '../../features/catalog/domain/usecases/get_bags_usecase.dart';
 import '../../features/catalog/presentation/bloc/bag_detail_bloc.dart';
 import '../../features/catalog/presentation/bloc/discover_bloc.dart';
+import '../../features/reservations/data/datasources/reservation_remote_datasource.dart';
+import '../../features/reservations/data/repositories/reservation_repository_impl.dart';
+import '../../features/reservations/domain/repositories/reservation_repository.dart';
+import '../../features/reservations/domain/usecases/reserve_bag_usecase.dart';
+import '../../features/reservations/presentation/bloc/reserve_bloc.dart';
 import '../constants/config/env.dart';
 import '../network/dio_client.dart';
 
@@ -57,4 +62,11 @@ void initDependencies({String baseUrl = apiBaseUrl}) {
   sl.registerFactoryParam<BagDetailBloc, String, Bag?>(
     (id, initial) => BagDetailBloc(getBag: sl(), id: id, initial: initial),
   );
+
+  // Reservations
+  sl.registerLazySingleton(() => ReservationRemoteDataSource(sl()));
+  sl.registerLazySingleton<ReservationRepository>(() => ReservationRepositoryImpl(remote: sl()));
+  sl.registerLazySingleton(() => ReserveBagUsecase(sl()));
+  // sl<ReserveBloc>(param1: listingId)
+  sl.registerFactoryParam<ReserveBloc, String, void>((id, _) => ReserveBloc(reserveBag: sl(), listingId: id));
 }

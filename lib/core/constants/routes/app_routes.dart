@@ -8,4 +8,9 @@ abstract final class AppRoutes {
   static const editProfile = '$account/profile';
 
   static String bag(String id) => '$discover/bag/$id';
+
+  /// Sign-in and profile, opened from a bag; closes with `true` once the user can book.
+  static String signInToBook(String bagId) => '${bag(bagId)}/sign-in';
+
+  static String ticket(String id) => '$tickets/$id';
 }

@@ -1,0 +1,20 @@
+import '../../../core/error/failures.dart';
+import '../../../core/widgets/status_message.dart';
+
+/// What to say when a booking fails, keyed on the API's error codes.
+String reserveError(Failure failure) => switch (failure) {
+      ServerFailure(code: 'STOCK_UNAVAILABLE') => 'Không còn đủ túi bạn chọn. Số túi còn lại vừa được cập nhật.',
+      ServerFailure(code: 'BAG_UNAVAILABLE') => 'Túi này vừa hết giờ đặt hoặc quán tạm dừng.',
+      ServerFailure(code: 'NOT_FOUND') => 'Túi này không còn mở bán.',
+      ServerFailure(code: 'DAILY_QUOTA_EXCEEDED') => 'Mỗi ngày bạn giữ được tối đa 3 túi.',
+      ServerFailure(code: 'IDEMPOTENCY_CONFLICT') => 'Bạn vừa giữ túi này rồi. Xem lại trong Vé của tôi.',
+      ServerFailure(code: 'PROFILE_REQUIRED') => 'Thêm họ tên và số điện thoại trong Tài khoản để giữ túi.',
+      _ => 'Chưa giữ được túi. ${failureHint(failure)}',
+    };
+
+/// Failures after which the bag on screen is out of date (stock or status changed).
+bool bagChanged(Failure failure) =>
+    failure is ServerFailure && const {'STOCK_UNAVAILABLE', 'BAG_UNAVAILABLE', 'NOT_FOUND'}.contains(failure.code);
+
+/// "7K3M9QXP" → "7K3M 9QXP", easier to read out at the counter.
+String ticketCode(String code) => code.length == 8 ? '${code.substring(0, 4)} ${code.substring(4)}' : code;

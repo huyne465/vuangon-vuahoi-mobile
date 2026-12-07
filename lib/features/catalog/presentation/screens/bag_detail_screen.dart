@@ -1,11 +1,19 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/abstracts/base_state.dart';
+import '../../../../core/constants/routes/app_routes.dart';
 import '../../../../core/constants/themes/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/info_row.dart';
 import '../../../../core/widgets/status_message.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/bloc/auth_state.dart';
+import '../../../reservations/presentation/bloc/reserve_bloc.dart';
+import '../../../reservations/presentation/reservation_labels.dart';
 import '../../domain/entities/bag.dart';
 import '../bloc/bag_detail_bloc.dart';
 import '../bloc/bag_detail_event.dart';
@@ -14,8 +22,32 @@ import '../widgets/bag_image.dart';
 import '../widgets/price_block.dart';
 
 /// One bag: the list's copy at once, then fresh stock and availability from [BagDetailBloc].
+/// Booking it ([ReserveBloc]) closes this screen and opens the ticket.
 class BagDetailScreen extends StatelessWidget {
   const BagDetailScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => BlocListener<ReserveBloc, ReserveState>(
+        listenWhen: (prev, next) => prev.status != next.status,
+        listener: (context, state) {
+          if (state.reservation case final reservation?) {
+            // Close the bag first (the list behind it reloads its stock), then show the ticket.
+            final router = GoRouter.of(context);
+            context.pop();
+            router.push(AppRoutes.ticket(reservation.id), extra: reservation);
+          } else if (state.failure case final failure?) {
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(reserveError(failure))));
+            if (bagChanged(failure)) context.read<BagDetailBloc>().add(const BagDetailRequested());
+          }
+        },
+        child: const _BagDetail(),
+      );
+}
+
+class _BagDetail extends StatelessWidget {
+  const _BagDetail();
 
   @override
   Widget build(BuildContext context) => BlocConsumer<BagDetailBloc, BagDetailState>(
@@ -102,13 +134,13 @@ class _Detail extends StatelessWidget {
             const SizedBox(height: 12),
             Align(alignment: Alignment.centerLeft, child: PriceBlock(bag: bag, large: true)),
             const Divider(height: 40),
-            _InfoRow(
+            InfoRow(
               icon: Icons.schedule,
               title: 'Hôm nay, ${vnRange(bag.pickupStart, bag.pickupEnd)}',
               subtitle: 'Nhận đặt đến ${vnHm(bag.bookingClosesAt)}',
             ),
-            _InfoRow(icon: Icons.place_outlined, title: bag.store.fullAddress),
-            _InfoRow(
+            InfoRow(icon: Icons.place_outlined, title: bag.store.fullAddress),
+            InfoRow(
               icon: Icons.shopping_bag_outlined,
               title: bag.quantityLeft == 0 ? 'Đã hết túi' : 'Còn ${bag.quantityLeft} túi',
             ),
@@ -138,42 +170,35 @@ class _Detail extends StatelessWidget {
   }
 }
 
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.icon, required this.title, this.subtitle});
-  final IconData icon;
-  final String title;
-  final String? subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(icon, size: 20, color: AppColors.primaryStrong),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: text.bodyLarge?.copyWith(color: AppColors.ink)),
-            if (subtitle != null) Text(subtitle!, style: text.bodyMedium?.copyWith(color: AppColors.muted)),
-          ]),
-        ),
-      ]),
-    );
-  }
-}
-
-class _ReserveBar extends StatelessWidget {
+/// How many bags (1 to 3, no more than are left), what that costs at the store, and the button.
+class _ReserveBar extends StatefulWidget {
   const _ReserveBar({required this.bag});
   final Bag bag;
 
   @override
+  State<_ReserveBar> createState() => _ReserveBarState();
+}
+
+class _ReserveBarState extends State<_ReserveBar> {
+  var _quantity = 1;
+
+  static bool _canBook(AuthState auth) => auth.session == AuthSession.signedIn && auth.me?.profile != null;
+
+  Future<void> _reserve(int quantity) async {
+    if (!_canBook(context.read<AuthBloc>().state)) {
+      // Sign in and save a name and phone first; that screen closes itself once both are done.
+      final ready = await context.push<bool>(AppRoutes.signInToBook(widget.bag.id));
+      if (ready != true || !mounted) return;
+    }
+    context.read<ReserveBloc>().add(ReserveSubmitted(quantity));
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final label = bag.available
-        ? 'Giữ túi · ${formatVnd(bag.salePrice)}'
-        : bag.quantityLeft == 0
-            ? 'Đã hết túi'
-            : 'Đã hết giờ đặt';
+    final bag = widget.bag;
+    final max = min(3, bag.quantityLeft);
+    final quantity = min(_quantity, max); // stock may have dropped since it was picked
+    final text = Theme.of(context).textTheme;
     return DecoratedBox(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -182,13 +207,52 @@ class _ReserveBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-          child: FilledButton(
-            // Reservation flow lands in T06; until then the button shows the state but does nothing.
-            onPressed: null,
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-            child: Text(label),
-          ),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+          child: !bag.available
+              ? FilledButton(
+                  onPressed: null,
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                  child: Text(bag.quantityLeft == 0 ? 'Đã hết túi' : 'Đã hết giờ đặt'),
+                )
+              : BlocBuilder<ReserveBloc, ReserveState>(builder: (context, reserve) {
+                  final busy = reserve.status == Status.loading;
+                  return Column(mainAxisSize: MainAxisSize.min, children: [
+                    Text(
+                      'Trả ${formatVnd(bag.salePrice * quantity)} tại quán khi nhận túi',
+                      style: text.bodyMedium?.copyWith(color: AppColors.muted),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(children: [
+                      IconButton.outlined(
+                        tooltip: 'Bớt một túi',
+                        onPressed: busy || quantity <= 1 ? null : () => setState(() => _quantity = quantity - 1),
+                        icon: const Icon(Icons.remove),
+                      ),
+                      SizedBox(
+                        width: 40,
+                        child: Text('$quantity', textAlign: TextAlign.center, style: text.titleLarge),
+                      ),
+                      IconButton.outlined(
+                        tooltip: 'Thêm một túi',
+                        onPressed: busy || quantity >= max ? null : () => setState(() => _quantity = quantity + 1),
+                        icon: const Icon(Icons.add),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: busy ? null : () => _reserve(quantity),
+                          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                          child: busy
+                              ? const SizedBox.square(
+                                  dimension: 22,
+                                  child: CircularProgressIndicator(strokeWidth: 2.5),
+                                )
+                              : const Text('Đặt giữ 0đ'),
+                        ),
+                      ),
+                    ]),
+                  ]);
+                }),
         ),
       ),
     );

@@ -194,7 +194,11 @@ class _Results extends StatelessWidget {
             )
           : BagCard(
               bag: bags[i - 1],
-              onTap: () => context.push(AppRoutes.bag(bags[i - 1].id), extra: bags[i - 1]),
+              onTap: () async {
+                final bloc = context.read<DiscoverBloc>();
+                await context.push(AppRoutes.bag(bags[i - 1].id), extra: bags[i - 1]);
+                bloc.add(const DiscoverRequested()); // stock moved while the bag was open, or the user just booked it
+              },
             ),
     );
   }
