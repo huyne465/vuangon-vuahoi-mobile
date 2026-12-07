@@ -115,8 +115,8 @@ class _TicketBody extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Icon(
-            (r.isCancelled || r.isNoShow) ? Icons.cancel_outlined : Icons.check_circle,
-            color: (r.isCancelled || r.isNoShow) ? AppColors.muted : AppColors.success,
+            r.isReserved || r.isPickedUp ? Icons.check_circle : (r.isPendingPayment || r.isRefundDue ? Icons.schedule : Icons.cancel_outlined),
+            color: r.isReserved || r.isPickedUp ? AppColors.success : AppColors.muted,
           ),
           SizedBox(width: 8.w),
           Expanded(child: Text(ticketHeadline(r), style: text.headlineSmall)),
@@ -169,9 +169,9 @@ class _TicketBody extends StatelessWidget {
           title: '${vnDay(r.pickupStart, now: now)}, ${vnRange(r.pickupStart, r.pickupEnd)}',
         ),
         InfoRow(icon: Icons.place_outlined, title: r.store.fullAddress),
-        if (r.isReserved) DirectionsButton(store: r.store), // only useful before pickup
+        if (r.isReserved || r.isPendingPayment) DirectionsButton(store: r.store), // only useful before pickup
         InfoRow(icon: Icons.shopping_bag_outlined, title: r.isPickedUp ? '${r.pickedUpQuantity ?? r.quantity} túi đã nhận' : '${r.quantity} túi'),
-        if (!r.isPickedUp) InfoRow(icon: Icons.payments_outlined, title: 'Trả ${formatVnd(r.totalPrice)} tại quán khi nhận túi'),
+        if (!r.isPickedUp && !r.isHoldExpired && !r.isRefundDue) InfoRow(icon: Icons.payments_outlined, title: 'Trả ${formatVnd(r.totalPrice)} tại quán khi nhận túi'),
         if (r.canCancel(now)) ...[
           SizedBox(height: 8.h),
           Center(

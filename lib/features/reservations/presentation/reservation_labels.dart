@@ -1,5 +1,9 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/constants/themes/app_theme.dart';
 import '../../../core/error/failures.dart';
 import '../../../core/widgets/status_message.dart';
+import '../../../core/utils/formatters.dart';
 import '../domain/entities/reservation.dart';
 
 /// What to say when a booking fails, keyed on the API's error codes.
@@ -27,16 +31,44 @@ String cancelError(Failure failure) => switch (failure) {
       _ => 'Chưa hủy được. ${failureHint(failure)}',
     };
 
-/// Ticket screen header and the line under it, by status.
-String ticketHeadline(Reservation r) =>
-    r.isCancelled
-    ? 'Đã hủy giữ túi'
-    : r.isNoShow
-        ? 'Bạn đã không đến nhận túi'
-        : (r.isPickedUp ? 'Đã nhận túi' : 'Đã giữ túi cho bạn');
+/// Ticket screen header and the line under it, by status. Unknown statuses read neutrally.
+String ticketHeadline(Reservation r) => switch (r.status) {
+      'reserved' => 'Đã giữ túi cho bạn',
+      'pending_payment' => 'Đang giữ chỗ chờ thanh toán',
+      'expired' => 'Hết hạn giữ chỗ',
+      'refund_due' => 'Đang hoàn tiền',
+      'cancelled' => 'Đã hủy giữ túi',
+      'no_show' => 'Bạn đã không đến nhận túi',
+      'picked_up' => 'Đã nhận túi',
+      _ => 'Trạng thái vé chưa rõ',
+    };
 
-String ticketSubline(Reservation r) => r.isCancelled
-    ? 'Túi đã được mở bán lại cho người khác.'
-    : r.isNoShow
-        ? 'Vé đã hết hạn.'
-        : (r.isPickedUp ? 'Quán đã xác nhận bạn nhận túi.' : 'Đưa mã QR này cho quán khi nhận túi.');
+String ticketSubline(Reservation r) => switch (r.status) {
+      'reserved' => 'Đưa mã QR này cho quán khi nhận túi.',
+      'pending_payment' => switch (r.holdExpiresAt) {
+          final t? => 'Thanh toán trước ${vnHm(t)}, ${vnDay(t)} để giữ túi.',
+          _ => 'Hoàn tất thanh toán để giữ túi.',
+        },
+      'expired' => 'Bạn chưa thanh toán kịp, túi đã được mở bán lại.',
+      'refund_due' => 'Thanh toán đến sau khi hết hạn giữ chỗ. Bạn sẽ được hoàn tiền.',
+      'cancelled' => 'Túi đã được mở bán lại cho người khác.',
+      'no_show' => 'Vé đã hết hạn.',
+      'picked_up' => 'Quán đã xác nhận bạn nhận túi.',
+      _ => 'Cập nhật ứng dụng để xem trạng thái vé này.',
+    };
+
+/// The chip on a ticket card: label, text color, background.
+(String, Color, Color) ticketChip(Reservation r, DateTime now) {
+  final ok = AppColors.success.withValues(alpha: 0.1);
+  return switch (r.status) {
+    'cancelled' => ('Đã hủy', AppColors.muted, AppColors.surface),
+    'no_show' => ('Không đến nhận', AppColors.muted, AppColors.surface),
+    'picked_up' => ('Đã nhận', AppColors.success, ok),
+    'pending_payment' => ('Chờ thanh toán', AppColors.primaryStrong, AppColors.soft),
+    'expired' => ('Hết hạn giữ chỗ', AppColors.muted, AppColors.surface),
+    'refund_due' => ('Chờ hoàn tiền', AppColors.primaryStrong, AppColors.soft),
+    'reserved' when r.isUpcoming(now) => ('Đã giữ', AppColors.success, ok),
+    'reserved' => ('Hết giờ nhận', AppColors.muted, AppColors.surface),
+    _ => ('Không xác định', AppColors.muted, AppColors.surface),
+  };
+}

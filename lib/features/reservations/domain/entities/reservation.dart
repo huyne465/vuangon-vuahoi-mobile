@@ -19,6 +19,7 @@ class Reservation extends Equatable {
     required this.store,
     this.qrToken,
     this.cancelledAt,
+    this.holdExpiresAt,
     this.pickedUpAt,
     this.pickedUpQuantity,
   });
@@ -31,9 +32,12 @@ class Reservation extends Equatable {
   /// What the ticket's QR encodes; null unless [isReserved].
   final String? qrToken;
 
-  /// Backend status key: reserved, cancelled, picked_up or no_show.
+  /// Backend status key: reserved, pending_payment, expired, refund_due, cancelled, picked_up or no_show (others render neutrally).
   final String status;
   final DateTime? cancelledAt;
+
+  /// Deadline to pay while [isPendingPayment]; null otherwise.
+  final DateTime? holdExpiresAt;
 
   /// When the store handed the bags over, and how many.
   final DateTime? pickedUpAt;
@@ -52,16 +56,21 @@ class Reservation extends Equatable {
   bool get isCancelled => status == 'cancelled';
   bool get isPickedUp => status == 'picked_up';
   bool get isNoShow => status == 'no_show';
+  bool get isPendingPayment => status == 'pending_payment';
+
+  /// The online-payment hold ran out (not the pickup window).
+  bool get isHoldExpired => status == 'expired';
+  bool get isRefundDue => status == 'refund_due';
 
   /// Still to come: held, and the pickup window has not closed.
-  bool isUpcoming(DateTime now) => isReserved && now.isBefore(pickupEnd);
+  bool isUpcoming(DateTime now) => (isReserved || isPendingPayment) && now.isBefore(pickupEnd);
 
   /// Buyers can cancel a held ticket until pickup starts.
-  bool canCancel(DateTime now) => isReserved && now.isBefore(pickupStart);
+  bool canCancel(DateTime now) => (isReserved || isPendingPayment) && now.isBefore(pickupStart);
 
   @override
   List<Object?> get props => [
-        id, code, qrToken, status, cancelledAt, pickedUpAt, pickedUpQuantity, quantity, unitPrice, totalPrice, //
+        id, code, qrToken, status, cancelledAt, holdExpiresAt, pickedUpAt, pickedUpQuantity, quantity, unitPrice, totalPrice, //
         pickupStart, pickupEnd, bagId, bagName, imageMd, store,
       ];
 }

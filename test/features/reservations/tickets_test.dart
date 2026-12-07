@@ -190,6 +190,44 @@ void main() {
     expect(find.text('Hủy giữ túi'), findsNothing);
   });
 
+  Future<void> openOnly(WidgetTester tester, Map<String, dynamic> ticket) async {
+    usePhoneScreen(tester);
+    await useFakeApi(fakeMeApi(
+      profile: _profile,
+      fallback: fakeReservationsApi(tickets: [ticket], fallback: fakeCatalogApi([])),
+    ));
+    fakeAuth.token = 'saved-session';
+    await openTickets(tester);
+  }
+
+  testWidgets('pending payment: chip, hold deadline, no QR, cancel allowed', (tester) async {
+    await openOnly(tester, ticketJson(status: 'pending_payment', holdEndsIn: const Duration(minutes: 10)));
+    expect(find.text('Chờ thanh toán'), findsOneWidget);
+    await tester.tap(find.text('Chờ thanh toán'));
+    await tester.pumpAndSettle();
+    expect(find.text('Đang giữ chỗ chờ thanh toán'), findsOneWidget);
+    expect(find.textContaining('Thanh toán trước'), findsOneWidget);
+    expect(find.byType(QrImageView), findsNothing);
+    expect(find.text('Hủy giữ túi'), findsOneWidget);
+  });
+
+  for (final (status, chip, head, line) in [
+    ('expired', 'Hết hạn giữ chỗ', 'Hết hạn giữ chỗ', 'Bạn chưa thanh toán kịp, túi đã được mở bán lại.'),
+    ('refund_due', 'Chờ hoàn tiền', 'Đang hoàn tiền', 'Thanh toán đến sau khi hết hạn giữ chỗ. Bạn sẽ được hoàn tiền.'),
+    ('brand_new', 'Không xác định', 'Trạng thái vé chưa rõ', 'Cập nhật ứng dụng để xem trạng thái vé này.'),
+  ]) {
+    testWidgets('$status: chip, header, no QR, no cancel', (tester) async {
+      await openOnly(tester, ticketJson(status: status));
+      await tester.tap(find.text(chip));
+      await tester.pumpAndSettle();
+      expect(find.text(head), findsOneWidget);
+      expect(find.text(line), findsOneWidget);
+      expect(find.byType(QrImageView), findsNothing);
+      expect(find.text('Hủy giữ túi'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('a bag booked in Khám phá shows up in Vé của tôi', (tester) async {
     usePhoneScreen(tester);
     await useFakeApi(fakeMeApi(

@@ -6,7 +6,13 @@ enum PickupState {
   early,
   expired,
   alreadyPicked,
-  cancelled;
+  cancelled,
+
+  /// Waiting for online payment: do not hand over.
+  unpaid,
+
+  /// A state this app version does not know: never confirm.
+  unknown;
 
   /// The store can hand the bags over (early is allowed, after a warning).
   bool get canConfirm => this == eligible || this == early;

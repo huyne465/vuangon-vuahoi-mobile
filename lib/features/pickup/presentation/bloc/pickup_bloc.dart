@@ -68,7 +68,10 @@ class PickupBloc extends Bloc<PickupEvent, PickupBlocState> {
   }) : super(const PickupBlocState()) {
     on<PickupCodeSubmitted>(_onCode, transformer: droppable());
     on<PickupConfirmed>(_onConfirm, transformer: droppable());
-    on<PickupReset>((_, emit) => emit(const PickupBlocState()));
+    on<PickupReset>((_, emit) {
+      _lastCode = null; // the same ticket may be tapped again right after the sheet closes
+      emit(const PickupBlocState());
+    });
   }
 
   final VerifyPickupUsecase verify;

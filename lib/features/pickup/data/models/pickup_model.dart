@@ -5,7 +5,9 @@ PickupState _state(String s) => switch (s) {
       'early' => PickupState.early,
       'expired' => PickupState.expired,
       'already_picked' => PickupState.alreadyPicked,
-      _ => PickupState.cancelled,
+      'cancelled' => PickupState.cancelled,
+      'unpaid' => PickupState.unpaid,
+      _ => PickupState.unknown,
     };
 
 DateTime? _time(Object? t) => t is String ? DateTime.parse(t) : null;

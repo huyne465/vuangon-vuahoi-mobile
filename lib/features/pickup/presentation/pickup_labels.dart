@@ -8,7 +8,11 @@ String pickupStateLabel(PickupState s) => switch (s) {
       PickupState.expired => 'Đã quá giờ nhận',
       PickupState.alreadyPicked => 'Vé đã được nhận',
       PickupState.cancelled => 'Vé đã hủy',
+      PickupState.unpaid => 'Chưa thanh toán',
+      PickupState.unknown => 'Không xác định được vé',
     };
+
+const unpaidHint = 'Khách chưa thanh toán online cho vé này. Chưa giao túi.';
 
 String pickupStateHint(PickupState s) => switch (s) {
       PickupState.eligible => 'Giao túi và thu tiền tại quầy.',
@@ -16,6 +20,8 @@ String pickupStateHint(PickupState s) => switch (s) {
       PickupState.expired => 'Đã quá giờ nhận hơn 30 phút nên không giao được nữa.',
       PickupState.alreadyPicked => 'Vé này đã được xác nhận nhận túi trước đó.',
       PickupState.cancelled => 'Khách đã hủy vé này. Không giao túi.',
+      PickupState.unpaid => unpaidHint,
+      PickupState.unknown => 'Hãy cập nhật ứng dụng hoặc thử lại sau. Chưa giao túi.',
     };
 
 /// A ticket that is not the store's, or a code that matches nothing, reads the same.
@@ -29,6 +35,7 @@ String verifyError(Failure f) => switch (f) {
 String confirmError(Failure f) => switch (f) {
       ServerFailure(code: 'ALREADY_PICKED_UP') => 'Vé này vừa được xác nhận trên máy khác.',
       ServerFailure(code: 'PICKUP_WINDOW_CLOSED') => 'Đã quá giờ nhận hơn 30 phút nên không giao được nữa.',
+      ServerFailure(code: 'PAYMENT_PENDING') => unpaidHint,
       ServerFailure(code: 'RESERVATION_CANCELLED') => 'Khách vừa hủy vé này. Không giao túi.',
       ServerFailure(code: 'RATE_LIMITED') => 'Thao tác quá nhanh. Đợi một chút rồi thử lại.',
       _ => 'Chưa xác nhận được. ${failureHint(f)}',

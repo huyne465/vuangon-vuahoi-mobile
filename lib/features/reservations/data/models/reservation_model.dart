@@ -18,6 +18,7 @@ class ReservationModel extends Reservation {
     required super.store,
     super.qrToken,
     super.cancelledAt,
+    super.holdExpiresAt,
     super.pickedUpAt,
     super.pickedUpQuantity,
   });
@@ -30,6 +31,7 @@ class ReservationModel extends Reservation {
       qrToken: j['qrToken'] as String?,
       status: j['status'] as String,
       cancelledAt: switch (j['cancelledAt']) { final String t => DateTime.parse(t), _ => null },
+      holdExpiresAt: switch (j['holdExpiresAt']) { final String t => DateTime.parse(t), _ => null },
       pickedUpAt: switch (j['pickedUpAt']) { final String t => DateTime.parse(t), _ => null },
       pickedUpQuantity: j['pickedUpQuantity'] as int?,
       quantity: j['quantity'] as int,

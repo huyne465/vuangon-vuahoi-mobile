@@ -168,6 +168,51 @@ void main() {
     });
   }
 
+  testWidgets('the same code scanned again right after the sheet closes reopens it', (tester) async {
+    final (adapter, scanner) = await open(tester, fakePickupApi());
+    scanner.scan('qr-content');
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(10, 10)); // dismiss the sheet
+    await tester.pumpAndSettle();
+
+    scanner.scan('qr-content'); // well within 3 seconds
+    await tester.pumpAndSettle();
+
+    expect(adapter.requests.where((r) => r.path.endsWith('/verify')), hasLength(2));
+    expect(find.text('Hợp lệ'), findsOneWidget);
+  });
+
+  testWidgets('unpaid: says so with a muted line and no confirm button', (tester) async {
+    await open(tester, fakePickupApi(verify: pickupJson(state: 'unpaid', status: 'pending_payment')));
+    await typeCode(tester, '7K3M9QXP');
+
+    expect(find.text('Chưa thanh toán'), findsOneWidget);
+    expect(find.text('Khách chưa thanh toán online cho vé này. Chưa giao túi.'), findsOneWidget);
+    expect(find.text('Xác nhận đã giao'), findsNothing);
+    expect(find.text('Đóng'), findsOneWidget);
+  });
+
+  testWidgets('an unknown state never allows confirm', (tester) async {
+    await open(tester, fakePickupApi(verify: pickupJson(state: 'something_new')));
+    await typeCode(tester, '7K3M9QXP');
+
+    expect(find.text('Không xác định được vé'), findsOneWidget);
+    expect(find.text('Xác nhận đã giao'), findsNothing);
+    expect(find.text('Đóng'), findsOneWidget);
+  });
+
+  testWidgets('confirm answering 409 PAYMENT_PENDING shows the unpaid message', (tester) async {
+    await open(
+      tester,
+      fakePickupApi(confirm: const FakeReply(409, {'code': 'PAYMENT_PENDING', 'message': 'x'})),
+    );
+    await typeCode(tester, '7K3M9QXP');
+    await tester.tap(find.text('Xác nhận đã giao'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Khách chưa thanh toán online cho vé này. Chưa giao túi.'), findsOneWidget);
+  });
+
   testWidgets('another phone confirmed first: the sheet says so and stays', (tester) async {
     await open(
       tester,

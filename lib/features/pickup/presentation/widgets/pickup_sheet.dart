@@ -91,7 +91,8 @@ class _PickupSheetState extends State<PickupSheet> {
               ),
             InfoRow(icon: Icons.shopping_bag_outlined, title: t.bagName, subtitle: 'Mã ${ticketCode(t.code)}'),
             InfoRow(icon: Icons.schedule, title: '${vnDay(t.pickupStart)}, ${vnRange(t.pickupStart, t.pickupEnd)}'),
-            InfoRow(
+            if (done || check.state.canConfirm || check.state == PickupState.alreadyPicked)
+              InfoRow(
               icon: Icons.payments_outlined,
               title: 'Thu ${formatVnd(t.unitPrice * collected)} tại quầy',
               subtitle: '$collected túi x ${formatVnd(t.unitPrice)}',

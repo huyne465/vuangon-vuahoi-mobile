@@ -12,6 +12,7 @@ import '../../../../core/widgets/status_message.dart';
 import '../../../catalog/presentation/widgets/bag_image.dart';
 import '../../domain/entities/reservation.dart';
 import '../bloc/tickets_bloc.dart';
+import '../reservation_labels.dart';
 import '../reservation_placeholder.dart';
 
 /// "Vé của tôi" tab: tickets still to pick up first (soonest on top), then the rest.
@@ -114,13 +115,7 @@ class _TicketCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = ticket;
     final text = Theme.of(context).textTheme;
-    final (label, color, background) = switch (r) {
-      _ when r.isCancelled => ('Đã hủy', AppColors.muted, AppColors.surface),
-      _ when r.isNoShow => ('Không đến nhận', AppColors.muted, AppColors.surface),
-      _ when r.isPickedUp => ('Đã nhận', AppColors.success, AppColors.success.withValues(alpha: 0.1)),
-      _ when r.isUpcoming(now) => ('Đã giữ', AppColors.success, AppColors.success.withValues(alpha: 0.1)),
-      _ => ('Hết giờ nhận', AppColors.muted, AppColors.surface),
-    };
+    final (label, color, background) = ticketChip(r, now);
     return Padding(
       padding: EdgeInsets.only(bottom: 12.h),
       child: Material(

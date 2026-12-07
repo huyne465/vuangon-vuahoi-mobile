@@ -12,6 +12,7 @@ Map<String, dynamic> ticketJson({
   int quantity = 1,
   String status = 'reserved',
   Duration startsIn = const Duration(hours: 3),
+  Duration? holdEndsIn,
 }) {
   final bag = bagJson(id: bagId);
   final start = DateTime.now().toUtc().add(startsIn);
@@ -26,6 +27,7 @@ Map<String, dynamic> ticketJson({
     'pickupStart': start.toIso8601String(),
     'pickupEnd': start.add(const Duration(hours: 2)).toIso8601String(),
     'createdAt': DateTime.now().toUtc().toIso8601String(),
+    'holdExpiresAt': holdEndsIn == null ? null : DateTime.now().toUtc().add(holdEndsIn).toIso8601String(),
     'cancelledAt': status == 'cancelled' ? DateTime.now().toUtc().toIso8601String() : null,
     'pickedUpAt': status == 'picked_up' ? DateTime.now().toUtc().toIso8601String() : null,
     'pickedUpQuantity': status == 'picked_up' ? quantity : null,
