@@ -60,7 +60,7 @@ class TemplatesScreen extends StatelessWidget {
           }
           return LoadingSkeleton(
             child: ListView(
-              padding: EdgeInsets.all(16.r),
+              padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 16.h),
               children: [for (var i = 0; i < 3; i++) _Row(template: _placeholder)],
             ),
           );
@@ -79,7 +79,7 @@ class TemplatesScreen extends StatelessWidget {
           },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.all(16.r),
+            padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 16.h),
             children: [for (final t in items) _Row(template: t, onTap: canEdit ? () => _open(context, t) : null)],
           ),
         );

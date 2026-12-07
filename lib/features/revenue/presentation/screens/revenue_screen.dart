@@ -22,7 +22,7 @@ class RevenueScreen extends StatelessWidget {
           final current = vnMonthOf(DateTime.now());
           final isCurrent = state.month == current;
           final header = Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8.w),
+            padding: EdgeInsets.symmetric(horizontal: 4.w),
             child: Row(children: [
               IconButton(
                 tooltip: 'Tháng trước',

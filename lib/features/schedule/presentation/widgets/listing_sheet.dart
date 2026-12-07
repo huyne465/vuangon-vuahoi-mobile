@@ -18,6 +18,7 @@ Future<ListingDraft?> showListingSheet(
 }) => showModalBottomSheet<ListingDraft>(
   context: context,
   isScrollControlled: true,
+  showDragHandle: true,
   useSafeArea: true,
   builder: (_) => _ListingSheet(templates: templates, existing: existing, today: today),
 );
@@ -116,7 +117,7 @@ class _ListingSheetState extends State<_ListingSheet> {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 16.h),
+        padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
         child: Form(
           key: _form,
           child: Column(
@@ -151,6 +152,8 @@ class _ListingSheetState extends State<_ListingSheet> {
                   helperText: existing == null || existing.booked == 0 ? null : 'Khách đã đặt ${existing.booked} túi.',
                 ),
                 keyboardType: TextInputType.number,
+                textInputAction: TextInputAction.done,
+                onFieldSubmitted: (_) => _save(),
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 validator: (v) {
                   final q = int.tryParse(v ?? '');

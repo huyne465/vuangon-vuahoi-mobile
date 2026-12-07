@@ -285,4 +285,44 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
+
+  group('leaving the form', () {
+    Future<void> openEdit(WidgetTester tester) async {
+      usePhoneScreen(tester);
+      await useFakeApi(api(templates: [templateJson()]));
+      fakeAuth.token = 'saved-session';
+      await openTemplates(tester);
+      await tester.tap(find.text('Túi bánh mì cuối ngày'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('unsaved edits ask first: stay keeps them, discard leaves', (tester) async {
+      await openEdit(tester);
+      await tester.enterText(find.widgetWithText(TextFormField, 'Giá bán (đ)'), '25000');
+      await tester.pump();
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Bỏ thay đổi chưa lưu?'), findsOneWidget);
+      await tester.tap(find.text('Ở lại'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sửa túi mẫu'), findsOneWidget);
+      expect(find.text('25000'), findsOneWidget);
+
+      await tester.tap(find.textContaining('Xong'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bỏ thay đổi chưa lưu?'), findsOneWidget);
+      await tester.tap(find.text('Bỏ'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sửa túi mẫu'), findsNothing);
+    });
+
+    testWidgets('a clean form leaves without asking', (tester) async {
+      await openEdit(tester);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Bỏ thay đổi chưa lưu?'), findsNothing);
+      expect(find.text('Sửa túi mẫu'), findsNothing);
+    });
+  });
 }

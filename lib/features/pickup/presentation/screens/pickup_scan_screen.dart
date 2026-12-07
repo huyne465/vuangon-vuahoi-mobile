@@ -85,7 +85,7 @@ class _PickupScanScreenState extends State<PickupScanScreen> {
             buildWhen: (a, b) => (a.phase == PickupPhase.verifying) != (b.phase == PickupPhase.verifying),
             builder: (_, s) => Padding(
               padding: EdgeInsets.symmetric(vertical: 8.h),
-              child: s.phase == PickupPhase.verifying ? const LinearProgressIndicator() : const SizedBox(height: 4),
+              child: s.phase == PickupPhase.verifying ? const LinearProgressIndicator() : SizedBox(height: 4.h),
             ),
           ),
           Text('Không quét được? Nhập mã 8 ký tự trên vé.', style: text.bodyMedium?.copyWith(color: AppColors.muted)),

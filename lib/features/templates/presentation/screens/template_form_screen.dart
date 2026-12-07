@@ -55,6 +55,30 @@ class _TemplateFormScreenState extends State<TemplateFormScreen> {
     );
   }
 
+  /// Typed text that differs from what is saved (or, on a new form, any text at all).
+  bool get _dirty {
+    final t = context.read<TemplateFormBloc>().state.template;
+    return _name.text.trim() != (t?.name ?? '') ||
+        _description.text.trim() != (t?.description ?? '') ||
+        _allergens.text.trim() != (t?.allergens ?? '') ||
+        _original.text != (t?.originalPrice.toString() ?? '') ||
+        _sale.text != (t?.salePrice.toString() ?? '');
+  }
+
+  Future<void> _confirmLeave() async {
+    final leave = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const Text('Bỏ thay đổi chưa lưu?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('Ở lại')),
+          FilledButton(onPressed: () => Navigator.pop(dialog, true), child: const Text('Bỏ')),
+        ],
+      ),
+    );
+    if (leave == true && mounted) context.pop();
+  }
+
   Future<void> _pickPhoto() async {
     final source = await showModalBottomSheet<PhotoSource>(
       context: context,
@@ -122,10 +146,16 @@ class _TemplateFormScreenState extends State<TemplateFormScreen> {
       final t = state.template;
       final text = Theme.of(context).textTheme;
       final busy = state.busy;
-      return Scaffold(
+      return PopScope(
+        canPop: !_dirty,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _confirmLeave();
+        },
+        child: Scaffold(
         appBar: AppBar(title: Text(t == null ? 'Thêm túi mẫu' : 'Sửa túi mẫu')),
         body: Form(
           key: _form,
+          onChanged: () => setState(() {}),
           child: SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 32.h),
             child: Column(
@@ -135,6 +165,7 @@ class _TemplateFormScreenState extends State<TemplateFormScreen> {
                   controller: _name,
                   enabled: !busy,
                   decoration: const InputDecoration(labelText: 'Tên túi', hintText: 'Túi bánh mì cuối ngày'),
+                  textInputAction: TextInputAction.next,
                   textCapitalization: TextCapitalization.sentences,
                   validator: templateNameError,
                 ),
@@ -144,6 +175,7 @@ class _TemplateFormScreenState extends State<TemplateFormScreen> {
                   enabled: !busy,
                   decoration: const InputDecoration(labelText: 'Giá gốc (đ)', hintText: '70000'),
                   keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.next,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   validator: priceError,
                 ),
@@ -153,6 +185,7 @@ class _TemplateFormScreenState extends State<TemplateFormScreen> {
                   enabled: !busy,
                   decoration: const InputDecoration(labelText: 'Giá bán (đ)', hintText: '29000'),
                   keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.next,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   validator: (v) {
                     final e = priceError(v);
@@ -167,6 +200,7 @@ class _TemplateFormScreenState extends State<TemplateFormScreen> {
                   enabled: !busy,
                   decoration: const InputDecoration(labelText: 'Trong túi thường có (không bắt buộc)'),
                   maxLines: 3,
+                  textInputAction: TextInputAction.next,
                   maxLength: 500,
                 ),
                 SizedBox(height: 8.h),
@@ -178,6 +212,10 @@ class _TemplateFormScreenState extends State<TemplateFormScreen> {
                     hintText: 'trứng, sữa, đậu phộng',
                   ),
                   maxLength: 200,
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) {
+                    if (!busy) _save();
+                  },
                 ),
                 SizedBox(height: 8.h),
                 FilledButton(
@@ -235,7 +273,7 @@ class _TemplateFormScreenState extends State<TemplateFormScreen> {
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 12.h),
                   child: FilledButton.tonal(
-                    onPressed: () => context.pop(),
+                    onPressed: () => Navigator.maybePop(context),
                     style: FilledButton.styleFrom(minimumSize: Size.fromHeight(buttonHeight())),
                     child: Text(
                       'Xong · ${t.name} ${formatVnd(t.salePrice)}',
@@ -245,7 +283,7 @@ class _TemplateFormScreenState extends State<TemplateFormScreen> {
                   ),
                 ),
               ),
-      );
+      ));
     },
   );
 }

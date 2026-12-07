@@ -29,7 +29,9 @@ class ScheduleScreen extends StatelessWidget {
       final message = bloc.state.templates.isEmpty
           ? 'Chưa có túi mẫu nào đang bán. Thêm trong "Túi mẫu" trước.'
           : 'Mọi túi đã có trong ngày này. Sửa số lượng ở từng túi.';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
       return;
     }
     final draft = await showListingSheet(
@@ -142,7 +144,7 @@ class ScheduleScreen extends StatelessWidget {
       }
       return LoadingSkeleton(
         child: ListView(
-          padding: EdgeInsets.all(16.r),
+          padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 16.h),
           children: [for (var i = 0; i < 3; i++) _Card(listing: _placeholder, canEdit: false)],
         ),
       );
@@ -165,7 +167,7 @@ class ScheduleScreen extends StatelessWidget {
             )
           : ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.all(16.r),
+              padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 16.h),
               children: [
                 for (final l in items)
                   _Card(

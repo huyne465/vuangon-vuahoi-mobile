@@ -77,7 +77,7 @@ class _StoreScreenState extends State<StoreScreen> {
         if (stores.length > 1)
           Padding(
             padding: EdgeInsets.only(bottom: 16.h),
-            child: Wrap(spacing: 8, runSpacing: 8, children: [
+            child: Wrap(spacing: 8.w, runSpacing: 8.h, children: [
               for (final s in stores)
                 ChoiceChip(
                   label: Text(s.name),

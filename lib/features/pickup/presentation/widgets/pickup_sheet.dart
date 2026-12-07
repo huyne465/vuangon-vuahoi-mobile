@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/constants/themes/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/info_row.dart';
+import '../../../auth/presentation/widgets/form_error.dart';
 import '../../../reservations/presentation/reservation_labels.dart';
 import '../../domain/entities/pickup_check.dart';
 import '../bloc/pickup_bloc.dart';
@@ -86,7 +87,11 @@ class _PickupSheetState extends State<PickupSheet> {
                   onPressed: () => launchUrl(Uri(scheme: 'tel', path: phone)),
                   icon: const Icon(Icons.call_outlined),
                   label: Text(vnPhone(phone)),
-                  style: TextButton.styleFrom(minimumSize: Size(48.w, buttonHeight(48))),
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: Size(48.w, buttonHeight(48)),
+                    alignment: Alignment.centerLeft,
+                  ),
                 ),
               ),
             InfoRow(icon: Icons.shopping_bag_outlined, title: t.bagName, subtitle: 'Mã ${ticketCode(t.code)}'),
@@ -122,10 +127,7 @@ class _PickupSheetState extends State<PickupSheet> {
                 ),
             ],
             if (state.confirmFailure case final f?)
-              Padding(
-                padding: EdgeInsets.only(top: 12.h),
-                child: Text(confirmError(f), style: text.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.error)),
-              ),
+              FormError(confirmError(f)),
             SizedBox(height: 16.h),
             if (canConfirm)
               FilledButton(

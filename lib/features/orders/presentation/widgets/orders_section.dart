@@ -10,6 +10,7 @@ import '../../../../core/widgets/loading_skeleton.dart';
 import '../../../../core/widgets/status_message.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_event.dart';
+import '../../../auth/presentation/widgets/form_error.dart';
 import '../../../pickup/presentation/bloc/pickup_bloc.dart';
 import '../../../pickup/presentation/pickup_labels.dart';
 import '../../../pickup/presentation/widgets/pickup_sheet.dart';
@@ -150,12 +151,7 @@ class _Body extends StatelessWidget {
         if (stale)
           Padding(
             padding: EdgeInsets.only(bottom: 8.h),
-            child: Text(
-              'Chưa cập nhật được. Kéo xuống để thử lại.',
-              style: text.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.error,
-              ),
-            ),
+            child: FormError('Chưa cập nhật được. Kéo xuống để thử lại.'),
           ),
         _Summary(orders: orders),
         SizedBox(height: 16.h),
