@@ -1,6 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../features/auth/data/datasources/auth_remote_datasource.dart';
+import '../../features/auth/data/datasources/me_remote_datasource.dart';
+import '../../features/auth/data/repositories/auth_repository_impl.dart';
+import '../../features/auth/domain/repositories/auth_repository.dart';
+import '../../features/auth/domain/usecases/auth_usecases.dart';
 import '../../features/catalog/data/datasources/catalog_remote_datasource.dart';
 import '../../features/catalog/data/repositories/catalog_repository_impl.dart';
 import '../../features/catalog/domain/entities/bag.dart';
@@ -17,9 +23,23 @@ final sl = GetIt.instance;
 /// Wires every layer once at startup.
 /// Lifetimes: Dio, datasources, repositories and use cases are lazy singletons;
 /// blocs are factories (one per screen), created by BlocProvider in the router.
+/// Needs `Supabase.initialize` first (main.dart); tests replace [AuthRemoteDataSource].
 void initDependencies({String baseUrl = apiBaseUrl}) {
-  // Signed out for now; T05 passes the Supabase session token.
-  sl.registerLazySingleton<Dio>(() => buildDio(baseUrl: baseUrl, accessToken: () => null));
+  sl.registerLazySingleton<Dio>(
+    () => buildDio(baseUrl: baseUrl, accessToken: () => sl<AuthRemoteDataSource>().accessToken),
+  );
+
+  // Auth: Supabase signs in, our API knows the profile
+  sl.registerLazySingleton<AuthRemoteDataSource>(() => SupabaseAuthDataSource(Supabase.instance.client.auth));
+  sl.registerLazySingleton(() => MeRemoteDataSource(sl()));
+  sl.registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(auth: sl(), me: sl()));
+  sl.registerLazySingleton(() => WatchSignedInUsecase(sl()));
+  sl.registerLazySingleton(() => SendCodeUsecase(sl()));
+  sl.registerLazySingleton(() => VerifyCodeUsecase(sl()));
+  sl.registerLazySingleton(() => SignInWithPasswordUsecase(sl()));
+  sl.registerLazySingleton(() => SignOutUsecase(sl()));
+  sl.registerLazySingleton(() => GetMeUsecase(sl()));
+  sl.registerLazySingleton(() => SaveProfileUsecase(sl()));
 
   // Catalog
   sl.registerLazySingleton<CatalogRemoteDataSource>(() => CatalogRemoteDataSourceImpl(sl()));
