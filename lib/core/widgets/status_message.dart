@@ -21,8 +21,8 @@ class StatusMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Padding(
-      padding: EdgeInsets.only(top: 72.h),
+    final content = Padding(
+      padding: EdgeInsets.fromLTRB(16.w, 72.h, 16.w, 0),
       child: Column(children: [
         Icon(icon, size: 40.r, color: AppColors.muted),
         SizedBox(height: 16.h),
@@ -31,6 +31,10 @@ class StatusMessage extends StatelessWidget {
         Text(body, textAlign: TextAlign.center, style: text.bodyMedium?.copyWith(color: AppColors.muted)),
         if (action != null) ...[SizedBox(height: 16.h), action!],
       ]),
+    );
+    // Scroll only when the parent gives a bounded height (large text on a short screen).
+    return LayoutBuilder(
+      builder: (_, c) => c.hasBoundedHeight ? SingleChildScrollView(child: content) : content,
     );
   }
 }

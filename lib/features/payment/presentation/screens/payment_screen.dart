@@ -66,11 +66,15 @@ class _Busy extends StatelessWidget {
       children: [
         const CircularProgressIndicator(),
         SizedBox(height: 16.h),
-        Text(
-          message,
-          style: Theme.of(
-            context,
-          ).textTheme.bodyLarge?.copyWith(color: AppColors.muted),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          child: Text(
+            message,
+            textAlign: TextAlign.center,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge?.copyWith(color: AppColors.muted),
+          ),
         ),
       ],
     ),

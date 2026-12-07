@@ -40,7 +40,7 @@ class BagCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   BagImage(url: bag.imageMd),
-                  Positioned(left: 12, top: 12, child: StockBadge(quantityLeft: bag.quantityLeft)),
+                  Positioned(left: 12.w, top: 12.h, child: StockBadge(quantityLeft: bag.quantityLeft)),
                 ],
               ),
             ),

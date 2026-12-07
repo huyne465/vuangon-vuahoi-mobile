@@ -98,8 +98,21 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       );
 }
 
-class _SearchBar extends StatelessWidget {
+class _SearchBar extends StatefulWidget {
   const _SearchBar();
+
+  @override
+  State<_SearchBar> createState() => _SearchBarState();
+}
+
+class _SearchBarState extends State<_SearchBar> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -110,11 +123,25 @@ class _SearchBar extends StatelessWidget {
       child: Row(children: [
         Expanded(
           child: TextField(
+            controller: _controller,
             onChanged: (text) => bloc.add(DiscoverSearchChanged(text)),
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
               hintText: 'Tìm món, quán hoặc quận',
               prefixIcon: const Icon(Icons.search),
+              suffixIcon: ListenableBuilder(
+                listenable: _controller,
+                builder: (_, _) => _controller.text.isEmpty
+                    ? const SizedBox.shrink()
+                    : IconButton(
+                        tooltip: 'Xóa',
+                        icon: const Icon(Icons.close),
+                        onPressed: () {
+                          _controller.clear();
+                          bloc.add(const DiscoverSearchChanged(''));
+                        },
+                      ),
+              ),
               filled: true,
               fillColor: AppColors.surface,
               contentPadding: EdgeInsets.symmetric(vertical: 12.h),

@@ -182,7 +182,7 @@ class _TicketBody extends StatelessWidget {
         InfoRow(icon: Icons.place_outlined, title: r.store.fullAddress),
         if (r.isReserved || r.isPendingPayment) DirectionsButton(store: r.store), // only useful before pickup
         InfoRow(icon: Icons.shopping_bag_outlined, title: r.isPickedUp ? '${r.pickedUpQuantity ?? r.quantity} túi đã nhận' : '${r.quantity} túi'),
-        if (!r.isPickedUp && !r.isHoldExpired && !r.isRefundDue) InfoRow(icon: Icons.payments_outlined, title: 'Trả ${formatVnd(r.totalPrice)} tại quán khi nhận túi'),
+        if (!r.isPickedUp && !r.isHoldExpired && !r.isRefundDue && !r.isPendingPayment) InfoRow(icon: Icons.payments_outlined, title: 'Trả ${formatVnd(r.totalPrice)} tại quán khi nhận túi'),
         if (r.canCancel(now)) ...[
           SizedBox(height: 8.h),
           Center(

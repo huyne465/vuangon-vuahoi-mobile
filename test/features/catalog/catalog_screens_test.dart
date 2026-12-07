@@ -137,6 +137,24 @@ void main() {
       expect(api.last.uri.queryParameters['q'], 'banh mi');
     });
 
+    testWidgets('the clear button empties the search and reloads', (tester) async {
+      usePhoneScreen(tester);
+      final api = await useFakeApi(fakeCatalogApi([bread]));
+      await tester.pumpWidget(const VnvhApp());
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Xóa'), findsNothing);
+
+      await tester.enterText(find.byType(TextField), 'banh mi');
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Xóa'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+
+      expect(find.byTooltip('Xóa'), findsNothing);
+      expect(api.last.uri.queryParameters['q'], anyOf(isNull, isEmpty));
+    });
+
     testWidgets('a failed reload keeps the list and says why', (tester) async {
       usePhoneScreen(tester);
       final api = await useFakeApi(fakeCatalogApi([bread]));

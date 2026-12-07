@@ -151,7 +151,15 @@ class _TicketCard extends StatelessWidget {
                 decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(999.r)),
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-                  child: Text(label, style: text.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w600)),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: 120.w),
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w600),
+                    ),
+                  ),
                 ),
               ),
             ]),

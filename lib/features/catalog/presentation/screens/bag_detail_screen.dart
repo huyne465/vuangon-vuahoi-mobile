@@ -133,11 +133,16 @@ class _Detail extends StatelessWidget {
           pinned: true,
           expandedHeight: width * 3 / 4,
           backgroundColor: Colors.white,
+          leadingWidth: 64.w,
           leading: Padding(
-            padding: EdgeInsets.all(8.r),
+            padding: EdgeInsets.all(4.r).copyWith(left: 12.w),
             child: IconButton.filled(
               tooltip: 'Quay lại',
-              style: IconButton.styleFrom(backgroundColor: Colors.white, foregroundColor: AppColors.ink),
+              style: IconButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: AppColors.ink,
+                minimumSize: const Size(48, 48),
+              ),
               onPressed: () => Navigator.maybePop(context),
               icon: const Icon(Icons.arrow_back),
             ),
@@ -278,9 +283,9 @@ class _ReserveBarState extends State<_ReserveBar> {
                           onPressed: busy ? null : () => _reserve(quantity),
                           style: FilledButton.styleFrom(minimumSize: Size.fromHeight(buttonHeight(52))),
                           child: busy
-                              ? const SizedBox.square(
-                                  dimension: 22,
-                                  child: CircularProgressIndicator(strokeWidth: 2.5),
+                              ? SizedBox.square(
+                                  dimension: 22.r,
+                                  child: const CircularProgressIndicator(strokeWidth: 2.5),
                                 )
                               : Text(payOnline ? 'Thanh toán' : 'Đặt giữ 0đ'),
                         ),
