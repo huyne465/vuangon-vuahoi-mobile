@@ -18,6 +18,8 @@ class ReservationModel extends Reservation {
     required super.store,
     super.qrToken,
     super.cancelledAt,
+    super.pickedUpAt,
+    super.pickedUpQuantity,
   });
 
   factory ReservationModel.fromJson(Map<String, dynamic> j) {
@@ -28,6 +30,8 @@ class ReservationModel extends Reservation {
       qrToken: j['qrToken'] as String?,
       status: j['status'] as String,
       cancelledAt: switch (j['cancelledAt']) { final String t => DateTime.parse(t), _ => null },
+      pickedUpAt: switch (j['pickedUpAt']) { final String t => DateTime.parse(t), _ => null },
+      pickedUpQuantity: j['pickedUpQuantity'] as int?,
       quantity: j['quantity'] as int,
       unitPrice: j['unitPrice'] as int,
       totalPrice: j['totalPrice'] as int,

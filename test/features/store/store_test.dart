@@ -58,6 +58,7 @@ void main() {
     expect(find.text('Tiệm Bánh Nắng'), findsOneWidget);
     expect(find.text('12 Lê Lợi, Quận 1'), findsOneWidget);
     expect(find.text('Nhân viên'), findsOneWidget);
+    expect(find.text('Quét vé'), findsOneWidget); // primary action for the counter
   });
 
   testWidgets('signing out hides the store tab and leaves its screen', (tester) async {

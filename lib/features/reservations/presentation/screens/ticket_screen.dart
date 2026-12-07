@@ -118,13 +118,11 @@ class _TicketBody extends StatelessWidget {
             color: r.isCancelled ? AppColors.muted : AppColors.success,
           ),
           SizedBox(width: 8.w),
-          Expanded(child: Text(r.isCancelled ? 'Đã hủy giữ túi' : 'Đã giữ túi cho bạn', style: text.headlineSmall)),
+          Expanded(child: Text(ticketHeadline(r), style: text.headlineSmall)),
         ]),
         SizedBox(height: 4.h),
         Text(
-          r.isCancelled
-              ? 'Túi đã được mở bán lại cho người khác.'
-              : 'Đưa mã QR này cho quán khi nhận túi.',
+          ticketSubline(r),
           style: text.bodyMedium?.copyWith(color: AppColors.muted),
         ),
         if (r.qrToken case final qr?) ...[
@@ -170,8 +168,8 @@ class _TicketBody extends StatelessWidget {
           title: '${vnDay(r.pickupStart, now: now)}, ${vnRange(r.pickupStart, r.pickupEnd)}',
         ),
         InfoRow(icon: Icons.place_outlined, title: r.store.fullAddress),
-        InfoRow(icon: Icons.shopping_bag_outlined, title: '${r.quantity} túi'),
-        InfoRow(icon: Icons.payments_outlined, title: 'Trả ${formatVnd(r.totalPrice)} tại quán khi nhận túi'),
+        InfoRow(icon: Icons.shopping_bag_outlined, title: r.isPickedUp ? '${r.pickedUpQuantity ?? r.quantity} túi đã nhận' : '${r.quantity} túi'),
+        if (!r.isPickedUp) InfoRow(icon: Icons.payments_outlined, title: 'Trả ${formatVnd(r.totalPrice)} tại quán khi nhận túi'),
         if (r.canCancel(now)) ...[
           SizedBox(height: 8.h),
           Center(

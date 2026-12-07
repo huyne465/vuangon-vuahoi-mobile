@@ -27,6 +27,8 @@ Map<String, dynamic> ticketJson({
     'pickupEnd': start.add(const Duration(hours: 2)).toIso8601String(),
     'createdAt': DateTime.now().toUtc().toIso8601String(),
     'cancelledAt': status == 'cancelled' ? DateTime.now().toUtc().toIso8601String() : null,
+    'pickedUpAt': status == 'picked_up' ? DateTime.now().toUtc().toIso8601String() : null,
+    'pickedUpQuantity': status == 'picked_up' ? quantity : null,
     'bag': {'id': bag['id'], 'name': bag['name'], 'image': bag['image']},
     'store': bag['store'],
   };

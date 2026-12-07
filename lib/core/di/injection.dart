@@ -26,6 +26,11 @@ import '../../features/reservations/domain/repositories/reservation_repository.d
 import '../../features/reservations/domain/entities/reservation.dart';
 import '../../features/reservations/domain/usecases/reservation_usecases.dart';
 import '../../features/reservations/presentation/bloc/reserve_bloc.dart';
+import '../../features/pickup/data/datasources/pickup_remote_datasource.dart';
+import '../../features/pickup/data/repositories/pickup_repository_impl.dart';
+import '../../features/pickup/domain/repositories/pickup_repository.dart';
+import '../../features/pickup/domain/usecases/pickup_usecases.dart';
+import '../../features/pickup/presentation/bloc/pickup_bloc.dart';
 import '../../features/reservations/presentation/bloc/ticket_bloc.dart';
 import '../../features/reservations/presentation/bloc/tickets_bloc.dart';
 import '../../features/store/data/datasources/store_remote_datasource.dart';
@@ -95,4 +100,12 @@ void initDependencies({String baseUrl = apiBaseUrl}) {
   sl.registerLazySingleton<StoreRepository>(() => StoreRepositoryImpl(remote: sl()));
   sl.registerLazySingleton(() => GetStoreUsecase(sl()));
   sl.registerFactory(() => StoreBloc(getStore: sl()));
+  sl.registerLazySingleton(() => PickupRemoteDataSource(sl()));
+  sl.registerLazySingleton<PickupRepository>(() => PickupRepositoryImpl(remote: sl()));
+  sl.registerLazySingleton(() => VerifyPickupUsecase(sl()));
+  sl.registerLazySingleton(() => ConfirmPickupUsecase(sl()));
+  // sl<PickupBloc>(param1: storeId)
+  sl.registerFactoryParam<PickupBloc, String, void>(
+    (storeId, _) => PickupBloc(verify: sl(), confirm: sl(), storeId: storeId),
+  );
 }

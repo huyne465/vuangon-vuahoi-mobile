@@ -116,6 +116,7 @@ class _TicketCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final (label, color, background) = switch (r) {
       _ when r.isCancelled => ('Đã hủy', AppColors.muted, AppColors.surface),
+      _ when r.isPickedUp => ('Đã nhận', AppColors.success, AppColors.success.withValues(alpha: 0.1)),
       _ when r.isUpcoming(now) => ('Đã giữ', AppColors.success, AppColors.success.withValues(alpha: 0.1)),
       _ => ('Hết giờ nhận', AppColors.muted, AppColors.surface),
     };

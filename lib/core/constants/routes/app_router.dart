@@ -16,6 +16,8 @@ import '../../../features/catalog/presentation/screens/bag_detail_screen.dart';
 import '../../../features/catalog/presentation/screens/discover_screen.dart';
 import '../../../features/reservations/domain/entities/reservation.dart';
 import '../../../features/reservations/presentation/bloc/reserve_bloc.dart';
+import '../../../features/pickup/presentation/bloc/pickup_bloc.dart';
+import '../../../features/pickup/presentation/screens/pickup_scan_screen.dart';
 import '../../../features/reservations/presentation/bloc/ticket_bloc.dart';
 import '../../../features/reservations/presentation/bloc/tickets_bloc.dart';
 import '../../../features/reservations/presentation/screens/ticket_screen.dart';
@@ -116,6 +118,16 @@ GoRouter buildRouter() {
                 GoRoute(
                   path: tab.path,
                   builder: (_, _) => BlocProvider(create: (_) => sl<StoreBloc>(), child: const StoreScreen()),
+                  routes: [
+                    GoRoute(
+                      path: 'scan/:storeId',
+                      parentNavigatorKey: root,
+                      builder: (_, state) => BlocProvider(
+                        create: (_) => sl<PickupBloc>(param1: state.pathParameters['storeId']!),
+                        child: const PickupScanScreen(),
+                      ),
+                    ),
+                  ],
                 )
               else
                 GoRoute(path: tab.path, builder: (_, _) => PlaceholderScreen(tab.label)),

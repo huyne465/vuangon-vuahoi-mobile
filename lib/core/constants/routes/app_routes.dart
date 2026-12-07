@@ -12,5 +12,8 @@ abstract final class AppRoutes {
   /// Sign-in and profile, opened from a bag; closes with `true` once the user can book.
   static String signInToBook(String bagId) => '${bag(bagId)}/sign-in';
 
+  /// The scanner, above the tab bar, for one store.
+  static String scan(String storeId) => '$store/scan/$storeId';
+
   static String ticket(String id) => '$tickets/$id';
 }

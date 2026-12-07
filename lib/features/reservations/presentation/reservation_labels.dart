@@ -1,5 +1,6 @@
 import '../../../core/error/failures.dart';
 import '../../../core/widgets/status_message.dart';
+import '../domain/entities/reservation.dart';
 
 /// What to say when a booking fails, keyed on the API's error codes.
 String reserveError(Failure failure) => switch (failure) {
@@ -25,3 +26,11 @@ String cancelError(Failure failure) => switch (failure) {
       ServerFailure(code: 'RESERVATION_NOT_FOUND') => 'Không tìm thấy vé này.',
       _ => 'Chưa hủy được. ${failureHint(failure)}',
     };
+
+/// Ticket screen header and the line under it, by status.
+String ticketHeadline(Reservation r) =>
+    r.isCancelled ? 'Đã hủy giữ túi' : (r.isPickedUp ? 'Đã nhận túi' : 'Đã giữ túi cho bạn');
+
+String ticketSubline(Reservation r) => r.isCancelled
+    ? 'Túi đã được mở bán lại cho người khác.'
+    : (r.isPickedUp ? 'Quán đã xác nhận bạn nhận túi.' : 'Đưa mã QR này cho quán khi nhận túi.');

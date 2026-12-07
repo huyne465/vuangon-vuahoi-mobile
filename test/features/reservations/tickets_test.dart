@@ -148,6 +148,27 @@ void main() {
     expect(find.text('Hủy giữ túi'), findsNothing);
   });
 
+  testWidgets('picked up: "Đã nhận" in the list, "Đã nhận túi" on the ticket, no QR and no cancel', (tester) async {
+    usePhoneScreen(tester);
+    await useFakeApi(fakeMeApi(
+      profile: _profile,
+      fallback: fakeReservationsApi(
+        tickets: [ticketJson(status: 'picked_up', startsIn: const Duration(hours: 3))],
+        fallback: fakeCatalogApi([]),
+      ),
+    ));
+    fakeAuth.token = 'saved-session';
+    await openTickets(tester);
+    expect(find.text('Đã nhận'), findsOneWidget);
+    expect(find.text('Sắp tới'), findsNothing); // not upcoming any more
+
+    await tester.tap(find.text('Đã nhận'));
+    await tester.pumpAndSettle();
+    expect(find.text('Đã nhận túi'), findsOneWidget);
+    expect(find.byType(QrImageView), findsNothing);
+    expect(find.text('Hủy giữ túi'), findsNothing);
+  });
+
   testWidgets('a bag booked in Khám phá shows up in Vé của tôi', (tester) async {
     usePhoneScreen(tester);
     await useFakeApi(fakeMeApi(

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/abstracts/base_state.dart';
+import '../../../../core/constants/routes/app_routes.dart';
 import '../../../../core/constants/themes/app_theme.dart';
 import '../../../../core/widgets/info_row.dart';
 import '../../../../core/widgets/status_message.dart';
@@ -66,7 +68,18 @@ class _StoreScreenState extends State<StoreScreen> {
             ]),
           ),
         BlocBuilder<StoreBloc, StoreState>(builder: (context, state) {
-          if (state.store case final store?) return _StoreCard(store: store);
+          if (state.store case final store?) {
+            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              _StoreCard(store: store),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: () => context.push(AppRoutes.scan(store.id)),
+                icon: const Icon(Icons.qr_code_scanner),
+                label: const Text('Quét vé'),
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+              ),
+            ]);
+          }
           if (state.status == Status.failure) {
             return state.lostAccess
                 ? StatusMessage(
