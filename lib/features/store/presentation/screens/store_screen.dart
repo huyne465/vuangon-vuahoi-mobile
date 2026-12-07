@@ -97,6 +97,15 @@ class _StoreScreenState extends State<StoreScreen> {
                 label: const Text('Quét vé'),
                 style: FilledButton.styleFrom(minimumSize: Size.fromHeight(buttonHeight())),
               ),
+              if (store.role == StoreRole.owner) ...[
+                SizedBox(height: 8.h),
+                OutlinedButton.icon(
+                  onPressed: () => context.push(AppRoutes.revenue(store.id)),
+                  icon: const Icon(Icons.bar_chart),
+                  label: const Text('Doanh thu'),
+                  style: OutlinedButton.styleFrom(minimumSize: Size.fromHeight(buttonHeight(48))),
+                ),
+              ],
               SizedBox(height: 24.h),
               OrdersSection(key: ValueKey(store.id), storeId: store.id),
             ]);

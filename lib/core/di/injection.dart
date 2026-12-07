@@ -47,6 +47,11 @@ import '../../features/store/presentation/bloc/store_bloc.dart';
 import '../constants/config/env.dart';
 import '../location/device_location.dart';
 import '../config/app_config.dart';
+import '../../features/revenue/data/datasources/revenue_remote_datasource.dart';
+import '../../features/revenue/data/repositories/revenue_repository_impl.dart';
+import '../../features/revenue/domain/repositories/revenue_repository.dart';
+import '../../features/revenue/domain/usecases/get_revenue_usecase.dart';
+import '../../features/revenue/presentation/bloc/revenue_bloc.dart';
 import '../network/dio_client.dart';
 import '../../features/payment/data/datasources/payment_remote_datasource.dart';
 import '../../features/payment/data/repositories/payment_repository_impl.dart';
@@ -142,4 +147,11 @@ void initDependencies({String baseUrl = apiBaseUrl}) {
   sl.registerFactoryParam<PickupBloc, String, void>(
     (storeId, _) => PickupBloc(verify: sl(), confirm: sl(), storeId: storeId),
   );
+
+  // Revenue (store owners)
+  sl.registerLazySingleton(() => RevenueRemoteDataSource(sl()));
+  sl.registerLazySingleton<RevenueRepository>(() => RevenueRepositoryImpl(remote: sl()));
+  sl.registerLazySingleton(() => GetRevenueUsecase(sl()));
+  // sl<RevenueBloc>(param1: storeId)
+  sl.registerFactoryParam<RevenueBloc, String, void>((storeId, _) => RevenueBloc(getRevenue: sl(), storeId: storeId));
 }

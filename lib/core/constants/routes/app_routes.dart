@@ -16,6 +16,9 @@ abstract final class AppRoutes {
   /// The scanner, above the tab bar, for one store.
   static String scan(String storeId) => '$store/scan/$storeId';
 
+  /// Store owners' revenue, above the tab bar.
+  static String revenue(String storeId) => '$store/revenue/$storeId';
+
   static String ticket(String id) => '$tickets/$id';
 
   /// VNPay for a ticket held for payment; pops with the ticket as last seen.

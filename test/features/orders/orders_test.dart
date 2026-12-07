@@ -222,6 +222,8 @@ void main() {
     await tester.tap(navItem('Quán của tôi'));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Trần Thị Lan')); // owners also get a "Doanh thu" button above the list
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Trần Thị Lan'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Không tìm thấy vé này'), findsOneWidget);

@@ -16,6 +16,8 @@ import '../../../features/catalog/presentation/bloc/discover_bloc.dart';
 import '../../../features/catalog/presentation/bloc/discover_event.dart';
 import '../../../features/catalog/presentation/screens/bag_detail_screen.dart';
 import '../../../features/catalog/presentation/screens/discover_screen.dart';
+import '../../../features/revenue/presentation/bloc/revenue_bloc.dart';
+import '../../../features/revenue/presentation/screens/revenue_screen.dart';
 import '../../../features/reservations/domain/entities/reservation.dart';
 import '../../../features/reservations/presentation/bloc/reserve_bloc.dart';
 import '../../../features/payment/presentation/bloc/payment_bloc.dart';
@@ -154,6 +156,14 @@ GoRouter buildRouter() {
                       builder: (_, state) => BlocProvider(
                         create: (_) => sl<PickupBloc>(param1: state.pathParameters['storeId']!),
                         child: const PickupScanScreen(),
+                      ),
+                    ),
+                    GoRoute(
+                      path: 'revenue/:storeId',
+                      parentNavigatorKey: root,
+                      builder: (_, state) => BlocProvider(
+                        create: (_) => sl<RevenueBloc>(param1: state.pathParameters['storeId']!)..add(const RevenueRequested()),
+                        child: const RevenueScreen(),
                       ),
                     ),
                   ],
