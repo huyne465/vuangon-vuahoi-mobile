@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/constants/themes/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../core/widgets/pill.dart';
+import '../../../../core/widgets/tag.dart';
 import '../../../../core/widgets/press_scale.dart';
 import '../../domain/entities/bag.dart';
 import 'bag_image.dart';
@@ -54,7 +54,7 @@ class BagCard extends StatelessWidget {
                           Flexible(child: StockBadge(quantityLeft: bag.quantityLeft)),
                           if (saving > 0) ...[
                             SizedBox(width: 8.w),
-                            Flexible(child: Pill('Tiết kiệm ${formatVnd(saving)}', tone: PillTone.solid)),
+                            Flexible(child: Tag('Tiết kiệm ${formatVnd(saving)}')),
                           ],
                         ],
                       ),

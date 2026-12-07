@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/constants/themes/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../core/widgets/pill.dart';
+import '../../../../core/widgets/tag.dart';
 
 /// "Chờ ca mở nhận" and HH:MM:SS tiles counting down to [pickupStart]; once it arrives, "Đang mở nhận".
 /// Ticks with a 1s timer (no Ticker, so a settling test does not wait on it).
@@ -47,7 +47,7 @@ class _PickupCountdownState extends State<PickupCountdown> with WidgetsBindingOb
   @override
   Widget build(BuildContext context) {
     if (_left <= Duration.zero) {
-      return Align(alignment: Alignment.centerLeft, child: Pill('Đang mở nhận · đến ${vnHm(widget.pickupStart)}', tone: PillTone.success, dot: true));
+      return Align(alignment: Alignment.centerLeft, child: Tag('Đang mở nhận · đến ${vnHm(widget.pickupStart)}', tone: TagTone.success));
     }
     final h = _left.inHours, m = _left.inMinutes % 60, s = _left.inSeconds % 60;
     final label = h > 0 ? 'Còn $h giờ $m phút tới giờ nhận' : (m > 0 ? 'Còn $m phút $s giây tới giờ nhận' : 'Còn $s giây tới giờ nhận');
@@ -57,7 +57,7 @@ class _PickupCountdownState extends State<PickupCountdown> with WidgetsBindingOb
       excludeSemantics: true,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 10.w, runSpacing: 4.h, children: [
-          const Pill('Chờ ca mở nhận', tone: PillTone.warning, dot: true),
+          const Eyebrow('CHỜ CA MỞ NHẬN', dot: true),
           Text('Giờ Việt Nam · GMT+7', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.muted)),
         ]),
         SizedBox(height: 12.h),

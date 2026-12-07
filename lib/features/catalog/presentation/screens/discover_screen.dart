@@ -7,7 +7,7 @@ import '../../../../core/abstracts/base_state.dart';
 import '../../../../core/constants/routes/app_routes.dart';
 import '../../../../core/constants/themes/app_theme.dart';
 import '../../../../core/widgets/loading_skeleton.dart';
-import '../../../../core/widgets/pill.dart';
+import '../../../../core/widgets/tag.dart';
 import '../../../../core/widgets/two_tone_heading.dart';
 import '../../../../core/widgets/status_message.dart';
 import '../../../../core/di/injection.dart';
@@ -363,7 +363,7 @@ class _LocationNotice extends StatelessWidget {
   }
 }
 
-/// Editorial top of the list (scrolls with it): eyebrow, two-tone heading, lead, count pill, category tiles.
+/// Editorial top of the list (scrolls with it): eyebrow, two-tone heading, lead, count, category tiles.
 class _Header extends StatelessWidget {
   const _Header({required this.count, required this.tileImages});
   final int count;
@@ -377,9 +377,11 @@ class _Header extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Kept short so the first bag still shows on a 800 dp phone: how booking works is in onboarding.
-          Wrap(spacing: 8.w, runSpacing: 6.h, children: [
-            const Pill('Hôm nay · Bữa tối cuối ngày', dot: true),
-            if (count > 0) Pill('$count túi đang mở', tone: PillTone.success),
+          Wrap(spacing: 12.w, runSpacing: 4.h, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            const Eyebrow('HÔM NAY · BỮA TỐI CUỐI NGÀY', dot: true),
+            if (count > 0)
+              Text('$count túi đang mở',
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(color: AppColors.muted, fontWeight: FontWeight.w700)),
           ]),
           SizedBox(height: 10.h),
           const TwoToneHeading(lead: 'Túi ngon mở giữ', accent: 'tối nay.'),

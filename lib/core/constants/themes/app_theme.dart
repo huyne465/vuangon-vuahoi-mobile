@@ -12,9 +12,6 @@ abstract final class AppColors {
   static const line = Color(0xFFE8E8E8);
   static const success = Color(0xFF287A4D);
   // Tints for pills and notes (the web's promo screens). Text on each passes 4.5:1.
-  static const successSoft = Color(0xFFE6F2EB);
-  static const warningSoft = Color(0xFFFFF3D1);
-  static const warningInk = Color(0xFF7A5200);
 }
 
 // Bundled in assets/fonts (not fetched from Google at runtime).

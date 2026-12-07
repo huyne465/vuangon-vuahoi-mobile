@@ -8,6 +8,7 @@ import '../../../../core/constants/routes/app_routes.dart';
 import '../../../../core/constants/themes/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/loading_skeleton.dart';
+import '../../../../core/widgets/tag.dart';
 import '../../../../core/widgets/status_message.dart';
 import '../../../catalog/presentation/widgets/bag_image.dart';
 import '../../domain/entities/reservation.dart';
@@ -117,7 +118,7 @@ class _TicketCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = ticket;
     final text = Theme.of(context).textTheme;
-    final (label, color, background) = ticketChip(r, now);
+    final (label, tone) = ticketChip(r, now);
     return Padding(
       padding: EdgeInsets.only(bottom: 12.h),
       child: Material(
@@ -149,20 +150,16 @@ class _TicketCard extends StatelessWidget {
                 ]),
               ),
               SizedBox(width: 8.w),
-              DecoratedBox(
-                decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(999.r)),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: 120.w),
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: 120.w),
+                child: tone != null
+                    ? Tag(label, tone: tone)
+                    : Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.labelMedium?.copyWith(color: AppColors.muted, fontWeight: FontWeight.w600),
+                      ),
               ),
             ]),
           ),

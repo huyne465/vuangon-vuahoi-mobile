@@ -12,7 +12,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/info_row.dart';
 import '../../../../core/widgets/key_value_row.dart';
 import '../../../../core/widgets/note_box.dart';
-import '../../../../core/widgets/pill.dart';
+import '../../../../core/widgets/tag.dart';
 import '../../../../core/widgets/press_scale.dart';
 import '../../../../core/widgets/loading_skeleton.dart';
 import '../../../../core/widgets/status_message.dart';
@@ -171,14 +171,13 @@ class _DetailState extends State<_Detail> {
                 right: 16.w,
                 child: Align(
                   alignment: Alignment.bottomLeft,
-                  child: Pill(
+                  child: Tag(
                     bag.quantityLeft == 0
                         ? 'Đã hết túi'
                         : bag.available
                             ? 'Nhận đặt đến ${vnHm(bag.bookingClosesAt)}'
                             : 'Đã hết giờ đặt',
-                    tone: PillTone.dark,
-                    icon: Icons.schedule,
+                    tone: TagTone.ink,
                   ),
                 ),
               ),
@@ -209,7 +208,7 @@ class _Info extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Align(
           alignment: Alignment.centerLeft,
-          child: Pill([category, ?bag.store.district].join(' · ')),
+          child: Eyebrow([category, ?bag.store.district].join(' · ').toUpperCase()),
         ),
         SizedBox(height: 10.h),
         Text(bag.store.name, style: text.bodyMedium?.copyWith(color: AppColors.muted)),
@@ -267,14 +266,14 @@ class _BookingBlock extends StatelessWidget {
           Divider(height: 24.h),
           KeyValueRow(
             label: 'Khung giờ nhận',
-            value: Pill('${vnHm(bag.pickupStart)} – ${vnHm(bag.pickupEnd)}', tone: PillTone.warning),
+            value: Text('${vnHm(bag.pickupStart)} – ${vnHm(bag.pickupEnd)}', style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w700, color: AppColors.ink)),
           ),
           KeyValueRow(label: 'Ngày nhận', value: Text('Hôm nay', style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600))),
           KeyValueRow(
             label: 'Tình trạng',
             value: bag.quantityLeft == 0
-                ? const Pill('Đã hết túi', tone: PillTone.neutral)
-                : Pill('Còn ${bag.quantityLeft} túi', tone: PillTone.success),
+                ? Text('Đã hết túi', style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600, color: AppColors.muted))
+                : Text('Còn ${bag.quantityLeft} túi', style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w700, color: AppColors.success)),
           ),
           if (bag.available && max > 0) ...[
             Divider(height: 24.h),

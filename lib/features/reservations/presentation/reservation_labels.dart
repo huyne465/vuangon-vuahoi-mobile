@@ -1,8 +1,7 @@
-import 'package:flutter/material.dart';
 
-import '../../../core/constants/themes/app_theme.dart';
 import '../../../core/error/failures.dart';
 import '../../../core/widgets/status_message.dart';
+import '../../../core/widgets/tag.dart';
 import '../../../core/utils/formatters.dart';
 import '../domain/entities/reservation.dart';
 
@@ -59,19 +58,16 @@ String ticketSubline(Reservation r) => switch (r.status) {
       _ => 'Cập nhật ứng dụng để xem trạng thái vé này.',
     };
 
-/// The chip on a ticket card: label, text color, background.
-(String, Color, Color) ticketChip(Reservation r, DateTime now) {
-  final ok = AppColors.success.withValues(alpha: 0.1);
-  return switch (r.status) {
-    'cancelled' => ('Đã hủy', AppColors.muted, AppColors.surface),
-    'no_show' => ('Không đến nhận', AppColors.muted, AppColors.surface),
-    'picked_up' => ('Đã nhận', AppColors.success, ok),
-    'pending_payment' => ('Chờ thanh toán', AppColors.primaryStrong, AppColors.soft),
-    'expired' => ('Hết hạn giữ chỗ', AppColors.muted, AppColors.surface),
-    'refund_due' => ('Chờ hoàn tiền', AppColors.primaryStrong, AppColors.soft),
-    'refunded' => ('Đã hoàn tiền', AppColors.muted, AppColors.surface),
-    'reserved' when r.isUpcoming(now) => ('Đã giữ', AppColors.success, ok),
-    'reserved' => ('Hết giờ nhận', AppColors.muted, AppColors.surface),
-    _ => ('Không xác định', AppColors.muted, AppColors.surface),
-  };
-}
+/// The label on a ticket card: text, and a [TagTone] only for the two live states (else plain muted text).
+(String, TagTone?) ticketChip(Reservation r, DateTime now) => switch (r.status) {
+      'cancelled' => ('Đã hủy', null),
+      'no_show' => ('Không đến nhận', null),
+      'picked_up' => ('Đã nhận', null),
+      'pending_payment' => ('Chờ thanh toán', TagTone.brand),
+      'expired' => ('Hết hạn giữ chỗ', null),
+      'refund_due' => ('Chờ hoàn tiền', null),
+      'refunded' => ('Đã hoàn tiền', null),
+      'reserved' when r.isUpcoming(now) => ('Đã giữ', TagTone.success),
+      'reserved' => ('Hết giờ nhận', null),
+      _ => ('Không xác định', null),
+    };

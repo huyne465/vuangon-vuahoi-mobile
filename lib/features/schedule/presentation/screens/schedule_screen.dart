@@ -8,6 +8,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/responsive.dart';
 import '../../../../core/widgets/loading_skeleton.dart';
 import '../../../../core/widgets/status_message.dart';
+import '../../../../core/widgets/tag.dart';
 import '../../domain/entities/listing.dart';
 import '../bloc/schedule_bloc.dart';
 import '../schedule_labels.dart';
@@ -234,19 +235,10 @@ class _Card extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(l.name, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: live ? AppColors.soft : AppColors.surface,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 2.h),
-                      child: Text(
-                        listingChip(l),
-                        style: text.labelMedium?.copyWith(color: live ? AppColors.primaryStrong : AppColors.muted),
-                      ),
-                    ),
-                  ),
+                  if (live)
+                    Tag(listingChip(l), tone: TagTone.success)
+                  else
+                    Text(listingChip(l), style: text.labelMedium?.copyWith(color: AppColors.muted, fontWeight: FontWeight.w600)),
                 ],
               ),
               SizedBox(height: 4.h),

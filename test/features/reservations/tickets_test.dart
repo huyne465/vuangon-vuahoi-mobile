@@ -272,7 +272,7 @@ void main() {
 
   testWidgets('countdown shows for a future ticket and ticks every second', (tester) async {
     await openTicket(tester, ticketJson(startsIn: const Duration(hours: 2, minutes: 5)), 'Đã giữ');
-    expect(find.text('Chờ ca mở nhận'), findsOneWidget);
+    expect(find.text('CHỜ CA MỞ NHẬN'), findsOneWidget);
     expect(find.text('GIỜ'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('^Còn 2 giờ')), findsOneWidget);
     final before = digits(tester);
@@ -284,10 +284,10 @@ void main() {
 
   testWidgets('countdown flips to "Đang mở nhận" when pickup starts', (tester) async {
     await openTicket(tester, ticketJson(startsIn: const Duration(seconds: 2)), 'Đã giữ');
-    expect(find.text('Chờ ca mở nhận'), findsOneWidget);
+    expect(find.text('CHỜ CA MỞ NHẬN'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
     expect(find.textContaining('Đang mở nhận'), findsOneWidget);
-    expect(find.text('Chờ ca mở nhận'), findsNothing);
+    expect(find.text('CHỜ CA MỞ NHẬN'), findsNothing);
   });
 
   testWidgets('no countdown for a started or cancelled ticket', (tester) async {
