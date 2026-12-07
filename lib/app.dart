@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import 'api_client.dart';
 import 'bag_detail_screen.dart';
 import 'catalog.dart';
 import 'config.dart';
+import 'core/network/dio_client.dart';
 import 'discover_screen.dart';
 import 'theme.dart';
 
@@ -79,7 +79,7 @@ class _VnvhAppState extends State<VnvhApp> {
   late final GoRouter _router = _buildRouter(
     tabs: [..._buyerTabs, if (widget.showStoreTab) _storeTab],
     // Signed-out for now; T05 passes the Supabase session token.
-    catalog: widget.catalog ?? CatalogApi(createApiClient(baseUrl: apiBaseUrl, accessToken: () => null)),
+    catalog: widget.catalog ?? CatalogApi(buildDio(baseUrl: apiBaseUrl, accessToken: () => null)),
   );
 
   @override
