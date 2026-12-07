@@ -3,9 +3,11 @@ import 'package:get_it/get_it.dart';
 
 import '../../features/catalog/data/datasources/catalog_remote_datasource.dart';
 import '../../features/catalog/data/repositories/catalog_repository_impl.dart';
+import '../../features/catalog/domain/entities/bag.dart';
 import '../../features/catalog/domain/repositories/catalog_repository.dart';
 import '../../features/catalog/domain/usecases/get_bag_usecase.dart';
 import '../../features/catalog/domain/usecases/get_bags_usecase.dart';
+import '../../features/catalog/presentation/bloc/bag_detail_bloc.dart';
 import '../../features/catalog/presentation/bloc/discover_bloc.dart';
 import '../constants/config/env.dart';
 import '../network/dio_client.dart';
@@ -25,4 +27,8 @@ void initDependencies({String baseUrl = apiBaseUrl}) {
   sl.registerLazySingleton(() => GetBagsUsecase(sl()));
   sl.registerLazySingleton(() => GetBagUsecase(sl()));
   sl.registerFactory(() => DiscoverBloc(getBags: sl()));
+  // sl<BagDetailBloc>(param1: id, param2: bagFromTheList)
+  sl.registerFactoryParam<BagDetailBloc, String, Bag?>(
+    (id, initial) => BagDetailBloc(getBag: sl(), id: id, initial: initial),
+  );
 }
