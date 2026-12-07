@@ -177,8 +177,7 @@ class _Info extends StatelessWidget {
           title: 'Hôm nay, ${vnRange(bag.pickupStart, bag.pickupEnd)}',
           subtitle: 'Nhận đặt đến ${vnHm(bag.bookingClosesAt)}',
         ),
-        InfoRow(icon: Icons.place_outlined, title: bag.store.fullAddress),
-        DirectionsButton(store: bag.store),
+        InfoRow(icon: Icons.place_outlined, title: bag.store.fullAddress, trailing: DirectionsButton(store: bag.store)),
         InfoRow(
           icon: Icons.shopping_bag_outlined,
           title: bag.quantityLeft == 0 ? 'Đã hết túi' : 'Còn ${bag.quantityLeft} túi',
