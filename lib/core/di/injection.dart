@@ -6,6 +6,7 @@ import '../../features/catalog/data/repositories/catalog_repository_impl.dart';
 import '../../features/catalog/domain/repositories/catalog_repository.dart';
 import '../../features/catalog/domain/usecases/get_bag_usecase.dart';
 import '../../features/catalog/domain/usecases/get_bags_usecase.dart';
+import '../../features/catalog/presentation/bloc/discover_bloc.dart';
 import '../constants/config/env.dart';
 import '../network/dio_client.dart';
 
@@ -23,4 +24,5 @@ void initDependencies({String baseUrl = apiBaseUrl}) {
   sl.registerLazySingleton<CatalogRepository>(() => CatalogRepositoryImpl(remote: sl()));
   sl.registerLazySingleton(() => GetBagsUsecase(sl()));
   sl.registerLazySingleton(() => GetBagUsecase(sl()));
+  sl.registerFactory(() => DiscoverBloc(getBags: sl()));
 }
