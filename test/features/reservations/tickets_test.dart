@@ -300,6 +300,12 @@ void main() {
     expect(find.byType(PickupCountdown), findsNothing);
   });
 
+  testWidgets('nothing to pay on a cancelled or missed ticket: no receipt', (tester) async {
+    await openTicket(tester, ticketJson(status: 'cancelled'), 'Đã hủy');
+    expect(find.text('Thanh toán tại cửa hàng'), findsNothing);
+    expect(find.textContaining('Bạn không cần thanh toán trước'), findsNothing);
+  });
+
   testWidgets('receipt shows unit price, quantity and the total to pay at the counter', (tester) async {
     await openTicket(tester, ticketJson(quantity: 2), 'Đã giữ');
     await tester.ensureVisible(find.text('Số lượng giữ'));

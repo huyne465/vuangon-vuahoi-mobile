@@ -120,7 +120,8 @@ class _TicketBody extends StatelessWidget {
     final now = DateTime.now();
     final text = Theme.of(context).textTheme;
     final error = Theme.of(context).colorScheme.error;
-    final showReceipt = !r.isPickedUp && !r.isHoldExpired && !r.isRefundDue && !r.isPendingPayment;
+    // Only a held ticket still has something to pay at the counter (not cancelled, missed, expired or done).
+    final showReceipt = r.isReserved;
     // A short page: build all of it (a lazy list would skip what is below the fold).
     return SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 32.h),
