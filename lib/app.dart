@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'api_client.dart';
+import 'bag_detail_screen.dart';
+import 'catalog.dart';
+import 'config.dart';
+import 'discover_screen.dart';
 import 'theme.dart';
 
 class _Tab {
@@ -17,33 +22,65 @@ const _buyerTabs = [
 ];
 const _storeTab = _Tab('/store', 'Quán của tôi', Icons.storefront_outlined);
 
-GoRouter _buildRouter(List<_Tab> tabs) => GoRouter(
-      initialLocation: tabs.first.path,
-      routes: [
-        StatefulShellRoute.indexedStack(
-          builder: (context, state, shell) => _Shell(shell: shell, tabs: tabs),
-          branches: [
-            for (final tab in tabs)
-              StatefulShellBranch(routes: [
+GoRouter _buildRouter({required List<_Tab> tabs, required CatalogApi catalog}) {
+  final root = GlobalKey<NavigatorState>();
+  return GoRouter(
+    navigatorKey: root,
+    initialLocation: tabs.first.path,
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => _Shell(shell: shell, tabs: tabs),
+        branches: [
+          for (final tab in tabs)
+            StatefulShellBranch(routes: [
+              if (tab.path == '/discover')
+                GoRoute(
+                  path: tab.path,
+                  builder: (context, _) => DiscoverScreen(
+                    catalog: catalog,
+                    onOpen: (bag) => context.push('/discover/bag/${bag.id}', extra: bag),
+                  ),
+                  routes: [
+                    // Above the tab bar: the detail has its own bottom action bar.
+                    GoRoute(
+                      path: 'bag/:id',
+                      parentNavigatorKey: root,
+                      builder: (_, state) => BagDetailScreen(
+                        catalog: catalog,
+                        id: state.pathParameters['id']!,
+                        initial: state.extra is Bag ? state.extra as Bag : null,
+                      ),
+                    ),
+                  ],
+                )
+              else
                 GoRoute(path: tab.path, builder: (_, _) => _Placeholder(tab.label)),
-              ]),
-          ],
-        ),
-      ],
-    );
+            ]),
+        ],
+      ),
+    ],
+  );
+}
 
 class VnvhApp extends StatefulWidget {
+  const VnvhApp({super.key, this.showStoreTab = false, this.catalog});
+
   /// True when the signed-in account belongs to a store (wired to `GET /me` in T09).
-  const VnvhApp({super.key, this.showStoreTab = false});
   final bool showStoreTab;
+
+  /// Injected in tests; the real app talks to [apiBaseUrl].
+  final CatalogApi? catalog;
 
   @override
   State<VnvhApp> createState() => _VnvhAppState();
 }
 
 class _VnvhAppState extends State<VnvhApp> {
-  late final GoRouter _router =
-      _buildRouter([..._buyerTabs, if (widget.showStoreTab) _storeTab]);
+  late final GoRouter _router = _buildRouter(
+    tabs: [..._buyerTabs, if (widget.showStoreTab) _storeTab],
+    // Signed-out for now; T05 passes the Supabase session token.
+    catalog: widget.catalog ?? CatalogApi(createApiClient(baseUrl: apiBaseUrl, accessToken: () => null)),
+  );
 
   @override
   void dispose() {
@@ -78,7 +115,7 @@ class _Shell extends StatelessWidget {
       );
 }
 
-/// Stand-in screen until each tab's feature task lands (T04 catalog, T07 tickets, ...).
+/// Stand-in screen until each tab's feature task lands (T07 tickets, T05 account, ...).
 class _Placeholder extends StatelessWidget {
   const _Placeholder(this.title);
   final String title;
