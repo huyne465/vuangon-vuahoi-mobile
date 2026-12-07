@@ -9,3 +9,5 @@ flutter analyze && flutter test
 ```
 
 Bundle id: `vn.id.vuangonvuahoi.app`. Fonts (Be Vietnam Pro, Bricolage Grotesque, SIL OFL) are bundled in `assets/fonts`.
+
+Architecture (BLoC + clean architecture), logging and the add-a-feature checklist: [AGENTS.md](AGENTS.md).
