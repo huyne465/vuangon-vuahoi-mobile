@@ -31,6 +31,11 @@ import '../../../features/reservations/presentation/screens/tickets_screen.dart'
 import '../../../features/orders/presentation/bloc/orders_bloc.dart';
 import '../../../features/store/presentation/bloc/store_bloc.dart';
 import '../../../features/store/presentation/screens/store_screen.dart';
+import '../../../features/templates/domain/entities/bag_template.dart';
+import '../../../features/templates/presentation/bloc/template_form_bloc.dart';
+import '../../../features/templates/presentation/bloc/templates_bloc.dart';
+import '../../../features/templates/presentation/screens/template_form_screen.dart';
+import '../../../features/templates/presentation/screens/templates_screen.dart';
 import '../../di/injection.dart';
 import '../../widgets/main_shell.dart';
 import 'app_routes.dart';
@@ -165,6 +170,30 @@ GoRouter buildRouter() {
                         create: (_) => sl<RevenueBloc>(param1: state.pathParameters['storeId']!)..add(const RevenueRequested()),
                         child: const RevenueScreen(),
                       ),
+                    ),
+                    GoRoute(
+                      path: 'templates/:storeId',
+                      parentNavigatorKey: root,
+                      builder: (_, state) {
+                        final storeId = state.pathParameters['storeId']!;
+                        return BlocProvider(
+                          create: (_) => sl<TemplatesBloc>(param1: storeId)..add(const TemplatesRequested()),
+                          child: TemplatesScreen(storeId: storeId, canEdit: state.extra == true),
+                        );
+                      },
+                      routes: [
+                        GoRoute(
+                          path: 'edit',
+                          parentNavigatorKey: root,
+                          builder: (_, state) => BlocProvider(
+                            create: (_) => sl<TemplateFormBloc>(
+                              param1: state.pathParameters['storeId']!,
+                              param2: state.extra as BagTemplate?,
+                            ),
+                            child: const TemplateFormScreen(),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 )

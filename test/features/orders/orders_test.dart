@@ -167,6 +167,8 @@ void main() {
       );
       final first = loads(adapter); // the account reload also asks once more
 
+      await tester.ensureVisible(find.text('Trần Thị Lan')); // below the store's buttons
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Trần Thị Lan'));
       await tester.pumpAndSettle();
       expect(adapter.requests.last.path, '/store/store-1/pickups/verify');
@@ -222,7 +224,7 @@ void main() {
     await tester.tap(navItem('Quán của tôi'));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Trần Thị Lan')); // owners also get a "Doanh thu" button above the list
+    await tester.ensureVisible(find.text('Trần Thị Lan')); // below the store's buttons
     await tester.pumpAndSettle();
     await tester.tap(find.text('Trần Thị Lan'));
     await tester.pumpAndSettle();

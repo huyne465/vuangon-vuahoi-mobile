@@ -19,6 +19,12 @@ abstract final class AppRoutes {
   /// Store owners' revenue, above the tab bar.
   static String revenue(String storeId) => '$store/revenue/$storeId';
 
+  /// A store's bag templates, above the tab bar; `extra` is whether the user may edit them (owners).
+  static String templates(String storeId) => '$store/templates/$storeId';
+
+  /// Add (`extra` null) or edit (`extra` the template) one bag template.
+  static String editTemplate(String storeId) => '${templates(storeId)}/edit';
+
   static String ticket(String id) => '$tickets/$id';
 
   /// VNPay for a ticket held for payment; pops with the ticket as last seen.

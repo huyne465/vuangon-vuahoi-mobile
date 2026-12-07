@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:vuangon_vuahoi/core/location/device_location.dart';
+import 'package:vuangon_vuahoi/core/media/photo_picker.dart';
 import 'package:vuangon_vuahoi/features/catalog/presentation/widgets/bag_image.dart';
 import 'package:vuangon_vuahoi/features/catalog/presentation/widgets/bags_map.dart';
 import 'package:vuangon_vuahoi/core/di/injection.dart';
@@ -14,6 +15,7 @@ import 'fake_auth_datasource.dart';
 import 'fake_pickup_reminders.dart';
 import 'fake_http_adapter.dart';
 import 'fake_location.dart';
+import 'fake_photo_picker.dart';
 
 /// A fresh DI graph for one test: real Dio, interceptors, datasources and
 /// repositories, with [FakeHttpAdapter] standing in for the network and
@@ -41,6 +43,8 @@ Future<FakeHttpAdapter> useFakeApi([Object? Function(RequestOptions options)? re
   sl.registerSingleton<DeviceLocation>(FakeDeviceLocation());
   sl.unregister<ExternalLauncher>();
   sl.registerSingleton<ExternalLauncher>(FakeExternalLauncher());
+  sl.unregister<PhotoPicker>();
+  sl.registerSingleton<PhotoPicker>(FakePhotoPicker());
   mapTileLayer = () => const SizedBox.shrink(); // never fetch tiles in tests
   final adapter = FakeHttpAdapter(respond);
   sl<Dio>().httpClientAdapter = adapter;
@@ -54,3 +58,5 @@ FakePickupReminders get fakeReminders => sl<PickupReminders>() as FakePickupRemi
 FakeDeviceLocation get fakeLocation => sl<DeviceLocation>() as FakeDeviceLocation;
 
 FakeExternalLauncher get fakeLauncher => sl<ExternalLauncher>() as FakeExternalLauncher;
+
+FakePhotoPicker get fakePhotoPicker => sl<PhotoPicker>() as FakePhotoPicker;

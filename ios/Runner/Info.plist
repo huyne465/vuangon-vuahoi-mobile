@@ -3,7 +3,9 @@
 <plist version="1.0">
 	<dict>
 		<key>NSCameraUsageDescription</key>
-		<string>Dùng camera để quét mã QR trên vé của khách.</string>
+		<string>Dùng camera để quét mã QR trên vé của khách và chụp ảnh túi của quán.</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>Chọn ảnh túi của quán từ thư viện ảnh.</string>
 		<key>CADisableMinimumFrameDurationOnPhone</key>
 		<true/>
 		<key>CFBundleDevelopmentRegion</key>

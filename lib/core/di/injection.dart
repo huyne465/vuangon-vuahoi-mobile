@@ -53,6 +53,14 @@ import '../../features/revenue/domain/repositories/revenue_repository.dart';
 import '../../features/revenue/domain/usecases/get_revenue_usecase.dart';
 import '../../features/revenue/presentation/bloc/revenue_bloc.dart';
 import '../network/dio_client.dart';
+import '../media/photo_picker.dart';
+import '../../features/templates/data/datasources/template_remote_datasource.dart';
+import '../../features/templates/data/repositories/template_repository_impl.dart';
+import '../../features/templates/domain/entities/bag_template.dart';
+import '../../features/templates/domain/repositories/template_repository.dart';
+import '../../features/templates/domain/usecases/template_usecases.dart';
+import '../../features/templates/presentation/bloc/template_form_bloc.dart';
+import '../../features/templates/presentation/bloc/templates_bloc.dart';
 import '../../features/payment/data/datasources/payment_remote_datasource.dart';
 import '../../features/payment/data/repositories/payment_repository_impl.dart';
 import '../../features/payment/domain/repositories/payment_repository.dart';
@@ -154,4 +162,19 @@ void initDependencies({String baseUrl = apiBaseUrl}) {
   sl.registerLazySingleton(() => GetRevenueUsecase(sl()));
   // sl<RevenueBloc>(param1: storeId)
   sl.registerFactoryParam<RevenueBloc, String, void>((storeId, _) => RevenueBloc(getRevenue: sl(), storeId: storeId));
+
+  // Bag templates (store members read, owners edit)
+  sl.registerLazySingleton<PhotoPicker>(() => ImagePickerPhotoPicker());
+  sl.registerLazySingleton(() => TemplateRemoteDataSource(sl()));
+  sl.registerLazySingleton<TemplateRepository>(() => TemplateRepositoryImpl(remote: sl()));
+  sl.registerLazySingleton(() => GetTemplatesUsecase(sl()));
+  sl.registerLazySingleton(() => SaveTemplateUsecase(sl()));
+  sl.registerLazySingleton(() => SetTemplateArchivedUsecase(sl()));
+  sl.registerLazySingleton(() => UploadTemplatePhotoUsecase(sl()));
+  // sl<TemplatesBloc>(param1: storeId)
+  sl.registerFactoryParam<TemplatesBloc, String, void>((storeId, _) => TemplatesBloc(getTemplates: sl(), storeId: storeId));
+  // sl<TemplateFormBloc>(param1: storeId, param2: template or null)
+  sl.registerFactoryParam<TemplateFormBloc, String, BagTemplate?>(
+    (storeId, initial) => TemplateFormBloc(save: sl(), uploadPhoto: sl(), setArchived: sl(), storeId: storeId, initial: initial),
+  );
 }
