@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../features/auth/presentation/bloc/profile_bloc.dart';
+import '../../../features/auth/presentation/screens/account_screen.dart';
+import '../../../features/auth/presentation/screens/edit_profile_screen.dart';
 import '../../../features/catalog/domain/entities/bag.dart';
 import '../../../features/catalog/presentation/bloc/bag_detail_bloc.dart';
 import '../../../features/catalog/presentation/bloc/bag_detail_event.dart';
@@ -45,6 +48,18 @@ GoRouter buildRouter({required bool showStoreTab}) {
                         )..add(const BagDetailRequested()),
                         child: const BagDetailScreen(),
                       ),
+                    ),
+                  ],
+                )
+              else if (tab.path == AppRoutes.account)
+                GoRoute(
+                  path: tab.path,
+                  builder: (_, _) => const AccountScreen(), // AuthBloc comes from app.dart
+                  routes: [
+                    GoRoute(
+                      path: 'profile',
+                      parentNavigatorKey: root,
+                      builder: (_, _) => BlocProvider(create: (_) => sl<ProfileBloc>(), child: const EditProfileScreen()),
                     ),
                   ],
                 )

@@ -12,8 +12,8 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000       # local API fr
 
 ```
 lib/
-  main.dart              crash hooks → AppLogger, initDependencies(), Bloc.observer, runApp
-  app.dart               MaterialApp.router
+  main.dart              crash hooks → AppLogger, Supabase.initialize (restores the session), initDependencies(), Bloc.observer, runApp
+  app.dart               MaterialApp.router under the app-wide AuthBloc (who is signed in)
   core/                  shared by every feature: abstracts, di, error, logging, network, constants, utils, widgets
   features/<name>/
     data/                datasources (Dio + safeCall), models (fromJson, extend the entity), repositories (impl + guard)
@@ -36,6 +36,7 @@ Dio ─ ErrorInterceptor ─▶ ServerException(code, status) | NetworkException
 
 - `ServerFailure.code` is the backend's `{code}` (NOT_FOUND, RATE_LIMITED, …). Branch on it, never on the message.
 - `UnexpectedFailure` means our bug (bad parse). `guard` logs it with the stack trace.
+- Sign-in errors come from Supabase Auth, not our API: `SupabaseAuthDataSource` keeps Supabase's code (`otp_expired`, `invalid_credentials`, `over_email_send_rate_limit`) as the `ServerFailure.code`.
 
 ## Logging
 
@@ -66,12 +67,13 @@ There is one format, one line per event:
 6. `data/repositories`: `with BaseRepository`, each call wrapped in `guard`.
 7. `presentation/bloc`: sealed events, a state with `Status`, the bloc. Use `restartable()` when a newer request should win.
 8. Register in `core/di/injection.dart`: lazy singletons for data/domain, `registerFactory` (or `registerFactoryParam`) for the bloc.
-9. Route in `core/constants/routes/`: add the path to `AppRoutes`, and create the bloc with `BlocProvider` in the route builder.
+9. Route in `core/constants/routes/`: add the path to `AppRoutes`, and create the bloc with `BlocProvider` in the route builder. A bloc that must not outlive part of a screen (the sign-in form, reset by signing out) is created where that part is shown.
 
 ## Tests
 
 - No mocking framework.
 - Data/domain tests and widget tests call `useFakeApi(respond)` (`test/helpers/test_di.dart`). This builds a fresh DI graph with the real Dio and interceptors, and `FakeHttpAdapter` in place of the network.
+- `useFakeApi` also puts `FakeAuthDataSource` in place of Supabase Auth, signed out. Set `fakeAuth.token` to start signed in; `FakeAuthDataSource.validCode` and `validPassword` sign in.
 - Bloc tests use a small fake repository that returns a set `Either`.
 - Debounce and timing: build the bloc inside `fakeAsync`, or `tester.pump(duration)` in widget tests. Never use real sleeps.
 - Layout: keep a small-phone, text-scale-2 test (`320×568`, `textScaleFactorTestValue = 2`) per screen.

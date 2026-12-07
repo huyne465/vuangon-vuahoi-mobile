@@ -1,0 +1,131 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/abstracts/base_state.dart';
+import '../../../../core/constants/routes/app_routes.dart';
+import '../../../../core/constants/themes/app_theme.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/status_message.dart';
+import '../../domain/entities/me.dart';
+import '../bloc/auth_bloc.dart';
+import '../bloc/auth_event.dart';
+import '../bloc/auth_state.dart';
+import '../bloc/profile_bloc.dart';
+import '../bloc/sign_in_bloc.dart';
+import '../widgets/profile_form.dart';
+import '../widgets/sign_in_form.dart';
+
+/// "Tài khoản" tab: sign in, then name and phone, then the account.
+class AccountScreen extends StatelessWidget {
+  const AccountScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Tài khoản')),
+        body: BlocBuilder<AuthBloc, AuthState>(builder: (context, auth) {
+          final me = auth.me;
+          // The form blocs live as long as their form: signing out starts the next sign-in fresh.
+          if (auth.session == AuthSession.signedOut) {
+            return BlocProvider(create: (_) => sl<SignInBloc>(), child: const SignInForm());
+          }
+          if (auth.session == AuthSession.unknown || (me == null && auth.status != Status.failure)) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (me == null) return _LoadFailed(hint: failureHint(auth.failure!));
+          if (me.profile == null) {
+            return BlocProvider(create: (_) => sl<ProfileBloc>(), child: const _FirstProfile());
+          }
+          return _Account(me: me, profile: me.profile!);
+        }),
+      );
+}
+
+class _SignOutButton extends StatelessWidget {
+  const _SignOutButton();
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: TextButton.icon(
+          onPressed: () => context.read<AuthBloc>().add(const AuthSignOutRequested()),
+          icon: const Icon(Icons.logout),
+          label: const Text('Đăng xuất'),
+        ),
+      );
+}
+
+class _LoadFailed extends StatelessWidget {
+  const _LoadFailed({required this.hint});
+  final String hint;
+
+  @override
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.symmetric(horizontal: 16), children: [
+        StatusMessage(
+          icon: Icons.cloud_off_outlined,
+          title: 'Chưa tải được tài khoản',
+          body: hint,
+          action: FilledButton.tonal(
+            onPressed: () => context.read<AuthBloc>().add(const AuthMeRequested()),
+            child: const Text('Thử lại'),
+          ),
+        ),
+        const SizedBox(height: 24),
+        const _SignOutButton(),
+      ]);
+}
+
+class _FirstProfile extends StatelessWidget {
+  const _FirstProfile();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return ListView(padding: const EdgeInsets.fromLTRB(16, 24, 16, 32), children: [
+      Text('Thông tin nhận túi', style: text.headlineSmall),
+      const SizedBox(height: 8),
+      Text(
+        'Quán sẽ thấy tên và số điện thoại này khi bạn đến lấy túi.',
+        style: text.bodyMedium?.copyWith(color: AppColors.muted),
+      ),
+      const SizedBox(height: 24),
+      const ProfileForm(),
+      const SizedBox(height: 24),
+      const _SignOutButton(),
+    ]);
+  }
+}
+
+class _Account extends StatelessWidget {
+  const _Account({required this.me, required this.profile});
+  final Me me;
+  final Profile profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return ListView(padding: const EdgeInsets.fromLTRB(16, 24, 16, 32), children: [
+      Text(profile.fullName, style: text.headlineSmall),
+      if (me.email != null) ...[
+        const SizedBox(height: 4),
+        Text(me.email!, style: text.bodyMedium?.copyWith(color: AppColors.muted)),
+      ],
+      const SizedBox(height: 24),
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: const Icon(Icons.phone_outlined),
+        title: Text(vnPhone(profile.phone)),
+        subtitle: const Text('Quán gọi số này khi bạn đến lấy túi'),
+      ),
+      const SizedBox(height: 8),
+      OutlinedButton.icon(
+        onPressed: () => context.push(AppRoutes.editProfile),
+        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+        icon: const Icon(Icons.edit_outlined),
+        label: const Text('Sửa thông tin'),
+      ),
+      const SizedBox(height: 40),
+      const _SignOutButton(),
+    ]);
+  }
+}

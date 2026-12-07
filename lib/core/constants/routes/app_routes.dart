@@ -5,5 +5,7 @@ abstract final class AppRoutes {
   static const account = '/account';
   static const store = '/store';
 
+  static const editProfile = '$account/profile';
+
   static String bag(String id) => '$discover/bag/$id';
 }

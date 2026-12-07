@@ -50,6 +50,9 @@ ThemeData buildTheme() {
       surfaceTintColor: Colors.transparent,
       titleTextStyle: _displayStyle(20),
     ),
+    inputDecorationTheme: InputDecorationTheme(
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+    ),
     navigationBarTheme: const NavigationBarThemeData(
       backgroundColor: Colors.white,
       indicatorColor: AppColors.soft,

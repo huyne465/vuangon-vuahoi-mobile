@@ -38,7 +38,7 @@ class MainShell extends StatelessWidget {
       );
 }
 
-/// Stand-in screen until each tab's feature task lands (T07 tickets, T05 account, ...).
+/// Stand-in screen until each tab's feature task lands (T07 tickets, T09 store).
 class PlaceholderScreen extends StatelessWidget {
   const PlaceholderScreen(this.title, {super.key});
   final String title;
