@@ -6,7 +6,6 @@ import '../../../../core/config/app_config.dart';
 import '../../../../core/constants/themes/app_theme.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../reservations/presentation/widgets/daily_pass_card.dart';
 import '../../../reservations/presentation/widgets/ticket_stamp.dart';
 import 'onboarding_art.dart';
 
@@ -90,7 +89,7 @@ class _OnboardingDemoState extends State<OnboardingDemo> with SingleTickerProvid
         OnboardingScene.discover => const [('a', 0.5, 0.58)],
         OnboardingScene.reserve => const [('b', 0.15, 0.3), ('c', 0.62, 0.8)],
         OnboardingScene.pickup => const [],
-        OnboardingScene.cancel => const [('a', 0.3, 0.5)],
+        OnboardingScene.report => const [('a', 0.2, 0.32), ('b', 0.58, 0.7)],
       };
 
   @override
@@ -192,7 +191,7 @@ class _OnboardingDemoState extends State<OnboardingDemo> with SingleTickerProvid
         OnboardingScene.discover => _discover(t),
         OnboardingScene.reserve => _reserve(t),
         OnboardingScene.pickup => _pickup(t),
-        OnboardingScene.cancel => _cancel(t),
+        OnboardingScene.report => _report(t),
       };
 
   // ---- scenes ----
@@ -288,7 +287,7 @@ class _OnboardingDemoState extends State<OnboardingDemo> with SingleTickerProvid
             decoration: BoxDecoration(color: AppColors.primaryStrong, borderRadius: BorderRadius.circular(14)),
             child: ValueListenableBuilder<bool>(
               valueListenable: sl<AppConfig>().paymentsOn,
-              builder: (_, online, _) => Text(online ? 'Thanh toán VNPay' : 'Đặt giữ 0đ', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
+              builder: (_, online, _) => Text(online ? 'Giữ túi & thanh toán' : 'Đặt giữ 0đ', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
             ),
           ),
         ),
@@ -353,18 +352,61 @@ class _OnboardingDemoState extends State<OnboardingDemo> with SingleTickerProvid
     );
   }
 
-  Widget _cancel(double t) {
-    final held = t >= 0.56 ? 1 : 2;
+  Widget _report(double t) {
+    final sheet = t >= 0.36;
+    final sent = t >= 0.76;
+    const bold = TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.ink);
     return Column(mainAxisSize: MainAxisSize.min, children: [
-      DailyPassCard(held: held),
-      const SizedBox(height: 6),
+      Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.line),
+        ),
+        child: const Row(children: [
+          Expanded(child: Text('Túi bữa tối đầm ấm', style: bold)),
+          Text('ĐÃ NHẬN', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.success)),
+        ]),
+      ),
       KeyedSubtree(
         key: _keys['a'],
         child: const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Text('Hủy giữ túi', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.primaryStrong)),
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          child: Text('Báo lỗi túi', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.primaryStrong)),
         ),
       ),
+      if (sheet)
+        _slideUp(
+          t,
+          0.36,
+          0.48,
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(16)),
+            child: Row(children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.asset('assets/onboarding/bag-dinner.webp', width: 52, height: 52, fit: BoxFit.cover, cacheWidth: 104, errorBuilder: (_, _, _) => const SizedBox.square(dimension: 52)),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(child: Text('Ảnh túi', style: bold)),
+              KeyedSubtree(
+                key: _keys['b'],
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
+                  decoration: BoxDecoration(color: AppColors.primaryStrong, borderRadius: BorderRadius.circular(12)),
+                  child: const Text('Gửi', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white)),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      if (sent)
+        const Padding(
+          padding: EdgeInsets.only(top: 12),
+          child: Text('Đã gửi · đang chờ duyệt', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.success)),
+        ),
     ]);
   }
 }

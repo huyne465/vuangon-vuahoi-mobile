@@ -11,7 +11,7 @@ enum OnboardingScene {
   discover('Discover', Icons.shopping_bag_outlined),
   reserve('Reserve', Icons.touch_app_outlined),
   pickup('Pickup', Icons.qr_code_2),
-  cancel('Cancel', Icons.event_busy_outlined);
+  report('Report', Icons.report_gmailerrorred_outlined);
 
   const OnboardingScene(this.artboard, this.icon);
   final String artboard;

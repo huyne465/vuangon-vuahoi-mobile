@@ -196,19 +196,4 @@ void main() {
     expect(keys.toSet(), hasLength(1));
     expect(find.text('7K3M 9QXP'), findsOneWidget);
   });
-
-  testWidgets('the daily limit is explained', (tester) async {
-    usePhoneScreen(tester);
-    await useFakeApi(fakeMeApi(
-      profile: _profile,
-      fallback: fakeReservationsApi(error: 'DAILY_QUOTA_EXCEEDED', fallback: fakeCatalogApi([bagJson()])),
-    ));
-    fakeAuth.token = 'saved-session';
-    await openBread(tester);
-
-    await tester.tap(find.text('Đặt giữ 0đ'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Mỗi ngày bạn giữ được tối đa 3 túi.'), findsOneWidget);
-  });
 }

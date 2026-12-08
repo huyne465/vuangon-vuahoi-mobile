@@ -208,6 +208,8 @@ class _Info extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 32.h),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('Ảnh minh họa, món thật tùy theo đồ còn trong ngày', style: text.bodySmall?.copyWith(color: AppColors.muted)),
+        SizedBox(height: 10.h),
         Align(
           alignment: Alignment.centerLeft,
           child: Eyebrow([category, ?bag.store.district].join(' · ').toUpperCase()),
@@ -285,22 +287,24 @@ class _BookingBlock extends StatelessWidget {
               _QuantityCard(bag: bag, n: n, selected: n == quantity, onTap: () => onQuantity(n)),
               SizedBox(height: 8.h),
             ],
-            Text('Tối đa 3 túi mỗi người mỗi ngày.', style: text.bodySmall?.copyWith(color: AppColors.muted)),
+            Text('Mỗi lần giữ tối đa 3 túi', style: text.bodySmall?.copyWith(color: AppColors.muted)),
             SizedBox(height: 12.h),
             ValueListenableBuilder<bool>(
               valueListenable: sl<AppConfig>().paymentsOn,
               builder: (context, payOnline, _) => NoteBox(
                 payOnline
-                    ? 'Thanh toán online qua VNPay để giữ chỗ'
+                    ? 'Thanh toán qua VNPAY trong 5 phút để giữ túi · Không thu tiền tại quầy'
                     : 'Thanh toán tại cửa hàng khi nhận túi · Không thu tiền trước',
               ),
             ),
-            SizedBox(height: 8.h),
-            Text(
-              'Hủy giữ túi miễn phí trước giờ nhận',
-              textAlign: TextAlign.center,
-              style: text.bodySmall?.copyWith(color: AppColors.muted),
-            ),
+            if (!sl<AppConfig>().paymentsOn.value) ...[
+              SizedBox(height: 8.h),
+              Text(
+                'Hủy giữ túi miễn phí trước giờ nhận',
+                textAlign: TextAlign.center,
+                style: text.bodySmall?.copyWith(color: AppColors.muted),
+              ),
+            ],
           ],
         ]),
       ),
@@ -424,7 +428,7 @@ class _ReserveBarState extends State<_ReserveBar> {
                   final payOnline = sl<AppConfig>().paymentsOn.value; // set at launch from GET /config
                   final total = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                     Text(
-                      payOnline ? 'Thanh toán online' : 'Thanh toán tại quán',
+                      payOnline ? 'Thanh toán qua VNPAY' : 'Thanh toán tại quán',
                       style: text.bodySmall?.copyWith(color: AppColors.muted),
                     ),
                     Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6.w, children: [
@@ -453,11 +457,11 @@ class _ReserveBarState extends State<_ReserveBar> {
                       style: FilledButton.styleFrom(minimumSize: Size(0, buttonHeight(52))),
                       child: busy
                           ? SizedBox.square(dimension: 22.r, child: const CircularProgressIndicator(strokeWidth: 2.5))
-                          : Text(payOnline ? 'Thanh toán' : 'Đặt giữ 0đ'),
+                          : Text(payOnline ? 'Giữ túi & thanh toán' : 'Đặt giữ 0đ'),
                     ),
                   );
                   // With very large text the total and the button do not fit side by side: stack them.
-                  if (MediaQuery.textScalerOf(context).scale(10) > 14) {
+                  if (payOnline || MediaQuery.textScalerOf(context).scale(10) > 14) {
                     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       total,
                       SizedBox(height: 8.h),

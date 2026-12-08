@@ -59,7 +59,7 @@ Object? Function(RequestOptions options) fakeReservationsApi({
   var checkouts = 0;
   return (options) {
     final path = options.uri.pathSegments; // [reservations] or [me, reservations, id?, cancel?]
-    if (options.path == '/config') return {'paymentsMode': payments ? 'sandbox' : 'off', 'holdMinutes': 10};
+    if (options.path == '/config') return {'paymentsMode': payments ? 'sandbox' : 'off', 'holdMinutes': 5};
     if (options.method == 'POST' && path.length == 3 && path[0] == 'payments' && path[2] == 'checkout') {
       if (checkoutError != null) return FakeReply(409, {'code': checkoutError, 'message': checkoutError});
       final i = saved.indexWhere((t) => t['id'] == path[1]);
@@ -69,7 +69,7 @@ Object? Function(RequestOptions options) fakeReservationsApi({
       return {
         'url': 'https://sandbox.test/pay?vnp_TxnRef=t$checkouts&vnp_ReturnUrl=${Uri.encodeQueryComponent(fakeReturnUrl)}',
         'txnRef': 't$checkouts',
-        'expiresAt': DateTime.now().toUtc().add(const Duration(minutes: 10)).toIso8601String(),
+        'expiresAt': DateTime.now().toUtc().add(const Duration(minutes: 5)).toIso8601String(),
       };
     }
     if (options.method == 'POST' && options.path == '/reservations') {
@@ -80,7 +80,7 @@ Object? Function(RequestOptions options) fakeReservationsApi({
         bagId: body['listingId'] as String,
         quantity: body['quantity'] as int,
         status: payments ? 'pending_payment' : 'reserved',
-        holdEndsIn: payments ? const Duration(minutes: 10) : null,
+        holdEndsIn: payments ? const Duration(minutes: 5) : null,
       );
       saved.insert(0, ticket);
       return FakeReply(201, ticket);

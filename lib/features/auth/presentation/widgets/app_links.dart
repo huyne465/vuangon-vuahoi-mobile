@@ -15,6 +15,7 @@ class AppLinks extends StatelessWidget {
     ('Chính sách quyền riêng tư', privacyUrl),
     ('Điều khoản sử dụng', termsUrl),
     ('Hỗ trợ', supportUrl),
+    ('Hướng dẫn xóa tài khoản', accountDeletionUrl),
   ];
 
   @override

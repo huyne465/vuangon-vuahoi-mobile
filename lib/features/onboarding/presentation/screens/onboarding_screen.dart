@@ -136,24 +136,30 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ),
         if (paymentsOn)
           (
-            'Đặt túi, trả online',
-            'Chọn túi, chọn 1–3 túi rồi thanh toán qua VNPay để giữ chỗ. Mỗi ngày giữ tối đa 3 túi, và nhận đặt đến 15 phút trước giờ lấy.',
+            'Giữ túi, thanh toán trong 5 phút',
+            'Chọn túi, chọn 1–3 túi rồi thanh toán qua VNPAY. Quá 5 phút chưa thanh toán thì túi được mở lại cho người khác.',
           )
         else
           (
             'Đặt giữ 0đ',
-            'Chọn túi, chọn 1–3 túi rồi bấm Đặt giữ. Mỗi ngày giữ tối đa 3 túi, và nhận đặt đến 15 phút trước giờ lấy.',
+            'Chọn túi, chọn 1–3 túi rồi bấm Đặt giữ. Mỗi lần giữ tối đa 3 túi, và nhận đặt đến 15 phút trước giờ lấy.',
           ),
         (
           'Tới quán, đưa mã QR',
           paymentsOn
-              ? 'Đến đúng khung giờ trên vé, đưa mã QR (hoặc đọc mã dự phòng) cho quán là nhận túi.'
+              ? 'Thanh toán xong bạn nhận vé có mã QR và mã dự phòng. Đến đúng khung giờ, đưa mã cho quán là nhận túi — không trả thêm tiền tại quầy.'
               : 'Đến đúng khung giờ trên vé, đưa mã QR (hoặc đọc mã dự phòng) cho quán, nhận túi rồi trả tiền tại quán.',
         ),
-        (
-          'Bận thì hủy sớm',
-          'Không đến được thì hủy trước giờ lấy, để quán bán cho người khác. App nhắc bạn trước giờ lấy 30 phút.',
-        ),
+        if (paymentsOn)
+          (
+            'Túi có vấn đề? Báo trong 2 giờ',
+            'Túi hư, thiếu hoặc khác nhiều so với mô tả: gửi ảnh trong ứng dụng trong vòng 2 giờ sau khi nhận để được hoàn tiền.',
+          )
+        else
+          (
+            'Túi có vấn đề? Báo trong 2 giờ',
+            'Túi hư, thiếu hoặc khác nhiều so với mô tả: gửi ảnh trong ứng dụng trong vòng 2 giờ sau khi nhận để quán và chúng tôi xem xét.',
+          ),
       ];
 }
 

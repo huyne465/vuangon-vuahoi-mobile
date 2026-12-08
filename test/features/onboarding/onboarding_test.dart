@@ -8,7 +8,6 @@ import 'package:vuangon_vuahoi/features/onboarding/data/onboarding_seen.dart';
 import 'package:vuangon_vuahoi/features/onboarding/presentation/widgets/onboarding_art.dart';
 
 import 'package:vuangon_vuahoi/features/onboarding/presentation/widgets/onboarding_demo.dart';
-import 'package:vuangon_vuahoi/features/reservations/presentation/widgets/daily_pass_card.dart';
 
 import '../../helpers/catalog_fixtures.dart';
 import '../../helpers/test_di.dart';
@@ -42,7 +41,7 @@ void main() {
       await tester.tap(find.text('Tiếp'));
       await tester.pumpAndSettle();
     }
-    expect(find.text('Bận thì hủy sớm'), findsOneWidget);
+    expect(find.text('Túi có vấn đề? Báo trong 2 giờ'), findsOneWidget);
     expect(find.text('Bỏ qua'), findsNothing);
 
     await tester.tap(find.text('Bắt đầu khám phá'));
@@ -104,8 +103,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tiếp'));
     await tester.pumpAndSettle();
-    expect(find.text('Đặt túi, trả online'), findsOneWidget);
+    expect(find.text('Giữ túi, thanh toán trong 5 phút'), findsOneWidget);
     expect(find.text('Đặt giữ 0đ'), findsNothing);
+    expect(find.text('Giữ túi & thanh toán'), findsOneWidget); // the demo's button
   });
 
   testWidgets('each scene plays one cycle and ends on its last frame', (tester) async {
@@ -121,7 +121,8 @@ void main() {
     expect(find.text('7K3M 9QXP'), findsOneWidget);
     await tester.tap(find.text('Tiếp'));
     await tester.pumpAndSettle();
-    expect(find.text('Còn 2 túi hôm nay'), findsOneWidget);
+    expect(find.text('Đã gửi · đang chờ duyệt'), findsOneWidget);
+    expect(find.textContaining('trong vòng 2 giờ sau khi nhận'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -131,12 +132,11 @@ void main() {
         data: const MediaQueryData(disableAnimations: true, size: Size(360, 640)),
         child: ScreenUtilInit(
           designSize: const Size(360, 640),
-          builder: (_, _) => const Scaffold(body: OnboardingDemo(OnboardingScene.cancel, active: true)),
+          builder: (_, _) => const Scaffold(body: OnboardingDemo(OnboardingScene.report, active: true)),
         ),
       ),
     ));
-    expect(find.byType(DailyPassCard), findsOneWidget);
-    expect(find.text('Còn 2 túi hôm nay'), findsOneWidget);
-    expect(find.text('Hủy giữ túi'), findsOneWidget);
+    expect(find.text('Báo lỗi túi'), findsOneWidget);
+    expect(find.text('Đã gửi · đang chờ duyệt'), findsOneWidget);
   });
 }

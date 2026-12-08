@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -35,10 +37,17 @@ class PaymentScreen extends StatelessWidget {
         PaymentPhase.checkingOut => const _Busy(
           'Đang mở cổng thanh toán VNPay…',
         ),
-        PaymentPhase.paying => PaymentWebView(
-          checkout: state.checkout!,
-          onReturn: () =>
-              context.read<PaymentBloc>().add(const PaymentReturned()),
+        PaymentPhase.paying => Column(
+          children: [
+            _HoldBanner(expiresAt: state.checkout!.expiresAt),
+            Expanded(
+              child: PaymentWebView(
+                checkout: state.checkout!,
+                onReturn: () =>
+                    context.read<PaymentBloc>().add(const PaymentReturned()),
+              ),
+            ),
+          ],
         ),
         PaymentPhase.confirming ||
         PaymentPhase.paid => const _Busy('Đang xác nhận thanh toán…'),
@@ -53,6 +62,65 @@ class PaymentScreen extends StatelessWidget {
       },
     ),
   );
+}
+
+const sandboxNote =
+    'Trong giai đoạn thử nghiệm, tính năng thanh toán chạy trên môi trường thử nghiệm (sandbox) của VNPAY. '
+    'Bạn vẫn quét mã QR như một giao dịch bình thường, nhưng đây là giao dịch mô phỏng bằng tiền ảo: '
+    'không có tiền thật bị trừ.';
+
+/// The sandbox policy note and the time left to pay (mm:ss, counted down by 1 s ticks).
+class _HoldBanner extends StatefulWidget {
+  const _HoldBanner({required this.expiresAt});
+  final DateTime expiresAt;
+
+  @override
+  State<_HoldBanner> createState() => _HoldBannerState();
+}
+
+class _HoldBannerState extends State<_HoldBanner> {
+  late int _left = _secondsLeft();
+  Timer? _timer;
+
+  int _secondsLeft() => widget.expiresAt.difference(DateTime.now()).inSeconds.clamp(0, 1 << 30);
+
+  @override
+  void initState() {
+    super.initState();
+    if (_left == 0) return;
+    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      setState(() => _left--);
+      if (_left <= 0) t.cancel();
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final mm = (_left ~/ 60).toString().padLeft(2, '0');
+    final ss = (_left % 60).toString().padLeft(2, '0');
+    // Scrolls inside a capped height so large text never pushes the payment page off a small phone.
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.4),
+      child: SingleChildScrollView(
+        padding: EdgeInsets.all(12.r),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(
+            _left == 0 ? 'Hết thời gian giữ túi' : 'Còn $mm:$ss để thanh toán',
+            style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          SizedBox(height: 4.h),
+          Text(sandboxNote, style: text.bodySmall?.copyWith(color: AppColors.muted)),
+        ]),
+      ),
+    );
+  }
 }
 
 class _Busy extends StatelessWidget {

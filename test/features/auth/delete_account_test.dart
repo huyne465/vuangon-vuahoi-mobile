@@ -206,6 +206,7 @@ void main() {
       ('Chính sách quyền riêng tư', privacyUrl),
       ('Điều khoản sử dụng', termsUrl),
       ('Hỗ trợ', supportUrl),
+      ('Hướng dẫn xóa tài khoản', accountDeletionUrl),
     ]) {
       await scrollTo(tester, find.text(label));
       await tester.tap(find.text(label));
@@ -215,6 +216,7 @@ void main() {
       'https://vnvh.huybuu.site/privacy',
       'https://vnvh.huybuu.site/terms',
       'https://vnvh.huybuu.site/support',
+      'https://vnvh.huybuu.site/account-deletion',
     ]);
     await scrollTo(tester, find.text('Phiên bản 1.2.3 (45)'));
     expect(find.text('Phiên bản 1.2.3 (45)'), findsOneWidget);
