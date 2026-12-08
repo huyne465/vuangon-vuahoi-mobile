@@ -66,8 +66,8 @@ void main() {
     fakeAuth.token = 'saved-session';
     await openTickets(tester);
 
-    // Today's stamp card leads the list (its count is covered in daily_pass_test.dart).
-    expect(tester.getTopLeft(find.text('THẺ TÚI HÔM NAY')).dy, lessThan(tester.getTopLeft(find.text('Sắp tới')).dy));
+    // The rescued card leads the list (its count is covered in daily_pass_test.dart).
+    expect(tester.getTopLeft(find.text('TÚI ĐÃ CỨU')).dy, lessThan(tester.getTopLeft(find.text('Sắp tới')).dy));
     expect(tester.getTopLeft(find.text('Sắp tới')).dy, lessThan(tester.getTopLeft(find.text('Đã qua')).dy));
     expect(find.text('Đã hủy'), findsOneWidget);
 
@@ -103,7 +103,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Hủy giữ túi'));
     await tester.pumpAndSettle();
 
-    expect(api.last.path, '/me/reservations');
+    expect(api.requests.where((r) => r.path.endsWith('/cancel')), hasLength(1));
     expect(find.text('Đã hủy giữ túi'), findsOneWidget);
     expect(find.byType(QrImageView), findsNothing);
     expect(find.text('Hủy giữ túi'), findsNothing);
@@ -214,7 +214,8 @@ void main() {
     expect(find.text('Đang giữ chỗ chờ thanh toán'), findsOneWidget);
     expect(find.textContaining('Thanh toán trước'), findsOneWidget);
     expect(find.byType(QrImageView), findsNothing);
-    expect(find.text('Hủy giữ túi'), findsOneWidget);
+    expect(find.text('Bỏ giữ chỗ'), findsOneWidget);
+    expect(find.text('Hủy giữ túi'), findsNothing);
   });
 
   for (final (status, chip, head, line) in [
@@ -350,8 +351,7 @@ void main() {
 
     // Below today's stamp card on a phone this small: scroll the lazy list until the ticket is built.
     await tester.scrollUntilVisible(find.text('Đã giữ'), 200, scrollable: find.byType(Scrollable).first);
-    await tester.tap(find.text('Đã giữ'));
-    await tester.pumpAndSettle();
+    await scrollAndTap(tester, find.text('Đã giữ'));
     expect(tester.takeException(), isNull);
     await scrollAndTap(tester, find.text('Hủy giữ túi')); // reachable by scrolling
     expect(find.text('Hủy giữ túi?'), findsOneWidget);

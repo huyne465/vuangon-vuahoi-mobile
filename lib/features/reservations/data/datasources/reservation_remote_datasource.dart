@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 
 import '../../../../core/abstracts/base_remote_datasource.dart';
+import '../../../../core/media/photo_picker.dart';
+import '../../domain/entities/reservation.dart';
 import '../models/reservation_model.dart';
 
 /// Bookings on our API. The token comes from AuthInterceptor.
@@ -31,5 +33,17 @@ class ReservationRemoteDataSource extends BaseRemoteDataSource {
   Future<ReservationModel> cancel(String id) => safeCall(
         () => dio.post('/me/reservations/$id/cancel'),
         (data) => ReservationModel.fromJson(data as Map<String, dynamic>),
+      );
+
+  /// 201 `{status: 'pending'}`; the photo goes up as multipart next to the description.
+  Future<ReservationIssue> reportIssue(String id, PickedPhoto photo, String description) => safeCall(
+        () => dio.post(
+          '/me/reservations/$id/issue',
+          data: FormData.fromMap({
+            'photo': MultipartFile.fromBytes(photo.bytes, filename: photo.name),
+            'description': description,
+          }),
+        ),
+        (data) => ReservationIssue(status: (data as Map<String, dynamic>)['status'] as String),
       );
 }

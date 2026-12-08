@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 
 import '../../../../core/abstracts/base_usecase.dart';
 import '../../../../core/error/failures.dart';
+import '../../../../core/media/photo_picker.dart';
 import '../entities/reservation.dart';
 import '../repositories/reservation_repository.dart';
 
@@ -38,6 +39,16 @@ class CancelReservationUsecase implements UseCase<Reservation, String> {
 
   @override
   Future<Either<Failure, Reservation>> call(String id) => repository.cancel(id);
+}
+
+typedef ReportIssueParams = ({String id, PickedPhoto photo, String description});
+
+class ReportIssueUsecase implements UseCase<ReservationIssue, ReportIssueParams> {
+  ReportIssueUsecase(this.repository);
+  final ReservationRepository repository;
+
+  @override
+  Future<Either<Failure, ReservationIssue>> call(ReportIssueParams p) => repository.reportIssue(p.id, p.photo, p.description);
 }
 
 /// Fires after a booking or a cancel made in this app.

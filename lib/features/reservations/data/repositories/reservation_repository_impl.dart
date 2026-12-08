@@ -5,6 +5,7 @@ import 'package:dartz/dartz.dart';
 import '../../../../core/abstracts/base_repository.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/logging/app_logger.dart';
+import '../../../../core/media/photo_picker.dart';
 import '../../domain/entities/reservation.dart';
 import '../../domain/pickup_reminders.dart';
 import '../../domain/repositories/reservation_repository.dart';
@@ -63,4 +64,8 @@ class ReservationRepositoryImpl with BaseRepository implements ReservationReposi
         result.forEach((_) => _remind(() => reminders.cancel(id)));
         return result;
       });
+
+  @override
+  Future<Either<Failure, ReservationIssue>> reportIssue(String id, PickedPhoto photo, String description) =>
+      _changing(() => remote.reportIssue(id, photo, description));
 }

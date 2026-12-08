@@ -80,7 +80,7 @@ class TicketsScreen extends StatelessWidget {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
                   children: [
-                    DailyPassCard(held: bagsHeldToday(items, now)),
+                    if (state.rescued case final r?) DailyPassCard(held: r.bags, saved: r.saved),
                     if (upcoming.isNotEmpty) ...[
                       const _SectionTitle('Sắp tới'),
                       for (final r in upcoming) _TicketCard(r, now: now),

@@ -1,9 +1,22 @@
 import 'package:equatable/equatable.dart';
 
-import '../../../../core/utils/formatters.dart';
 import '../../../catalog/domain/entities/bag.dart';
 
-/// Bags held for the buyer, paid at the store on pickup. Prices are whole VND.
+/// The buyer's problem report on a picked-up bag, and where the store/admin review stands.
+class ReservationIssue extends Equatable {
+  const ReservationIssue({required this.status, this.note});
+
+  /// pending, approved or rejected.
+  final String status;
+
+  /// Why it was rejected, when the reviewer said.
+  final String? note;
+
+  @override
+  List<Object?> get props => [status, note];
+}
+
+/// Bags held for the buyer (paid online, or at the store on pickup when payments are off). Prices are whole VND.
 class Reservation extends Equatable {
   const Reservation({
     required this.id,
@@ -23,6 +36,9 @@ class Reservation extends Equatable {
     this.holdExpiresAt,
     this.pickedUpAt,
     this.pickedUpQuantity,
+    this.cancelledBy,
+    this.cancelReason,
+    this.issue,
   });
 
   final String id;
@@ -43,6 +59,13 @@ class Reservation extends Equatable {
   /// When the store handed the bags over, and how many.
   final DateTime? pickedUpAt;
   final int? pickedUpQuantity;
+
+  /// Who cancelled (buyer, store or system) and why (sold_out, closed or other); null when not cancelled.
+  final String? cancelledBy;
+  final String? cancelReason;
+
+  /// The buyer's report on the bags; null when none was sent.
+  final ReservationIssue? issue;
   final int quantity;
   final int unitPrice;
   final int totalPrice;
@@ -69,18 +92,15 @@ class Reservation extends Equatable {
   /// Buyers can cancel a held ticket until pickup starts.
   bool canCancel(DateTime now) => (isReserved || isPendingPayment) && now.isBefore(pickupStart);
 
+  bool get isCancelledByStore => cancelledBy == 'store';
+
+  /// The buyer may report a problem until 2 hours after pickup, once.
+  bool canReportIssue(DateTime now) =>
+      isPickedUp && issue == null && pickedUpAt != null && !now.isAfter(pickedUpAt!.add(const Duration(hours: 2)));
+
   @override
   List<Object?> get props => [
-        id, code, qrToken, status, cancelledAt, holdExpiresAt, pickedUpAt, pickedUpQuantity, quantity, unitPrice, totalPrice, //
+        id, code, qrToken, status, cancelledAt, holdExpiresAt, pickedUpAt, pickedUpQuantity, cancelledBy, cancelReason, issue, quantity, unitPrice, totalPrice, //
         pickupStart, pickupEnd, bagId, bagName, imageMd, store,
       ];
 }
-
-/// Most bags one buyer may hold on one Vietnam day (the API answers DAILY_QUOTA_EXCEEDED past it).
-const maxBagsPerDay = 3;
-
-/// Bags counted against today's limit, the way the API counts them: held, awaiting payment, picked up or
-/// missed (not cancelled, expired or refunded), on tickets whose pickup day is today in Vietnam.
-int bagsHeldToday(Iterable<Reservation> tickets, DateTime now) => tickets
-    .where((r) => (r.isReserved || r.isPendingPayment || r.isPickedUp || r.isNoShow) && vnDate(r.pickupStart) == vnDate(now))
-    .fold(0, (sum, r) => sum + r.quantity);

@@ -7,10 +7,12 @@ import '../../../../core/widgets/key_value_row.dart';
 import '../../../../core/widgets/note_box.dart';
 import '../../domain/entities/reservation.dart';
 
-/// Receipt: unit price, quantity, a dashed rule, and what to pay at the counter (nothing is paid up front).
+/// Receipt: unit price, quantity, a dashed rule, and either what was paid online ([paid]) or what to pay at
+/// the counter (nothing is paid up front).
 class TicketReceipt extends StatelessWidget {
-  const TicketReceipt({super.key, required this.ticket});
+  const TicketReceipt({super.key, required this.ticket, this.paid = false});
   final Reservation ticket;
+  final bool paid;
 
   @override
   Widget build(BuildContext context) {
@@ -24,12 +26,14 @@ class TicketReceipt extends StatelessWidget {
         child: CustomPaint(painter: _DashPainter(), size: const Size.fromHeight(1)),
       ),
       KeyValueRow(
-        label: 'Thanh toán tại cửa hàng',
+        label: paid ? 'Đã thanh toán qua VNPAY' : 'Thanh toán tại cửa hàng',
         value: Text(formatVnd(r.totalPrice), style: text.titleLarge?.copyWith(color: AppColors.primaryStrong, fontWeight: FontWeight.w800)),
       ),
-      Text('Trả ${formatVnd(r.totalPrice)} tại quán khi nhận túi', style: text.bodySmall?.copyWith(color: AppColors.muted)),
-      SizedBox(height: 12.h),
-      const NoteBox('Bạn không cần thanh toán trước · Thanh toán trực tiếp tại quán khi nhận túi', warning: true),
+      if (!paid) ...[
+        Text('Trả ${formatVnd(r.totalPrice)} tại quán khi nhận túi', style: text.bodySmall?.copyWith(color: AppColors.muted)),
+        SizedBox(height: 12.h),
+        const NoteBox('Bạn không cần thanh toán trước · Thanh toán trực tiếp tại quán khi nhận túi', warning: true),
+      ],
     ]);
   }
 }

@@ -25,7 +25,9 @@ import '../../../features/payment/presentation/bloc/payment_bloc.dart';
 import '../../../features/payment/presentation/screens/payment_screen.dart';
 import '../../../features/pickup/presentation/bloc/pickup_bloc.dart';
 import '../../../features/pickup/presentation/screens/pickup_scan_screen.dart';
+import '../../../features/reservations/presentation/bloc/issue_bloc.dart';
 import '../../../features/reservations/presentation/bloc/ticket_bloc.dart';
+import '../../../features/reservations/presentation/screens/issue_screen.dart';
 import '../../../features/reservations/presentation/bloc/tickets_bloc.dart';
 import '../../../features/reservations/presentation/screens/ticket_screen.dart';
 import '../../../features/reservations/presentation/screens/tickets_screen.dart';
@@ -145,6 +147,14 @@ GoRouter buildRouter() {
                         child: TicketScreen(justBooked: state.uri.queryParameters['booked'] == '1'),
                       ),
                       routes: [
+                        GoRoute(
+                          path: 'issue',
+                          parentNavigatorKey: root,
+                          builder: (_, state) => BlocProvider(
+                            create: (_) => sl<IssueBloc>(param1: state.pathParameters['id']!),
+                            child: const IssueScreen(),
+                          ),
+                        ),
                         GoRoute(
                           path: 'pay',
                           parentNavigatorKey: root,

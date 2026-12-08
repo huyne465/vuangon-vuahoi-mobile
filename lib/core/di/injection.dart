@@ -32,6 +32,7 @@ import '../../features/pickup/data/repositories/pickup_repository_impl.dart';
 import '../../features/pickup/domain/repositories/pickup_repository.dart';
 import '../../features/pickup/domain/usecases/pickup_usecases.dart';
 import '../../features/pickup/presentation/bloc/pickup_bloc.dart';
+import '../../features/reservations/presentation/bloc/issue_bloc.dart';
 import '../../features/reservations/presentation/bloc/ticket_bloc.dart';
 import '../../features/reservations/presentation/bloc/tickets_bloc.dart';
 import '../../features/orders/data/datasources/orders_remote_datasource.dart';
@@ -125,6 +126,7 @@ void initDependencies({String baseUrl = apiBaseUrl}) {
   sl.registerLazySingleton(() => GetMyReservationsUsecase(sl()));
   sl.registerLazySingleton(() => GetReservationUsecase(sl()));
   sl.registerLazySingleton(() => CancelReservationUsecase(sl()));
+  sl.registerLazySingleton(() => ReportIssueUsecase(sl()));
   sl.registerLazySingleton(() => WatchReservationChangesUsecase(sl()));
   // sl<ReserveBloc>(param1: listingId)
   sl.registerFactoryParam<ReserveBloc, String, void>((id, _) => ReserveBloc(reserveBag: sl(), listingId: id));
@@ -139,11 +141,14 @@ void initDependencies({String baseUrl = apiBaseUrl}) {
   sl.registerFactoryParam<PaymentBloc, String, void>(
     (id, _) => PaymentBloc(checkout: sl(), getTicket: sl(), announceChanged: sl(), reservationId: id),
   );
-  sl.registerFactory(() => TicketsBloc(watchSignedIn: sl(), watchChanges: sl(), getMine: sl()));
+  sl.registerFactory(() => TicketsBloc(watchSignedIn: sl(), watchChanges: sl(), getMine: sl(), getMe: sl()));
   // sl<TicketBloc>(param1: id, param2: ticketAlreadyInHand)
   sl.registerFactoryParam<TicketBloc, String, Reservation?>(
     (id, initial) => TicketBloc(getOne: sl(), cancel: sl(), id: id, initial: initial),
   );
+
+  // sl<IssueBloc>(param1: reservationId)
+  sl.registerFactoryParam<IssueBloc, String, void>((id, _) => IssueBloc(report: sl(), id: id));
 
   // Store (seller side)
   sl.registerLazySingleton(() => StoreRemoteDataSource(sl()));

@@ -13,6 +13,10 @@ Map<String, dynamic> ticketJson({
   String status = 'reserved',
   Duration startsIn = const Duration(hours: 3),
   Duration? holdEndsIn,
+  Duration pickedUpAgo = Duration.zero,
+  String? cancelledBy,
+  String? cancelReason,
+  Map<String, dynamic>? issue,
 }) {
   final bag = bagJson(id: bagId);
   final start = DateTime.now().toUtc().add(startsIn);
@@ -29,8 +33,11 @@ Map<String, dynamic> ticketJson({
     'createdAt': DateTime.now().toUtc().toIso8601String(),
     'holdExpiresAt': holdEndsIn == null ? null : DateTime.now().toUtc().add(holdEndsIn).toIso8601String(),
     'cancelledAt': status == 'cancelled' ? DateTime.now().toUtc().toIso8601String() : null,
-    'pickedUpAt': status == 'picked_up' ? DateTime.now().toUtc().toIso8601String() : null,
+    'pickedUpAt': status == 'picked_up' ? DateTime.now().toUtc().subtract(pickedUpAgo).toIso8601String() : null,
     'pickedUpQuantity': status == 'picked_up' ? quantity : null,
+    'cancelledBy': cancelledBy,
+    'cancelReason': cancelReason,
+    'issue': issue,
     'bag': {'id': bag['id'], 'name': bag['name'], 'image': bag['image']},
     'store': bag['store'],
   };
@@ -41,7 +48,8 @@ Map<String, dynamic> ticketJson({
 const fakeReturnUrl = 'https://api.test/payments/vnpay/return';
 
 /// `POST /reservations` books (code 7K3M9QXP) or answers 409 [error];
-/// `GET /me/reservations[/:id]`; `POST /me/reservations/:id/cancel` cancels or answers 409 [cancelError].
+/// `GET /me/reservations[/:id]`; `POST /me/reservations/:id/cancel` cancels or answers 409 [cancelError];
+/// `POST /me/reservations/:id/issue` records a pending report or answers [issueError].
 /// With [payments] (PAYMENTS_MODE=sandbox): `GET /config` says so, bookings are `pending_payment` holds, and
 /// `POST /payments/:id/checkout` returns a VNPay-like URL (or 409 [checkoutError]); when [paid], VNPay's IPN is
 /// taken to arrive right away, so the ticket reads `reserved` from then on.
@@ -49,6 +57,7 @@ const fakeReturnUrl = 'https://api.test/payments/vnpay/return';
 Object? Function(RequestOptions options) fakeReservationsApi({
   String? error,
   String? cancelError,
+  String? issueError,
   List<Map<String, dynamic>>? tickets,
   bool payments = false,
   bool paid = true,
@@ -89,6 +98,14 @@ Object? Function(RequestOptions options) fakeReservationsApi({
       if (path.length == 2) return {'items': saved};
       final i = saved.indexWhere((t) => t['id'] == path[2]);
       if (i < 0) return const FakeReply(404, {'code': 'RESERVATION_NOT_FOUND', 'message': 'no such ticket'});
+      if (path.length == 4 && options.method == 'POST' && path[3] == 'issue') {
+        if (issueError != null) return FakeReply(issueError == 'PAYLOAD_TOO_LARGE' ? 413 : 409, {'code': issueError, 'message': issueError});
+        saved[i] = {
+          ...saved[i],
+          'issue': {'status': 'pending', 'note': null},
+        };
+        return const FakeReply(201, {'id': 'issue-1', 'status': 'pending', 'description': 'x', 'createdAt': '2026-12-08T00:00:00.000Z'});
+      }
       if (path.length == 4 && options.method == 'POST') {
         if (cancelError != null) return FakeReply(409, {'code': cancelError, 'message': cancelError});
         saved[i] = {

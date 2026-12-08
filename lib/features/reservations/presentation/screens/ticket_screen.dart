@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../../core/constants/routes/app_routes.dart';
+import '../../../../core/config/app_config.dart';
 import '../../../../core/constants/themes/app_theme.dart';
+import '../../../../core/di/injection.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/info_row.dart';
 import '../../../../core/widgets/loading_skeleton.dart';
@@ -95,18 +97,23 @@ class _TicketBody extends StatelessWidget {
   /// False for the loading skeleton: no countdown timer.
   final bool live;
 
-  Future<void> _confirmCancel(BuildContext context) async {
+  Future<void> _reportIssue(BuildContext context) async {
+    final sent = await context.push<bool>(AppRoutes.issue(ticket.id));
+    if (sent == true && context.mounted) context.read<TicketBloc>().add(const TicketRequested());
+  }
+
+  Future<void> _confirmCancel(BuildContext context, String action) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: const Text('Hủy giữ túi?'),
+        title: Text('$action?'),
         content: Text('Quán sẽ mở bán lại ${ticket.quantity} túi này cho người khác.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('Không')),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
             onPressed: () => Navigator.pop(dialog, true),
-            child: const Text('Hủy giữ túi'),
+            child: Text(action),
           ),
         ],
       ),
@@ -122,6 +129,9 @@ class _TicketBody extends StatelessWidget {
     final error = Theme.of(context).colorScheme.error;
     // Only a held ticket still has something to pay at the counter (not cancelled, missed, expired or done).
     final showReceipt = r.isReserved;
+    // With online payments a held (reserved) ticket is a paid one: it cannot be cancelled, only an unpaid hold can.
+    final paid = r.isReserved && sl<AppConfig>().paymentsOn.value;
+    final cancelLabel = r.isPendingPayment ? 'Bỏ giữ chỗ' : 'Hủy giữ túi';
     // A short page: build all of it (a lazy list would skip what is below the fold).
     return SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 32.h),
@@ -206,19 +216,37 @@ class _TicketBody extends StatelessWidget {
         RouteCard(ticket: r, directions: r.isReserved || r.isPendingPayment), // only before pickup
         SizedBox(height: 12.h),
         if (showReceipt)
-          TicketReceipt(ticket: r)
+          TicketReceipt(ticket: r, paid: paid)
         else
           InfoRow(icon: Icons.shopping_bag_outlined, title: r.isPickedUp ? '${r.pickedUpQuantity ?? r.quantity} túi đã nhận' : '${r.quantity} túi'),
-        if (r.canCancel(now)) ...[
+        if (r.issue case final issue?) ...[
+          SizedBox(height: 12.h),
+          InfoRow(icon: Icons.report_gmailerrorred_outlined, title: issueLine(issue)),
+        ],
+        if (live && r.canReportIssue(now)) ...[
+          SizedBox(height: 16.h),
+          OutlinedButton.icon(
+            onPressed: () => _reportIssue(context),
+            style: OutlinedButton.styleFrom(minimumSize: Size.fromHeight(buttonHeight())),
+            icon: const Icon(Icons.report_gmailerrorred_outlined),
+            label: const Text('Báo lỗi túi'),
+          ),
+          SizedBox(height: 4.h),
+          Center(
+            child: Text('Báo lỗi trong vòng 2 giờ sau khi nhận túi',
+                textAlign: TextAlign.center, style: text.bodySmall?.copyWith(color: AppColors.muted)),
+          ),
+        ],
+        if (!paid && r.canCancel(now)) ...[
           SizedBox(height: 8.h),
           Center(
             child: TextButton.icon(
-              onPressed: cancelling ? null : () => _confirmCancel(context),
+              onPressed: cancelling ? null : () => _confirmCancel(context, cancelLabel),
               style: TextButton.styleFrom(foregroundColor: error),
               icon: cancelling
                   ? SizedBox.square(dimension: 18.r, child: CircularProgressIndicator(strokeWidth: 2, color: error))
                   : const Icon(Icons.close),
-              label: const Text('Hủy giữ túi'),
+              label: Text(cancelLabel),
             ),
           ),
           Center(

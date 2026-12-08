@@ -21,6 +21,9 @@ class ReservationModel extends Reservation {
     super.holdExpiresAt,
     super.pickedUpAt,
     super.pickedUpQuantity,
+    super.cancelledBy,
+    super.cancelReason,
+    super.issue,
   });
 
   factory ReservationModel.fromJson(Map<String, dynamic> j) {
@@ -34,6 +37,12 @@ class ReservationModel extends Reservation {
       holdExpiresAt: switch (j['holdExpiresAt']) { final String t => DateTime.parse(t), _ => null },
       pickedUpAt: switch (j['pickedUpAt']) { final String t => DateTime.parse(t), _ => null },
       pickedUpQuantity: j['pickedUpQuantity'] as int?,
+      cancelledBy: j['cancelledBy'] as String?,
+      cancelReason: j['cancelReason'] as String?,
+      issue: switch (j['issue']) {
+        final Map<String, dynamic> i => ReservationIssue(status: i['status'] as String, note: i['note'] as String?),
+        _ => null,
+      },
       quantity: j['quantity'] as int,
       unitPrice: j['unitPrice'] as int,
       totalPrice: j['totalPrice'] as int,

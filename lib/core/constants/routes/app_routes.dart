@@ -33,6 +33,9 @@ abstract final class AppRoutes {
   /// [booked]: opened right after booking, so the ticket gets stamped.
   static String ticket(String id, {bool booked = false}) => '$tickets/$id${booked ? '?booked=1' : ''}';
 
+  /// Report a problem with the picked-up bags; pops with `true` once sent.
+  static String issue(String id) => '${ticket(id)}/issue';
+
   /// VNPay for a ticket held for payment; pops with the ticket as last seen.
   static String pay(String id) => '${ticket(id)}/pay';
 }

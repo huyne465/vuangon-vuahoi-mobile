@@ -26,9 +26,19 @@ class StoreMembership extends Equatable {
   List<Object?> get props => [id, slug, name, role];
 }
 
+/// Bags this buyer picked up and what they saved, in whole VND, from `GET /me`.
+class Rescued extends Equatable {
+  const Rescued({this.bags = 0, this.saved = 0});
+  final int bags;
+  final int saved;
+
+  @override
+  List<Object?> get props => [bags, saved];
+}
+
 /// The signed-in account, from `GET /me`.
 class Me extends Equatable {
-  const Me({required this.id, required this.email, required this.isAdmin, required this.profile, this.stores = const []});
+  const Me({required this.id, required this.email, required this.isAdmin, required this.profile, this.stores = const [], this.rescued = const Rescued()});
   final String id;
   final String? email;
   final bool isAdmin;
@@ -38,9 +48,10 @@ class Me extends Equatable {
 
   /// Stores the account is a member of, by name; empty for a buyer.
   final List<StoreMembership> stores;
+  final Rescued rescued;
 
-  Me withProfile(Profile profile) => Me(id: id, email: email, isAdmin: isAdmin, profile: profile, stores: stores);
+  Me withProfile(Profile profile) => Me(id: id, email: email, isAdmin: isAdmin, profile: profile, stores: stores, rescued: rescued);
 
   @override
-  List<Object?> get props => [id, email, isAdmin, profile, stores];
+  List<Object?> get props => [id, email, isAdmin, profile, stores, rescued];
 }

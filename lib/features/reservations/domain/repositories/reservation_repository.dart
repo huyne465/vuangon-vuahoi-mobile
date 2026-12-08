@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 
 import '../../../../core/error/failures.dart';
+import '../../../../core/media/photo_picker.dart';
 import '../entities/reservation.dart';
 
 abstract class ReservationRepository {
@@ -25,4 +26,7 @@ abstract class ReservationRepository {
 
   /// Until pickup starts; cancelling twice returns the same cancelled ticket.
   Future<Either<Failure, Reservation>> cancel(String id);
+
+  /// Reports a problem with picked-up bags (within 2 hours of pickup, once per ticket).
+  Future<Either<Failure, ReservationIssue>> reportIssue(String id, PickedPhoto photo, String description);
 }
