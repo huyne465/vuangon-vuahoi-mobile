@@ -21,7 +21,10 @@ class StatusMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final content = Padding(
+    // Full width: a Scaffold body gives loose constraints, so without this the
+    // column hugs its widest line and sits against the left edge.
+    final content = Container(
+      width: double.infinity,
       padding: EdgeInsets.fromLTRB(16.w, 72.h, 16.w, 0),
       child: Column(children: [
         Icon(icon, size: 40.r, color: AppColors.muted),
