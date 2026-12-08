@@ -16,13 +16,18 @@ import '../../../pickup/presentation/pickup_labels.dart';
 import '../../../pickup/presentation/widgets/pickup_sheet.dart';
 import '../../domain/entities/store_orders.dart';
 import '../bloc/orders_bloc.dart';
+import 'cancel_order_dialog.dart';
 import '../orders_labels.dart';
 
 /// Today's summary and ticket list of one store. Tapping a waiting ticket opens the scanner's result sheet for it.
+/// Owners can also cancel a waiting ticket.
 /// Key it by store id: it owns the pickup bloc of that store.
 class OrdersSection extends StatefulWidget {
-  const OrdersSection({super.key, required this.storeId});
+  const OrdersSection({super.key, required this.storeId, this.isOwner = false});
   final String storeId;
+
+  /// Only the owner may cancel a ticket.
+  final bool isOwner;
 
   @override
   State<OrdersSection> createState() => _OrdersSectionState();
@@ -55,6 +60,22 @@ class _OrdersSectionState extends State<OrdersSection> {
     if (handedOver) orders.add(OrdersRequested(widget.storeId));
   }
 
+  Future<void> _cancel(StoreOrder order) async {
+    final bloc = context.read<OrdersBloc>();
+    final done = await showDialog<bool>(
+      context: context,
+      builder: (_) => BlocProvider.value(
+        value: bloc,
+        child: CancelOrderDialog(order: order),
+      ),
+    );
+    if (done == true && mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('Đã hủy đơn')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<PickupBloc, PickupBlocState>(
@@ -84,6 +105,7 @@ class _OrdersSectionState extends State<OrdersSection> {
               stale: state.status == Status.failure,
               onFilter: (f) => setState(() => _filter = f),
               onOpen: (o) => _pickup.add(PickupCodeSubmitted(o.code)),
+              onCancel: widget.isOwner ? _cancel : null,
             );
           }
           if (state.status == Status.failure) {
@@ -131,12 +153,14 @@ class _Body extends StatelessWidget {
     required this.stale,
     required this.onFilter,
     required this.onOpen,
+    this.onCancel,
   });
   final StoreOrders orders;
   final OrderFilter filter;
   final bool stale;
   final ValueChanged<OrderFilter> onFilter;
   final ValueChanged<StoreOrder> onOpen;
+  final ValueChanged<StoreOrder>? onCancel;
 
   @override
   Widget build(BuildContext context) {
@@ -182,6 +206,9 @@ class _Body extends StatelessWidget {
             _OrderRow(
               order: o,
               onTap: o.status == OrderStatus.reserved ? () => onOpen(o) : null,
+              onCancel: o.status == OrderStatus.reserved && onCancel != null
+                  ? () => onCancel!(o)
+                  : null,
             ),
       ],
     );
@@ -244,9 +271,10 @@ class _Summary extends StatelessWidget {
 }
 
 class _OrderRow extends StatelessWidget {
-  const _OrderRow({required this.order, this.onTap});
+  const _OrderRow({required this.order, this.onTap, this.onCancel});
   final StoreOrder order;
   final VoidCallback? onTap;
+  final VoidCallback? onCancel;
 
   @override
   Widget build(BuildContext context) {
@@ -291,7 +319,9 @@ class _OrderRow extends StatelessWidget {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        orderStatusLabel(o.status),
+                        o.status == OrderStatus.cancelled
+                            ? cancelledLabel(o)
+                            : orderStatusLabel(o.status),
                         style: text.labelLarge?.copyWith(
                           color: color,
                           fontWeight: FontWeight.w700,
@@ -300,6 +330,18 @@ class _OrderRow extends StatelessWidget {
                       Text(formatVnd(o.amount), style: text.titleSmall),
                     ],
                   ),
+                  if (onCancel != null)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: onCancel,
+                        style: TextButton.styleFrom(
+                          foregroundColor: Theme.of(context).colorScheme.error,
+                          minimumSize: const Size(48, 48),
+                        ),
+                        child: const Text('Hủy đơn'),
+                      ),
+                    ),
                 ],
               ),
             ),

@@ -9,6 +9,7 @@ import '../../../features/auth/presentation/bloc/profile_bloc.dart';
 import '../../../features/auth/presentation/screens/account_screen.dart';
 import '../../../features/auth/presentation/screens/delete_account_screen.dart';
 import '../../../features/auth/presentation/screens/edit_profile_screen.dart';
+import '../../../features/auth/presentation/screens/settings_screen.dart';
 import '../../../features/catalog/domain/entities/bag.dart';
 import '../../../features/catalog/presentation/bloc/bag_detail_bloc.dart';
 import '../../../features/catalog/presentation/bloc/bag_detail_event.dart';
@@ -108,12 +109,19 @@ GoRouter buildRouter() {
                       builder: (_, _) => BlocProvider(create: (_) => sl<ProfileBloc>(), child: const EditProfileScreen()),
                     ),
                     GoRoute(
-                      path: 'delete',
+                      path: 'settings',
                       parentNavigatorKey: root,
-                      builder: (_, _) => BlocProvider(
-                        create: (_) => sl<DeleteAccountBloc>(),
-                        child: const DeleteAccountScreen(),
-                      ),
+                      builder: (_, _) => const SettingsScreen(),
+                      routes: [
+                        GoRoute(
+                          path: 'delete',
+                          parentNavigatorKey: root,
+                          builder: (_, _) => BlocProvider(
+                            create: (_) => sl<DeleteAccountBloc>(),
+                            child: const DeleteAccountScreen(),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 )

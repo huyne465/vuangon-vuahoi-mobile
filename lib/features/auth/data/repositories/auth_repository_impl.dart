@@ -22,6 +22,12 @@ class AuthRepositoryImpl with BaseRepository implements AuthRepository {
       });
 
   @override
+  Future<Either<Failure, Unit>> sendReauthCode(String email) => guard(() async {
+        await auth.sendReauthCode(email);
+        return unit;
+      });
+
+  @override
   Future<Either<Failure, Unit>> verifyCode(String email, String code) => guard(() async {
         await auth.verifyCode(email, code);
         return unit;

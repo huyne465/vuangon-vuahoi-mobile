@@ -64,23 +64,16 @@ class _SignOutButton extends StatelessWidget {
       );
 }
 
-/// Muted on purpose: it is there for the store rules and for people who look for it, not as a call to action.
-class _DeleteAccountEntry extends StatelessWidget {
-  const _DeleteAccountEntry();
+class _SettingsEntry extends StatelessWidget {
+  const _SettingsEntry();
 
   @override
-  Widget build(BuildContext context) => Center(
-        child: TextButton(
-          onPressed: () => context.push(AppRoutes.deleteAccount),
-          style: TextButton.styleFrom(
-            foregroundColor: AppColors.muted,
-            minimumSize: Size(48, buttonHeight(48)),
-          ),
-          child: Text(
-            'Xóa tài khoản',
-            style: TextStyle(decoration: TextDecoration.underline, decorationColor: Theme.of(context).colorScheme.error),
-          ),
-        ),
+  Widget build(BuildContext context) => ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: const Icon(Icons.settings_outlined),
+        title: const Text('Cài đặt'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push(AppRoutes.settings),
       );
 }
 
@@ -121,7 +114,7 @@ class _FirstProfile extends StatelessWidget {
       SizedBox(height: 24.h),
       const ProfileForm(),
       SizedBox(height: 24.h),
-      const _DeleteAccountEntry(),
+      const _SettingsEntry(),
       const _SignOutButton(),
       const AppLinks(),
     ]);
@@ -157,7 +150,7 @@ class _Account extends StatelessWidget {
         label: const Text('Sửa thông tin'),
       ),
       SizedBox(height: 24.h),
-      const _DeleteAccountEntry(),
+      const _SettingsEntry(),
       SizedBox(height: 8.h),
       const _SignOutButton(),
       const AppLinks(),

@@ -24,6 +24,14 @@ class SendCodeUsecase extends UseCase<Unit, String> {
   Future<Either<Failure, Unit>> call(String email) => repository.sendCode(_normalizeEmail(email));
 }
 
+class SendReauthCodeUsecase extends UseCase<Unit, String> {
+  SendReauthCodeUsecase(this.repository);
+  final AuthRepository repository;
+
+  @override
+  Future<Either<Failure, Unit>> call(String email) => repository.sendReauthCode(_normalizeEmail(email));
+}
+
 class VerifyCodeUsecase extends UseCase<Unit, ({String email, String code})> {
   VerifyCodeUsecase(this.repository);
   final AuthRepository repository;

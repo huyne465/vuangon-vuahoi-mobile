@@ -13,4 +13,15 @@ class OrdersRepositoryImpl with BaseRepository implements OrdersRepository {
   @override
   Future<Either<Failure, StoreOrders>> today(String storeId) =>
       guard(() => remote.today(storeId));
+
+  @override
+  Future<Either<Failure, Unit>> cancel(
+    String storeId,
+    String id,
+    CancelReason reason,
+    String? note,
+  ) => guard(() async {
+    await remote.cancel(storeId, id, reason, note);
+    return unit;
+  });
 }

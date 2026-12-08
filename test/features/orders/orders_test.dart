@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -48,16 +49,21 @@ Future<FakeHttpAdapter> openStoreTab(
   WidgetTester tester,
   Object? Function() orders, {
   Future<void>? hold,
+  String role = 'staff',
+  Object? Function(RequestOptions options)? onOther,
 }) async {
   final adapter = await useFakeApi(
     fakeMeApi(
       profile: const {'fullName': 'Nguyễn Văn An', 'phone': '+84912345678'},
-      stores: [membershipJson(role: 'staff')],
+      stores: [membershipJson(role: role)],
       fallback: fakeStoreApi(
-        byId: {'store-1': storeJson(role: 'staff')},
+        byId: {'store-1': storeJson(role: role)},
         fallback: fakeOrdersApi(
           orders,
-          fallback: (o) => fakePickupApi()(o) ?? fakeCatalogApi([])(o),
+          fallback: (o) =>
+              onOther?.call(o) ??
+              fakePickupApi()(o) ??
+              fakeCatalogApi([])(o),
         ),
       ),
     ),
@@ -345,5 +351,116 @@ void main() {
     await tester.tap(find.widgetWithText(ChoiceChip, 'Khác'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+  });
+
+  group('store cancels an order', () {
+    bool isCancel(RequestOptions o) =>
+        o.method == 'POST' && o.path == '/store/store-1/reservations/res-1/cancel';
+
+    Object? cancelled(RequestOptions o) => isCancel(o)
+        ? {
+            'id': 'res-1',
+            'code': '7K3M9QXP',
+            'status': 'cancelled',
+            'cancelledAt': '2026-12-08T03:00:00.000Z',
+            'cancelledBy': 'store',
+            'cancelReason': 'closed',
+          }
+        : null;
+
+    Future<void> openDialog(WidgetTester tester) async {
+      await tester.ensureVisible(find.text('Hủy đơn').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hủy đơn').first);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('staff never see Hủy đơn', (tester) async {
+      phone(tester);
+      await openStoreTab(tester, () => ordersJson([orderJson()]));
+      expect(find.text('Trần Thị Lan'), findsOneWidget);
+      expect(find.text('Hủy đơn'), findsNothing);
+    });
+
+    testWidgets('owner: only waiting orders have it; the dialog warns, sends reason and note, reloads and shows the reason', (tester) async {
+      phone(tester);
+      var done = false;
+      final adapter = await openStoreTab(
+        tester,
+        () => ordersJson([
+          done
+              ? {...orderJson(status: 'cancelled'), 'cancelledBy': 'store', 'cancelReason': 'closed'}
+              : orderJson(),
+          orderJson(id: 'res-3', status: 'picked_up', pickedUpQuantity: 2, buyer: 'Lê Hoa'),
+        ]),
+        role: 'owner',
+        onOther: (o) {
+          if (isCancel(o)) done = true;
+          return cancelled(o);
+        },
+      );
+      expect(find.text('Hủy đơn'), findsOneWidget); // the waiting one only
+      final first = loads(adapter);
+
+      await openDialog(tester);
+      expect(find.text('Hết túi'), findsOneWidget);
+      expect(find.text('Quán đóng cửa'), findsOneWidget);
+      expect(find.text('Lý do khác'), findsOneWidget);
+      expect(find.text('Khách sẽ được hoàn tiền nếu đã thanh toán và nhận email thông báo.'), findsOneWidget);
+
+      await tester.tap(find.text('Quán đóng cửa'));
+      await tester.enterText(find.byType(TextField), '  Mất điện  ');
+      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.widgetWithText(FilledButton, 'Hủy đơn')));
+      await tester.pumpAndSettle();
+
+      final post = adapter.requests.singleWhere(isCancel);
+      expect(post.data, {'reason': 'closed', 'note': 'Mất điện'});
+      expect(loads(adapter), first + 1);
+      expect(find.text('Đã hủy đơn'), findsOneWidget); // snackbar
+      expect(find.byType(AlertDialog), findsNothing);
+
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Khác'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Khác'));
+      await tester.pumpAndSettle();
+      expect(find.text('Quán đã hủy · Quán đóng cửa'), findsOneWidget);
+    });
+
+    testWidgets('no note: the body has only the reason', (tester) async {
+      phone(tester);
+      final adapter = await openStoreTab(tester, () => ordersJson([orderJson()]), role: 'owner', onOther: cancelled);
+      await openDialog(tester);
+      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.widgetWithText(FilledButton, 'Hủy đơn')));
+      await tester.pumpAndSettle();
+      expect(adapter.requests.singleWhere(isCancel).data, {'reason': 'sold_out'});
+    });
+
+    for (final (status, code, message) in [
+      (403, 'FORBIDDEN', 'Chỉ chủ quán được hủy đơn'),
+      (409, 'CANCEL_NOT_ALLOWED', 'Đơn này không còn hủy được'),
+    ]) {
+      testWidgets('$status shows "$message" and keeps the dialog', (tester) async {
+        phone(tester);
+        await openStoreTab(
+          tester,
+          () => ordersJson([orderJson()]),
+          role: 'owner',
+          onOther: (o) => isCancel(o) ? FakeReply(status, {'code': code, 'message': 'x'}) : null,
+        );
+        await openDialog(tester);
+        await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.widgetWithText(FilledButton, 'Hủy đơn')));
+        await tester.pumpAndSettle();
+        expect(find.text(message), findsOneWidget);
+        expect(find.byType(AlertDialog), findsOneWidget);
+      });
+    }
+
+    testWidgets('the dialog fits a small phone with large text', (tester) async {
+      phone(tester, size: const Size(640, 1136), dpr: 2.0, textScale: 2.0);
+      await openStoreTab(tester, () => ordersJson([orderJson()]), role: 'owner', onOther: cancelled);
+      await openDialog(tester);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

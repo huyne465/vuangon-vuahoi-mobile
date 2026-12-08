@@ -37,6 +37,7 @@ import '../../features/reservations/presentation/bloc/tickets_bloc.dart';
 import '../../features/orders/data/datasources/orders_remote_datasource.dart';
 import '../../features/orders/data/repositories/orders_repository_impl.dart';
 import '../../features/orders/domain/repositories/orders_repository.dart';
+import '../../features/orders/domain/usecases/cancel_order_usecase.dart';
 import '../../features/orders/domain/usecases/get_store_orders_usecase.dart';
 import '../../features/orders/presentation/bloc/orders_bloc.dart';
 import '../../features/store/data/datasources/store_remote_datasource.dart';
@@ -89,6 +90,7 @@ void initDependencies({String baseUrl = apiBaseUrl}) {
   sl.registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(auth: sl(), me: sl()));
   sl.registerLazySingleton(() => WatchSignedInUsecase(sl()));
   sl.registerLazySingleton(() => SendCodeUsecase(sl()));
+  sl.registerLazySingleton(() => SendReauthCodeUsecase(sl()));
   sl.registerLazySingleton(() => VerifyCodeUsecase(sl()));
   sl.registerLazySingleton(() => SignInWithPasswordUsecase(sl()));
   sl.registerLazySingleton(() => SignOutUsecase(sl()));
@@ -98,7 +100,7 @@ void initDependencies({String baseUrl = apiBaseUrl}) {
   sl.registerFactory(() => AuthBloc(watchSignedIn: sl(), getMe: sl(), signOut: sl()));
   sl.registerFactory(() => SignInBloc(sendCode: sl(), verifyCode: sl(), signInWithPassword: sl()));
   sl.registerFactory(() => ProfileBloc(saveProfile: sl()));
-  sl.registerFactory(() => DeleteAccountBloc(deleteAccount: sl()));
+  sl.registerFactory(() => DeleteAccountBloc(sendCode: sl(), verifyCode: sl(), deleteAccount: sl()));
 
   // Device location and links stay behind ports so tests can fake them
   sl.registerLazySingleton<DeviceLocation>(() => GeolocatorDeviceLocation());
@@ -151,7 +153,8 @@ void initDependencies({String baseUrl = apiBaseUrl}) {
   sl.registerLazySingleton(() => OrdersRemoteDataSource(sl()));
   sl.registerLazySingleton<OrdersRepository>(() => OrdersRepositoryImpl(remote: sl()));
   sl.registerLazySingleton(() => GetStoreOrdersUsecase(sl()));
-  sl.registerFactory(() => OrdersBloc(getOrders: sl()));
+  sl.registerLazySingleton(() => CancelOrderUsecase(sl()));
+  sl.registerFactory(() => OrdersBloc(getOrders: sl(), cancelOrder: sl()));
   sl.registerLazySingleton(() => PickupRemoteDataSource(sl()));
   sl.registerLazySingleton<PickupRepository>(() => PickupRepositoryImpl(remote: sl()));
   sl.registerLazySingleton(() => VerifyPickupUsecase(sl()));

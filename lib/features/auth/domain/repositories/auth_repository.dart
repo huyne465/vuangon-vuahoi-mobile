@@ -9,6 +9,8 @@ abstract class AuthRepository {
 
   /// Emails a sign-in code; the account is created on first sign-in.
   Future<Either<Failure, Unit>> sendCode(String email);
+  /// Emails a code to the signed-in user's own account, to confirm a sensitive action.
+  Future<Either<Failure, Unit>> sendReauthCode(String email);
   Future<Either<Failure, Unit>> verifyCode(String email, String code);
 
   /// For store staff and the App Store reviewer, who cannot receive codes.

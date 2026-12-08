@@ -2,6 +2,17 @@ import 'package:equatable/equatable.dart';
 
 enum OrderStatus { reserved, pickedUp, noShow, cancelled }
 
+/// Why the store cancels a ticket; [wire] is what the API expects.
+enum CancelReason {
+  soldOut('sold_out', 'Hết túi'),
+  closed('closed', 'Quán đóng cửa'),
+  other('other', 'Lý do khác');
+
+  const CancelReason(this.wire, this.label);
+  final String wire;
+  final String label;
+}
+
 /// One ticket in the store's day list. Holds the buyer's name: keep it out of logs.
 class StoreOrder extends Equatable {
   const StoreOrder({
@@ -15,6 +26,8 @@ class StoreOrder extends Equatable {
     required this.buyerName,
     required this.pickupStart,
     required this.pickupEnd,
+    this.cancelledBy,
+    this.cancelReason,
   });
   final String id;
   final String code;
@@ -26,6 +39,10 @@ class StoreOrder extends Equatable {
   final String? buyerName;
   final DateTime pickupStart;
   final DateTime pickupEnd;
+
+  /// For a cancelled ticket: `store` or `buyer`, and the store's reason (`sold_out`, `closed`, `other`).
+  final String? cancelledBy;
+  final String? cancelReason;
 
   /// Bags that changed hands for a picked-up ticket, else what was reserved.
   int get bags => status == OrderStatus.pickedUp
@@ -45,6 +62,8 @@ class StoreOrder extends Equatable {
     buyerName,
     pickupStart,
     pickupEnd,
+    cancelledBy,
+    cancelReason,
   ];
 }
 

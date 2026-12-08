@@ -11,6 +11,13 @@ String signInError(Failure failure) => switch (failure) {
       _ => failureHint(failure),
     };
 
+/// What to say when a step of deleting the account fails.
+String deleteError(Failure failure) => switch (failure) {
+      ServerFailure(code: 'REAUTH_REQUIRED') => 'Cần xác nhận lại bằng mã mới. Bấm "Gửi mã xác nhận" để tiếp tục.',
+      ServerFailure(code: 'user_not_found' || 'otp_disabled') => 'Không gửi được mã tới email này.',
+      _ => signInError(failure),
+    };
+
 // Form checks, run before anything is sent. The API checks name and phone again.
 
 String? emailError(String? value) {

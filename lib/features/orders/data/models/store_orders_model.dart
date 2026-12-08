@@ -35,6 +35,8 @@ StoreOrders storeOrdersFromJson(Map<String, dynamic> j) {
               (i['buyer'] as Map<String, dynamic>)['fullName'] as String?,
           pickupStart: DateTime.parse(i['pickupStart'] as String),
           pickupEnd: DateTime.parse(i['pickupEnd'] as String),
+          cancelledBy: i['cancelledBy'] as String?,
+          cancelReason: i['cancelReason'] as String?,
         ),
     ],
   );

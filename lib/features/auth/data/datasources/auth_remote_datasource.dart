@@ -13,6 +13,8 @@ abstract class AuthRemoteDataSource {
   Stream<bool> get changes;
 
   Future<void> sendCode(String email);
+  /// Emails a code to an existing account (never creates one): re-authentication for sensitive actions.
+  Future<void> sendReauthCode(String email);
   Future<void> verifyCode(String email, String code);
   Future<void> signInWithPassword(String email, String password);
   Future<void> signOut();
@@ -33,6 +35,9 @@ class SupabaseAuthDataSource implements AuthRemoteDataSource {
 
   @override
   Future<void> sendCode(String email) => _call(() => auth.signInWithOtp(email: email, shouldCreateUser: true));
+
+  @override
+  Future<void> sendReauthCode(String email) => _call(() => auth.signInWithOtp(email: email, shouldCreateUser: false));
 
   @override
   Future<void> verifyCode(String email, String code) =>

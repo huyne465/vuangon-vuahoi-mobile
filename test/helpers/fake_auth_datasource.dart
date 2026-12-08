@@ -38,6 +38,17 @@ class FakeAuthDataSource implements AuthRemoteDataSource {
     codeSentTo = email;
   }
 
+  /// Where the last re-authentication code went (a signed-in user confirming a sensitive action).
+  String? reauthCodeSentTo;
+  var reauthCodesSent = 0;
+
+  @override
+  Future<void> sendReauthCode(String email) async {
+    _online();
+    reauthCodeSentTo = email;
+    reauthCodesSent++;
+  }
+
   @override
   Future<void> verifyCode(String email, String code) async {
     _online();

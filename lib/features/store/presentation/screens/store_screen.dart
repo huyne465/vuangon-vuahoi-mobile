@@ -121,7 +121,7 @@ class _StoreScreenState extends State<StoreScreen> {
                 ),
               ],
               SizedBox(height: 24.h),
-              OrdersSection(key: ValueKey(store.id), storeId: store.id),
+              OrdersSection(key: ValueKey(store.id), storeId: store.id, isOwner: store.role == StoreRole.owner),
             ]);
           }
           if (state.status == Status.failure) {
