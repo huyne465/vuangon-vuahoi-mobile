@@ -241,7 +241,7 @@ void main() {
       expect(find.text('19:00 – 21:00'), findsOneWidget);
       expect(find.text('Nhận đặt đến 18:45'), findsOneWidget);
       expect(find.text('42 Lê Thánh Tôn, Phường Sài Gòn, Quận 1'), findsOneWidget);
-      expect(find.byType(NavigationBar), findsNothing); // detail sits above the tabs
+      expect(navBar, findsNothing); // detail sits above the tabs
     });
 
     testWidgets('fits a small phone with large text', (tester) async {
@@ -278,7 +278,7 @@ void main() {
       expect(find.text('Túi này không còn mở bán'), findsOneWidget);
       await tester.tap(find.text('Xem túi khác'));
       await tester.pumpAndSettle();
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(navBar, findsOneWidget);
     });
 
     testWidgets('keeps showing the bag when the refresh fails', (tester) async {

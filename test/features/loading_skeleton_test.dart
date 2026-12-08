@@ -28,7 +28,7 @@ Object? Function(RequestOptions) api() =>
 Future<void> step(WidgetTester tester) => tester.pump(const Duration(milliseconds: 100));
 
 Future<void> goTo(WidgetTester tester, String tab) async {
-  await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(tab)));
+  await tester.tap(find.descendant(of: navBar, matching: find.text(tab)));
   await step(tester);
 }
 
@@ -100,7 +100,7 @@ void main() {
     await step(tester);
 
     expectSkeleton(findsOneWidget);
-    expect(find.byType(InkWell), findsNWidgets(3));
+    expect(find.descendant(of: find.byType(ListView), matching: find.byType(InkWell)), findsNWidgets(3));
     expect(find.bySemanticsLabel('Đang tải'), findsOneWidget);
     hold.complete();
     await tester.pumpAndSettle();

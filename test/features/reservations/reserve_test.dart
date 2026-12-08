@@ -125,6 +125,7 @@ void main() {
     await tester.pumpWidget(const VnvhApp());
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Còn 6 túi'), 200, scrollable: mainList); // below the Discover header
+    await scrollClearOfNavBar(tester, mainList, find.text('Còn 6 túi'));
     await tester.tap(find.text('Còn 6 túi')); // large text pushes the name below the fold
     await tester.pumpAndSettle();
     // The tall bar covers the cards on a screen this small, so press the card's handler directly.

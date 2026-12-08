@@ -73,7 +73,7 @@ class _StoreScreenState extends State<StoreScreen> {
       },
       child: Scaffold(
       appBar: AppBar(title: const Text('Quán của tôi')),
-      body: RefreshIndicator(onRefresh: _refresh, child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h), children: [
+      body: RefreshIndicator(onRefresh: _refresh, child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h + MediaQuery.paddingOf(context).bottom), children: [
         if (stores.length > 1)
           Padding(
             padding: EdgeInsets.only(bottom: 16.h),

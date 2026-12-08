@@ -95,7 +95,7 @@ void usePhoneScreen(WidgetTester tester) {
 Future<void> openTemplates(WidgetTester tester) async {
   await tester.pumpWidget(const VnvhApp());
   await tester.pumpAndSettle();
-  await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Quán của tôi')));
+  await tester.tap(find.descendant(of: navBar, matching: find.text('Quán của tôi')));
   await tester.pumpAndSettle();
   await tester.ensureVisible(find.text('Túi mẫu'));
   await tester.pump(); // let the scroll land before tapping

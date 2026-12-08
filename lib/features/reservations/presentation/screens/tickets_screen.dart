@@ -39,7 +39,7 @@ class TicketsScreen extends StatelessWidget {
                 ? LoadingSkeleton(
                     child: ListView(
                       physics: const NeverScrollableScrollPhysics(),
-                      padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
+                      padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h + MediaQuery.paddingOf(context).bottom),
                       children: [for (var i = 0; i < 3; i++) _TicketCard(placeholderTicket, now: DateTime.now())],
                     ),
                   )
@@ -78,7 +78,7 @@ class TicketsScreen extends StatelessWidget {
                 },
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
+                  padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h + MediaQuery.paddingOf(context).bottom),
                   children: [
                     if (state.rescued case final r?) DailyPassCard(held: r.bags, saved: r.saved),
                     if (upcoming.isNotEmpty) ...[

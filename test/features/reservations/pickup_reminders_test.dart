@@ -95,7 +95,7 @@ void main() {
       await openApp(tester);
       expect(fakeReminders.scheduled.keys, ['res-1']); // synced when the app opened
 
-      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Vé của tôi')));
+      await tester.tap(find.descendant(of: navBar, matching: find.text('Vé của tôi')));
       await tester.pumpAndSettle();
       await tester.tap(find.textContaining('1 túi'));
       await tester.pumpAndSettle();
@@ -133,7 +133,7 @@ void main() {
       await openApp(tester);
       expect(fakeReminders.scheduled, isNotEmpty);
 
-      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Tài khoản')));
+      await tester.tap(find.descendant(of: navBar, matching: find.text('Tài khoản')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Đăng xuất'));
       await tester.pumpAndSettle();

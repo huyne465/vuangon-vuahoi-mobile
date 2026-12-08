@@ -82,7 +82,7 @@ class _LoadFailed extends StatelessWidget {
   final String hint;
 
   @override
-  Widget build(BuildContext context) => ListView(padding: EdgeInsets.symmetric(horizontal: 16.w), children: [
+  Widget build(BuildContext context) => ListView(padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, MediaQuery.paddingOf(context).bottom), children: [
         StatusMessage(
           icon: Icons.cloud_off_outlined,
           title: 'Chưa tải được tài khoản',
@@ -104,7 +104,7 @@ class _FirstProfile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return ListView(padding: EdgeInsets.fromLTRB(16.w, 24.h, 16.w, 32.h), children: [
+    return ListView(padding: EdgeInsets.fromLTRB(16.w, 24.h, 16.w, 32.h + MediaQuery.paddingOf(context).bottom), children: [
       Text('Thông tin nhận túi', style: text.headlineSmall),
       SizedBox(height: 8.h),
       Text(
@@ -129,7 +129,7 @@ class _Account extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return ListView(padding: EdgeInsets.fromLTRB(16.w, 24.h, 16.w, 32.h), children: [
+    return ListView(padding: EdgeInsets.fromLTRB(16.w, 24.h, 16.w, 32.h + MediaQuery.paddingOf(context).bottom), children: [
       Text(profile.fullName, style: text.headlineSmall),
       if (me.email != null) ...[
         SizedBox(height: 4.h),

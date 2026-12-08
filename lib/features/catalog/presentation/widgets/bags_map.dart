@@ -53,7 +53,7 @@ class _BagsMapState extends State<BagsMap> {
           initialZoom: 12,
           initialCameraFit: points.isEmpty
               ? null
-              : CameraFit.coordinates(coordinates: points, padding: EdgeInsets.all(72.r), maxZoom: 15),
+              : CameraFit.coordinates(coordinates: points, padding: EdgeInsets.fromLTRB(72.r, 72.r, 72.r, 72.r + MediaQuery.paddingOf(context).bottom), maxZoom: 15),
           onTap: (_, _) => setState(() => _selected = null),
         ),
         children: [
@@ -111,7 +111,7 @@ class _BagsMapState extends State<BagsMap> {
         Positioned(
           left: 12.w,
           right: 12.w,
-          bottom: 12.h,
+          bottom: 12.h + MediaQuery.paddingOf(context).bottom, // above the floating nav bar
           child: _StoreCard(
             bags: selected,
             position: position,

@@ -1,25 +1,29 @@
+import 'package:floating_modern_navbar/floating_modern_navbar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../constants/routes/app_routes.dart';
+import '../constants/themes/app_theme.dart';
+import '../utils/platform.dart';
 
 class ShellTab {
-  const ShellTab(this.path, this.label, this.icon);
+  const ShellTab(this.path, this.label, this.icon, this.activeIcon);
   final String path;
   final String label;
   final IconData icon;
+  final IconData activeIcon;
 }
 
 const buyerTabs = [
-  ShellTab(AppRoutes.discover, 'Khám phá', Icons.explore_outlined),
-  ShellTab(AppRoutes.tickets, 'Vé của tôi', Icons.confirmation_number_outlined),
-  ShellTab(AppRoutes.account, 'Tài khoản', Icons.person_outline),
+  ShellTab(AppRoutes.discover, 'Khám phá', Icons.explore_outlined, Icons.explore),
+  ShellTab(AppRoutes.tickets, 'Vé của tôi', Icons.confirmation_number_outlined, Icons.confirmation_number),
+  ShellTab(AppRoutes.account, 'Tài khoản', Icons.person_outline, Icons.person),
 ];
 
 /// Shown only while the signed-in account belongs to a store (see [MainShell]).
-const storeTab = ShellTab(AppRoutes.store, 'Quán của tôi', Icons.storefront_outlined);
+const storeTab = ShellTab(AppRoutes.store, 'Quán của tôi', Icons.storefront_outlined, Icons.storefront);
 
 /// Bottom tab bar around the current branch; each tab keeps its own stack.
 ///
@@ -40,14 +44,24 @@ class MainShell extends StatelessWidget {
     if (current >= shown.length) {
       WidgetsBinding.instance.addPostFrameCallback((_) => shell.goBranch(0));
     }
+    final glass = navBarVariant == FloatingNavBarVariant.glassmorphism;
     return Scaffold(
+      extendBody: true, // the floating bar overlaps the body; tab lists add `paddingOf(context).bottom`
       body: shell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: current < shown.length ? current : 0,
-        onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == current),
-        destinations: [
-          for (final tab in shown) NavigationDestination(icon: Icon(tab.icon), label: tab.label),
+      bottomNavigationBar: FloatingModernNavBar(
+        variant: navBarVariant,
+        items: [
+          for (final tab in shown) FloatingNavBarItem(icon: tab.icon, activeIcon: tab.activeIcon, label: tab.label),
         ],
+        currentIndex: current < shown.length ? current : 0,
+        onTap: (i) => shell.goBranch(i, initialLocation: i == current),
+        selectedItemColor: AppColors.primaryStrong,
+        selectedLabelColor: AppColors.primaryStrong,
+        unselectedItemColor: AppColors.muted,
+        unselectedLabelColor: AppColors.muted,
+        // Glass keeps the package's frosted defaults; Modern is a white pill with a hairline border.
+        backgroundColor: glass ? null : Colors.white,
+        borderColor: glass ? null : AppColors.line,
       ),
     );
   }

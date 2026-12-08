@@ -20,7 +20,7 @@ Future<void> scrollTo(WidgetTester tester, Finder finder) async {
 Future<void> openAccountTab(WidgetTester tester) async {
   await tester.pumpWidget(const VnvhApp());
   await tester.pumpAndSettle();
-  await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Tài khoản')));
+  await tester.tap(find.descendant(of: navBar, matching: find.text('Tài khoản')));
   await tester.pumpAndSettle();
 }
 

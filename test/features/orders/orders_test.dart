@@ -15,7 +15,7 @@ import '../../helpers/store_fixtures.dart';
 import '../../helpers/test_di.dart';
 
 Finder navItem(String label) =>
-    find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
+    find.descendant(of: navBar, matching: find.text(label));
 
 final _mixed = ordersJson([
   orderJson(),

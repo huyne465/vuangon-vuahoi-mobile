@@ -329,6 +329,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.1"
+  floating_modern_navbar:
+    dependency: "direct main"
+    description:
+      name: floating_modern_navbar
+      sha256: e6809698fe99e898118e12d5be6c63c2666f018fbafff9ae7acaa924ca901526
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.4.0"
   flutter:
     dependency: "direct main"
     description: flutter

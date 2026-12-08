@@ -30,7 +30,7 @@ Future<void> scrollAndTap(WidgetTester tester, Finder finder) async {
 Future<void> openTickets(WidgetTester tester) async {
   await tester.pumpWidget(const VnvhApp());
   await tester.pumpAndSettle();
-  await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Vé của tôi')));
+  await tester.tap(find.descendant(of: navBar, matching: find.text('Vé của tôi')));
   await tester.pumpAndSettle();
 }
 
@@ -245,7 +245,7 @@ void main() {
     await openTickets(tester);
     expect(find.text('Chưa có vé nào'), findsOneWidget);
 
-    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Khám phá')));
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Khám phá')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Túi bánh mì cuối ngày'));
     await tester.pumpAndSettle();
@@ -253,7 +253,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Vé của tôi')));
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Vé của tôi')));
     await tester.pumpAndSettle();
 
     expect(find.text('Túi bánh mì cuối ngày'), findsOneWidget);

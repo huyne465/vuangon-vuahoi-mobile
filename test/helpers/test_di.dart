@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:floating_modern_navbar/floating_modern_navbar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,6 +22,20 @@ import 'fake_pickup_reminders.dart';
 import 'fake_http_adapter.dart';
 import 'fake_location.dart';
 import 'fake_photo_picker.dart';
+
+/// The floating bottom tab bar of the main shell.
+final navBar = find.byType(FloatingModernNavBar);
+
+/// After `scrollUntilVisible` the [target] may sit just inside the view, under the floating nav bar:
+/// scroll [list] until it ends above the bar, so a tap lands on the target and not on the bar.
+Future<void> scrollClearOfNavBar(WidgetTester tester, Finder list, Finder target) async {
+  await tester.pumpAndSettle(); // the drags of scrollUntilVisible still coast
+  final under = tester.getBottomLeft(target).dy - (tester.getTopLeft(navBar).dy - 8);
+  if (under <= 0) return;
+  final position = tester.state<ScrollableState>(list).position;
+  position.jumpTo((position.pixels + under).clamp(0, position.maxScrollExtent));
+  await tester.pump();
+}
 
 /// The screen's main vertical list, for `scrollUntilVisible` (a search field and the category tiles
 /// carry their own horizontal scrollables, so `find.byType(Scrollable).first` can pick the wrong one).

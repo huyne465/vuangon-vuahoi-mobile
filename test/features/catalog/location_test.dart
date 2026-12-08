@@ -197,7 +197,7 @@ void main() {
       fakeAuth.token = 'saved-session';
       await tester.pumpWidget(const VnvhApp());
       await tester.pumpAndSettle();
-      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Vé của tôi')));
+      await tester.tap(find.descendant(of: navBar, matching: find.text('Vé của tôi')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Túi bánh mì cuối ngày'));
       await tester.pumpAndSettle();

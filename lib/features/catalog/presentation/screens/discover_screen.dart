@@ -233,7 +233,8 @@ class _Results extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const physics = AlwaysScrollableScrollPhysics(); // pull to refresh works even when short
-    final padding = EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h);
+    // The floating nav bar overlaps the body (Scaffold.extendBody), so clear it.
+    final padding = EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h + MediaQuery.paddingOf(context).bottom);
     final bloc = context.read<DiscoverBloc>();
     final bags = state.bags;
 

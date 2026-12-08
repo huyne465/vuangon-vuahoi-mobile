@@ -150,7 +150,7 @@ void usePhoneScreen(WidgetTester tester) {
 Future<void> openSchedule(WidgetTester tester) async {
   await tester.pumpWidget(const VnvhApp());
   await tester.pumpAndSettle();
-  await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Quán của tôi')));
+  await tester.tap(find.descendant(of: navBar, matching: find.text('Quán của tôi')));
   await tester.pumpAndSettle();
   await tapText(tester, 'Lịch bán');
 }

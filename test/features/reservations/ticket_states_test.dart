@@ -43,7 +43,7 @@ Future<FakeHttpAdapter> _open(
   fakeAuth.token = 'saved-session';
   await tester.pumpWidget(const VnvhApp());
   await tester.pumpAndSettle();
-  await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Vé của tôi')));
+  await tester.tap(find.descendant(of: navBar, matching: find.text('Vé của tôi')));
   await tester.pumpAndSettle();
   await tester.tap(find.text(chip));
   await tester.pumpAndSettle();
@@ -210,10 +210,11 @@ void main() {
     fakeAuth.token = 'saved-session';
     await tester.pumpWidget(const VnvhApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Vé của tôi')));
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Vé của tôi')));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     await tester.scrollUntilVisible(find.text('Đã nhận'), 200, scrollable: find.byType(Scrollable).first);
+    await scrollClearOfNavBar(tester, find.byType(Scrollable).first, find.text('Đã nhận'));
     await tester.tap(find.text('Đã nhận'));
     await tester.pumpAndSettle();
     await scrollAndTap(tester, find.text('Báo lỗi túi'));

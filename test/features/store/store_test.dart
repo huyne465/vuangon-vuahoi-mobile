@@ -10,7 +10,7 @@ import '../../helpers/test_di.dart';
 
 const _profile = {'fullName': 'Nguyễn Văn An', 'phone': '+84912345678'};
 
-Finder navItem(String label) => find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
+Finder navItem(String label) => find.descendant(of: navBar, matching: find.text(label));
 
 Future<void> start(WidgetTester tester) async {
   await tester.pumpWidget(const VnvhApp());
@@ -41,7 +41,7 @@ void main() {
     fakeAuth.token = 'saved-session';
     await start(tester);
 
-    expect(find.descendant(of: find.byType(NavigationBar), matching: find.byType(NavigationDestination)), findsNWidgets(3));
+    expect(find.descendant(of: navBar, matching: find.byType(InkWell)), findsNWidgets(3));
     expect(navItem('Quán của tôi'), findsNothing);
   });
 
@@ -51,7 +51,7 @@ void main() {
     fakeAuth.token = 'saved-session';
     await start(tester);
 
-    expect(find.descendant(of: find.byType(NavigationBar), matching: find.byType(NavigationDestination)), findsNWidgets(4));
+    expect(find.descendant(of: navBar, matching: find.byType(InkWell)), findsNWidgets(4));
     await tester.tap(navItem('Quán của tôi'));
     await tester.pumpAndSettle();
 
@@ -76,7 +76,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(navItem('Quán của tôi'), findsNothing);
-    expect(find.descendant(of: find.byType(NavigationBar), matching: find.byType(NavigationDestination)), findsNWidgets(3));
+    expect(find.descendant(of: navBar, matching: find.byType(InkWell)), findsNWidgets(3));
     expect(find.text('Đăng nhập để giữ túi'), findsOneWidget); // still on the account tab, state kept
   });
 
