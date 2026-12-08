@@ -72,10 +72,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       },
       child: Scaffold(
         body: SafeArea(
-          child: ValueListenableBuilder<bool>(
-            valueListenable: sl<AppConfig>().paymentsOn,
-            builder: (context, paymentsOn, _) {
-              final copy = _copy(paymentsOn);
+          child: ListenableBuilder(
+            listenable: Listenable.merge([sl<AppConfig>().paymentsOn, sl<AppConfig>().paymentMethods]),
+            builder: (context, _) {
+              final config = sl<AppConfig>();
+              final copy = _copy(config.paymentsOn.value, cash: config.canChoosePayment);
               return Column(children: [
                 Align(
                   alignment: Alignment.centerRight,
@@ -129,12 +130,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   /// (title, body) per page; the reserve and pickup pages follow whether the API takes online payment.
-  List<(String, String)> _copy(bool paymentsOn) => [
+  /// [cash]: buyers may also pay in cash at pickup instead of online.
+  List<(String, String)> _copy(bool paymentsOn, {bool cash = false}) => [
         (
           'Bữa tối ngon, giá hời',
           'Cuối ngày, quán quanh bạn gom món còn ngon vào túi, bán rẻ hơn nửa giá. Món trong túi do quán chọn, mỗi hôm một kiểu.',
         ),
-        if (paymentsOn)
+        if (paymentsOn && cash)
+          (
+            'Giữ túi, trả online hoặc tiền mặt',
+            'Chọn 1–3 túi rồi chọn cách trả: thanh toán VNPAY trong 5 phút, hoặc trả tiền mặt tại quầy khi nhận túi.',
+          )
+        else if (paymentsOn)
           (
             'Giữ túi, thanh toán trong 5 phút',
             'Chọn túi, chọn 1–3 túi rồi thanh toán qua VNPAY. Quá 5 phút chưa thanh toán thì túi được mở lại cho người khác.',
@@ -146,7 +153,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
         (
           'Tới quán, đưa mã QR',
-          paymentsOn
+          paymentsOn && cash
+              ? 'Giữ xong bạn nhận vé có mã QR và mã dự phòng. Đến đúng khung giờ, đưa mã cho quán là nhận túi; chọn tiền mặt thì trả tại quầy.'
+              : paymentsOn
               ? 'Thanh toán xong bạn nhận vé có mã QR và mã dự phòng. Đến đúng khung giờ, đưa mã cho quán là nhận túi — không trả thêm tiền tại quầy.'
               : 'Đến đúng khung giờ trên vé, đưa mã QR (hoặc đọc mã dự phòng) cho quán, nhận túi rồi trả tiền tại quán.',
         ),

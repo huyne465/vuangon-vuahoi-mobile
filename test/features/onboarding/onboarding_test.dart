@@ -108,6 +108,20 @@ void main() {
     expect(find.text('Giữ túi & thanh toán'), findsOneWidget); // the demo's button
   });
 
+  testWidgets('online and cash both offered: the reserve page names both ways to pay', (tester) async {
+    await useFakeApi(fakeCatalogApi([]));
+    await useOnboardingSeen(false);
+    sl<AppConfig>()
+      ..paymentsOn.value = true
+      ..paymentMethods.value = const ['online', 'cash'];
+    await tester.pumpWidget(const VnvhApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tiếp'));
+    await tester.pumpAndSettle();
+    expect(find.text('Giữ túi, trả online hoặc tiền mặt'), findsOneWidget);
+    expect(find.text('Giữ túi, thanh toán trong 5 phút'), findsNothing);
+  });
+
   testWidgets('each scene plays one cycle and ends on its last frame', (tester) async {
     await openFreshInstall(tester); // pumpAndSettle already ran page 1 to its end
     expect(find.text('Tiết kiệm 40.000đ'), findsOneWidget);
