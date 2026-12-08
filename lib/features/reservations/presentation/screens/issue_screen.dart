@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/abstracts/base_state.dart';
 import '../../../../core/constants/themes/app_theme.dart';
-import '../../../../core/di/injection.dart';
+import '../../../../core/media/choose_photo.dart';
 import '../../../../core/media/photo_picker.dart';
 import '../../../../core/utils/responsive.dart';
 import '../bloc/issue_bloc.dart';
@@ -33,25 +33,7 @@ class _IssueScreenState extends State<IssueScreen> {
   }
 
   Future<void> _pickPhoto() async {
-    final source = await showModalBottomSheet<PhotoSource>(
-      context: context,
-      builder: (sheet) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(
-            leading: const Icon(Icons.photo_camera_outlined),
-            title: const Text('Chụp ảnh'),
-            onTap: () => Navigator.pop(sheet, PhotoSource.camera),
-          ),
-          ListTile(
-            leading: const Icon(Icons.photo_library_outlined),
-            title: const Text('Chọn từ thư viện'),
-            onTap: () => Navigator.pop(sheet, PhotoSource.gallery),
-          ),
-        ]),
-      ),
-    );
-    if (source == null || !mounted) return;
-    final photo = await sl<PhotoPicker>().pick(source);
+    final photo = await choosePhoto(context);
     if (photo != null && mounted) setState(() => _photo = photo);
   }
 
