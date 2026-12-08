@@ -2,6 +2,13 @@ import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../features/apply/data/application_draft.dart';
+import '../../features/apply/data/datasources/application_remote_datasource.dart';
+import '../../features/apply/data/repositories/application_repository_impl.dart';
+import '../../features/apply/domain/repositories/application_repository.dart';
+import '../../features/apply/domain/usecases/application_usecases.dart';
+import '../../features/apply/presentation/bloc/application_bloc.dart';
+import '../../features/apply/presentation/bloc/apply_bloc.dart';
 import '../../features/auth/data/datasources/auth_remote_datasource.dart';
 import '../../features/auth/data/datasources/me_remote_datasource.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
@@ -201,4 +208,13 @@ void initDependencies({String baseUrl = apiBaseUrl}) {
   sl.registerFactoryParam<TemplateFormBloc, String, BagTemplate?>(
     (storeId, initial) => TemplateFormBloc(save: sl(), uploadPhoto: sl(), setArchived: sl(), storeId: storeId, initial: initial),
   );
+
+  // Store application (a buyer asks to become a seller)
+  sl.registerLazySingleton(() => ApplicationDraft());
+  sl.registerLazySingleton(() => ApplicationRemoteDataSource(sl()));
+  sl.registerLazySingleton<ApplicationRepository>(() => ApplicationRepositoryImpl(remote: sl()));
+  sl.registerLazySingleton(() => SubmitApplicationUsecase(sl()));
+  sl.registerLazySingleton(() => GetLatestApplicationUsecase(sl()));
+  sl.registerFactory(() => ApplyBloc(submit: sl()));
+  sl.registerFactory(() => ApplicationBloc(getLatest: sl()));
 }

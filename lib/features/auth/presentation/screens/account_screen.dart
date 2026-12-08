@@ -10,6 +10,9 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/loading_skeleton.dart';
 import '../../../../core/widgets/status_message.dart';
+import '../../../../core/widgets/tag.dart';
+import '../../../apply/domain/entities/store_application.dart';
+import '../../../apply/presentation/bloc/application_bloc.dart';
 import '../../domain/entities/me.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
@@ -75,6 +78,48 @@ class _SettingsEntry extends StatelessWidget {
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.push(AppRoutes.settings),
       );
+}
+
+/// "Đăng ký bán hàng" for accounts without a store; shows where their latest application stands.
+class _ApplyEntry extends StatelessWidget {
+  const _ApplyEntry();
+
+  @override
+  Widget build(BuildContext context) {
+    final show = context.select((AuthBloc b) => b.state.me?.stores.isEmpty ?? false);
+    if (!show) return const SizedBox.shrink();
+    return BlocProvider(
+      create: (_) => sl<ApplicationBloc>()..add(const ApplicationRequested()),
+      child: BlocBuilder<ApplicationBloc, ApplicationState>(builder: (context, state) {
+        final application = state.application;
+        final tag = switch (application?.status) {
+          'pending' => const Tag('Chờ duyệt'),
+          'rejected' => const Tag('Bị từ chối', tone: TagTone.ink),
+          'approved' => const Tag('Đã duyệt', tone: TagTone.success),
+          _ => null,
+        };
+        return ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.storefront_outlined),
+          title: const Text('Đăng ký bán hàng'),
+          subtitle: tag == null ? null : Align(alignment: Alignment.centerLeft, child: Padding(padding: EdgeInsets.only(top: 4.h), child: tag)),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => _open(context, application),
+        );
+      }),
+    );
+  }
+
+  Future<void> _open(BuildContext context, StoreApplication? application) async {
+    final bloc = context.read<ApplicationBloc>();
+    final router = GoRouter.of(context);
+    if (application == null) {
+      if (await router.push<bool>(AppRoutes.apply) == true) await router.push(AppRoutes.applyStatus);
+    } else {
+      await router.push(AppRoutes.applyStatus);
+    }
+    if (!bloc.isClosed) bloc.add(const ApplicationRequested());
+  }
 }
 
 class _LoadFailed extends StatelessWidget {
@@ -150,6 +195,7 @@ class _Account extends StatelessWidget {
         label: const Text('Sửa thông tin'),
       ),
       SizedBox(height: 24.h),
+      const _ApplyEntry(),
       const _SettingsEntry(),
       SizedBox(height: 8.h),
       const _SignOutButton(),

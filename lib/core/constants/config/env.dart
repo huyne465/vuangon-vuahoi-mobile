@@ -15,3 +15,4 @@ const privacyUrl = String.fromEnvironment('PRIVACY_URL', defaultValue: 'https://
 const termsUrl = String.fromEnvironment('TERMS_URL', defaultValue: 'https://vnvh.huybuu.site/terms');
 const supportUrl = String.fromEnvironment('SUPPORT_URL', defaultValue: 'https://vnvh.huybuu.site/support');
 const accountDeletionUrl = String.fromEnvironment('ACCOUNT_DELETION_URL', defaultValue: 'https://vnvh.huybuu.site/account-deletion');
+const partnerTermsUrl = String.fromEnvironment('PARTNER_TERMS_URL', defaultValue: 'https://vnvh.huybuu.site/partner-terms');

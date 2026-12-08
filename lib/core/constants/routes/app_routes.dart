@@ -10,6 +10,12 @@ abstract final class AppRoutes {
   static const settings = '$account/settings';
   static const deleteAccount = '$settings/delete';
 
+  /// The store application form (`extra`: a rejected StoreApplication to pre-fill from); pops with `true` once sent.
+  static const apply = '$account/apply';
+
+  /// Where the latest application stands.
+  static const applyStatus = '$apply/status';
+
   static String bag(String id) => '$discover/bag/$id';
 
   /// Sign-in and profile, opened from a bag; closes with `true` once the user can book.

@@ -51,8 +51,8 @@ void main() {
     await tester.enterText(field('Số điện thoại'), '0912345678');
     await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
-    expect(api.last.uri.path, '/me/profile');
-    expect(api.last.headers['Authorization'], 'Bearer token-for-an@example.com');
+    final saved = api.requests.singleWhere((r) => r.method == 'PUT' && r.uri.path == '/me/profile');
+    expect(saved.headers['Authorization'], 'Bearer token-for-an@example.com');
     expect(find.text('Nguyễn Văn An'), findsOneWidget);
     expect(find.text('0912 345 678'), findsOneWidget);
 

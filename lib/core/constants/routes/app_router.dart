@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../features/apply/domain/entities/store_application.dart';
+import '../../../features/apply/presentation/bloc/application_bloc.dart';
+import '../../../features/apply/presentation/bloc/apply_bloc.dart';
+import '../../../features/apply/presentation/screens/apply_screen.dart';
+import '../../../features/apply/presentation/screens/application_status_screen.dart';
 import '../../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../../features/auth/presentation/bloc/auth_state.dart';
 import '../../../features/auth/presentation/bloc/delete_account_bloc.dart';
@@ -109,6 +114,24 @@ GoRouter buildRouter() {
                       path: 'profile',
                       parentNavigatorKey: root,
                       builder: (_, _) => BlocProvider(create: (_) => sl<ProfileBloc>(), child: const EditProfileScreen()),
+                    ),
+                    GoRoute(
+                      path: 'apply',
+                      parentNavigatorKey: root,
+                      builder: (_, state) => BlocProvider(
+                        create: (_) => sl<ApplyBloc>(),
+                        child: ApplyScreen(initial: state.extra is StoreApplication ? state.extra as StoreApplication : null),
+                      ),
+                      routes: [
+                        GoRoute(
+                          path: 'status',
+                          parentNavigatorKey: root,
+                          builder: (_, _) => BlocProvider(
+                            create: (_) => sl<ApplicationBloc>()..add(const ApplicationRequested()),
+                            child: const ApplicationStatusScreen(),
+                          ),
+                        ),
+                      ],
                     ),
                     GoRoute(
                       path: 'settings',
