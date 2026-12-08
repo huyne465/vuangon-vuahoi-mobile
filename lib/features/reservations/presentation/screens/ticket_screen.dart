@@ -130,7 +130,7 @@ class _TicketBody extends StatelessWidget {
     // Only a held ticket still has something to pay at the counter (not cancelled, missed, expired or done).
     final showReceipt = r.isReserved;
     // With online payments a held (reserved) ticket is a paid one: it cannot be cancelled, only an unpaid hold can.
-    final paid = r.isReserved && sl<AppConfig>().paymentsOn.value;
+    final paid = r.isReserved && (r.paymentMethod == 'online' || (r.paymentMethod == null && sl<AppConfig>().paymentsOn.value));
     final cancelLabel = r.isPendingPayment ? 'Bỏ giữ chỗ' : 'Hủy giữ túi';
     // A short page: build all of it (a lazy list would skip what is below the fold).
     return SingleChildScrollView(

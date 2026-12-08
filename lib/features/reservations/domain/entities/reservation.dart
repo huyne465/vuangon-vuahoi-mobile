@@ -39,6 +39,7 @@ class Reservation extends Equatable {
     this.cancelledBy,
     this.cancelReason,
     this.issue,
+    this.paymentMethod,
   });
 
   final String id;
@@ -66,6 +67,9 @@ class Reservation extends Equatable {
 
   /// The buyer's report on the bags; null when none was sent.
   final ReservationIssue? issue;
+
+  /// `online` (VNPAY) or `cash` (at the counter); null from servers that predate the choice.
+  final String? paymentMethod;
   final int quantity;
   final int unitPrice;
   final int totalPrice;
@@ -80,6 +84,7 @@ class Reservation extends Equatable {
   bool get isCancelled => status == 'cancelled';
   bool get isPickedUp => status == 'picked_up';
   bool get isNoShow => status == 'no_show';
+  bool get isCash => paymentMethod == 'cash';
   bool get isPendingPayment => status == 'pending_payment';
 
   /// The online-payment hold ran out (not the pickup window).
@@ -100,7 +105,7 @@ class Reservation extends Equatable {
 
   @override
   List<Object?> get props => [
-        id, code, qrToken, status, cancelledAt, holdExpiresAt, pickedUpAt, pickedUpQuantity, cancelledBy, cancelReason, issue, quantity, unitPrice, totalPrice, //
+        id, code, qrToken, status, cancelledAt, holdExpiresAt, pickedUpAt, pickedUpQuantity, cancelledBy, cancelReason, issue, paymentMethod, quantity, unitPrice, totalPrice, //
         pickupStart, pickupEnd, bagId, bagName, imageMd, store,
       ];
 }

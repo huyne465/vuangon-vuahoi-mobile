@@ -102,6 +102,8 @@ String _statusSubline(Reservation r) => switch (r.status) {
       'expired' => ('Hết hạn giữ chỗ', null),
       'refund_due' => ('Chờ hoàn tiền', null),
       'refunded' => ('Đã hoàn tiền', null),
+      'reserved' when r.isUpcoming(now) && r.isCash => ('Tiền mặt', TagTone.brand),
+      'reserved' when r.isUpcoming(now) && r.paymentMethod == 'online' => ('Đã thanh toán', TagTone.success),
       'reserved' when r.isUpcoming(now) => ('Đã giữ', TagTone.success),
       'reserved' => ('Hết giờ nhận', null),
       _ => ('Không xác định', null),

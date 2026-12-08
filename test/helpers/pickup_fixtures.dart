@@ -8,6 +8,7 @@ Map<String, Object?> pickupJson({
   String status = 'reserved',
   int quantity = 2,
   Duration startsIn = const Duration(minutes: -10),
+  String? paymentMethod,
 }) {
   final start = DateTime.now().toUtc().add(startsIn);
   return {
@@ -23,6 +24,8 @@ Map<String, Object?> pickupJson({
       'pickupEnd': start.add(const Duration(hours: 2)).toIso8601String(),
       'bagName': 'Túi bánh mì cuối ngày',
       'buyer': {'fullName': 'Trần Thị Lan', 'phone': '+84987654321'},
+      'paymentMethod': ?paymentMethod,
+      if (paymentMethod != null) 'amountDue': paymentMethod == 'cash' ? 30000 * quantity : 0,
       'pickedUpAt': status == 'picked_up' ? start.toIso8601String() : null,
       'pickedUpQuantity': status == 'picked_up' ? quantity : null,
     },

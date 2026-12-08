@@ -6,7 +6,7 @@ import '../../../../core/media/photo_picker.dart';
 import '../entities/reservation.dart';
 import '../repositories/reservation_repository.dart';
 
-typedef ReserveParams = ({String listingId, int quantity, String idempotencyKey});
+typedef ReserveParams = ({String listingId, int quantity, String idempotencyKey, String? paymentMethod});
 
 class ReserveBagUsecase implements UseCase<Reservation, ReserveParams> {
   ReserveBagUsecase(this.repository);
@@ -14,7 +14,7 @@ class ReserveBagUsecase implements UseCase<Reservation, ReserveParams> {
 
   @override
   Future<Either<Failure, Reservation>> call(ReserveParams p) =>
-      repository.reserve(listingId: p.listingId, quantity: p.quantity, idempotencyKey: p.idempotencyKey);
+      repository.reserve(listingId: p.listingId, quantity: p.quantity, idempotencyKey: p.idempotencyKey, paymentMethod: p.paymentMethod);
 }
 
 class GetMyReservationsUsecase implements UseCase<List<Reservation>, NoParams> {

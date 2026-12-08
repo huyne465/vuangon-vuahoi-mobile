@@ -11,6 +11,7 @@ Map<String, Object?> orderJson({
   int? pickedUpQuantity,
   String buyer = 'Trần Thị Lan',
   String bag = 'Túi bánh mì cuối ngày',
+  String? paymentMethod,
 }) => {
   'id': id,
   'code': code,
@@ -23,6 +24,7 @@ Map<String, Object?> orderJson({
   'buyer': {'fullName': buyer, 'phone': '+84987654321'},
   'pickupStart': '2026-12-08T04:00:00.000Z',
   'pickupEnd': '2026-12-08T06:00:00.000Z',
+  'paymentMethod': paymentMethod,
   'createdAt': '2026-12-07T10:00:00.000Z',
   'pickedUpAt': null,
   'cancelledAt': null,

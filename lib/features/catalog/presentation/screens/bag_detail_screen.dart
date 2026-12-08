@@ -92,7 +92,7 @@ class _BagDetail extends StatelessWidget {
                 ? LoadingSkeleton(
                     child: ListView(children: [
                       AspectRatio(aspectRatio: 4 / 3, child: BagImage(url: placeholderBag.imageLg)),
-                      _Info(bag: placeholderBag, quantity: 1, onQuantity: (_) {}),
+                      _Info(bag: placeholderBag, quantity: 1, onQuantity: (_) {}, method: 'online', onMethod: (_) {}),
                     ]),
                   )
                 : StatusMessage(
@@ -135,6 +135,7 @@ class _Detail extends StatefulWidget {
 
 class _DetailState extends State<_Detail> {
   var _quantity = 1;
+  var _method = 'online'; // the buyer's pick when both ways to pay are on offer
 
   @override
   Widget build(BuildContext context) {
@@ -142,7 +143,7 @@ class _DetailState extends State<_Detail> {
     final width = MediaQuery.sizeOf(context).width;
     final quantity = min(_quantity, max(1, min(3, bag.quantityLeft))); // stock may have dropped since it was picked
     return Scaffold(
-      bottomNavigationBar: _ReserveBar(bag: bag, quantity: quantity),
+      bottomNavigationBar: _ReserveBar(bag: bag, quantity: quantity, method: _method),
       body: CustomScrollView(slivers: [
         SliverAppBar(
           pinned: true,
@@ -187,7 +188,13 @@ class _DetailState extends State<_Detail> {
           ),
         ),
         SliverToBoxAdapter(
-          child: _Info(bag: bag, quantity: quantity, onQuantity: (q) => setState(() => _quantity = q)),
+          child: _Info(
+            bag: bag,
+            quantity: quantity,
+            onQuantity: (q) => setState(() => _quantity = q),
+            method: _method,
+            onMethod: (m) => setState(() => _method = m),
+          ),
         ),
       ]),
     );
@@ -196,10 +203,12 @@ class _DetailState extends State<_Detail> {
 
 /// Everything under the photo: category, store, name, the booking block, address, what is inside, allergens.
 class _Info extends StatelessWidget {
-  const _Info({required this.bag, required this.quantity, required this.onQuantity});
+  const _Info({required this.bag, required this.quantity, required this.onQuantity, required this.method, required this.onMethod});
   final Bag bag;
   final int quantity;
   final ValueChanged<int> onQuantity;
+  final String method;
+  final ValueChanged<String> onMethod;
 
   @override
   Widget build(BuildContext context) {
@@ -219,7 +228,7 @@ class _Info extends StatelessWidget {
         SizedBox(height: 4.h),
         Text(bag.name, style: text.headlineSmall),
         SizedBox(height: 16.h),
-        _BookingBlock(bag: bag, quantity: quantity, onQuantity: onQuantity),
+        _BookingBlock(bag: bag, quantity: quantity, onQuantity: onQuantity, method: method, onMethod: onMethod),
         SizedBox(height: 8.h),
         InfoRow(icon: Icons.place_outlined, title: bag.store.fullAddress, trailing: DirectionsButton(store: bag.store)),
         SizedBox(height: 16.h),
@@ -248,10 +257,12 @@ class _Info extends StatelessWidget {
 
 /// Price, pickup window and stock, then (while it can be booked) the portion picker and the payment note.
 class _BookingBlock extends StatelessWidget {
-  const _BookingBlock({required this.bag, required this.quantity, required this.onQuantity});
+  const _BookingBlock({required this.bag, required this.quantity, required this.onQuantity, required this.method, required this.onMethod});
   final Bag bag;
   final int quantity;
   final ValueChanged<int> onQuantity;
+  final String method;
+  final ValueChanged<String> onMethod;
 
   @override
   Widget build(BuildContext context) {
@@ -289,24 +300,111 @@ class _BookingBlock extends StatelessWidget {
             ],
             Text('Mỗi lần giữ tối đa 3 túi', style: text.bodySmall?.copyWith(color: AppColors.muted)),
             SizedBox(height: 12.h),
-            ValueListenableBuilder<bool>(
-              valueListenable: sl<AppConfig>().paymentsOn,
-              builder: (context, payOnline, _) => NoteBox(
-                payOnline
-                    ? 'Thanh toán qua VNPAY trong 5 phút để giữ túi · Không thu tiền tại quầy'
-                    : 'Thanh toán tại cửa hàng khi nhận túi · Không thu tiền trước',
-              ),
+            ListenableBuilder(
+              listenable: Listenable.merge([sl<AppConfig>().paymentsOn, sl<AppConfig>().paymentMethods]),
+              builder: (context, _) {
+                final config = sl<AppConfig>();
+                final chosen = bookingMethod(config, method);
+                return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  if (config.canChoosePayment) ...[
+                    Text('Cách thanh toán', style: text.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+                    SizedBox(height: 8.h),
+                    Semantics(
+                      container: true,
+                      label: 'Cách thanh toán',
+                      child: Column(children: [
+                        _MethodCard(
+                          title: 'Thanh toán online',
+                          subtitle: 'VNPAY · giữ túi 5 phút để trả',
+                          icon: Icons.credit_card,
+                          selected: chosen == 'online',
+                          onTap: () => onMethod('online'),
+                        ),
+                        SizedBox(height: 8.h),
+                        _MethodCard(
+                          title: 'Trả tiền mặt khi nhận túi',
+                          subtitle: 'Trả tại quầy, hủy được tới giờ nhận',
+                          icon: Icons.payments_outlined,
+                          selected: chosen == 'cash',
+                          onTap: () => onMethod('cash'),
+                        ),
+                      ]),
+                    ),
+                    SizedBox(height: 12.h),
+                  ],
+                  NoteBox(
+                    chosen == 'online'
+                        ? 'Thanh toán qua VNPAY trong 5 phút để giữ túi · Không thu tiền tại quầy'
+                        : 'Thanh toán tại cửa hàng khi nhận túi · Không thu tiền trước',
+                  ),
+                  if (chosen == 'cash') ...[
+                    SizedBox(height: 8.h),
+                    Text(
+                      'Hủy giữ túi miễn phí trước giờ nhận',
+                      textAlign: TextAlign.center,
+                      style: text.bodySmall?.copyWith(color: AppColors.muted),
+                    ),
+                  ],
+                ]);
+              },
             ),
-            if (!sl<AppConfig>().paymentsOn.value) ...[
-              SizedBox(height: 8.h),
-              Text(
-                'Hủy giữ túi miễn phí trước giờ nhận',
-                textAlign: TextAlign.center,
-                style: text.bodySmall?.copyWith(color: AppColors.muted),
-              ),
-            ],
           ],
         ]),
+      ),
+    );
+  }
+}
+
+/// How a booking pays: the buyer's pick when both ways are on offer, else the only one.
+String bookingMethod(AppConfig config, String chosen) => config.canChoosePayment ? chosen : config.defaultMethod;
+
+/// One way to pay, as a radio card: the chosen one gets a solid border and a check, not a tinted fill.
+class _MethodCard extends StatelessWidget {
+  const _MethodCard({required this.title, required this.subtitle, required this.icon, required this.selected, required this.onTap});
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final radius = BorderRadius.circular(12.r);
+    return Semantics(
+      selected: selected,
+      button: true,
+      inMutuallyExclusiveGroup: true,
+      child: Material(
+        color: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(color: selected ? AppColors.primaryStrong : AppColors.line, width: selected ? 2 : 1),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+              child: Row(children: [
+                Icon(icon, size: 22.r, color: selected ? AppColors.primaryStrong : AppColors.muted),
+                SizedBox(width: 10.w),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(title, style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                    Text(subtitle, style: text.bodySmall?.copyWith(color: AppColors.muted)),
+                  ]),
+                ),
+                SizedBox(width: 8.w),
+                selected
+                    ? Icon(Icons.check_circle, size: 22.r, color: AppColors.primaryStrong)
+                    : Icon(Icons.radio_button_unchecked, size: 22.r, color: AppColors.muted),
+              ]),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -383,9 +481,10 @@ class _QuantityCard extends StatelessWidget {
 
 /// What the chosen bags cost at the store (counts up or down as the choice changes), and the button.
 class _ReserveBar extends StatefulWidget {
-  const _ReserveBar({required this.bag, required this.quantity});
+  const _ReserveBar({required this.bag, required this.quantity, required this.method});
   final Bag bag;
   final int quantity;
+  final String method;
 
   @override
   State<_ReserveBar> createState() => _ReserveBarState();
@@ -400,7 +499,7 @@ class _ReserveBarState extends State<_ReserveBar> {
       final ready = await context.push<bool>(AppRoutes.signInToBook(widget.bag.id));
       if (ready != true || !mounted) return;
     }
-    context.read<ReserveBloc>().add(ReserveSubmitted(quantity));
+    context.read<ReserveBloc>().add(ReserveSubmitted(quantity, paymentMethod: sl<AppConfig>().sendsMethod ? bookingMethod(sl<AppConfig>(), widget.method) : null));
   }
 
   @override
@@ -425,7 +524,7 @@ class _ReserveBarState extends State<_ReserveBar> {
                 )
               : BlocBuilder<ReserveBloc, ReserveState>(builder: (context, reserve) {
                   final busy = reserve.status == Status.loading;
-                  final payOnline = sl<AppConfig>().paymentsOn.value; // set at launch from GET /config
+                  final payOnline = bookingMethod(sl<AppConfig>(), widget.method) == 'online'; // config is set at launch from GET /config
                   final total = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                     Text(
                       payOnline ? 'Thanh toán qua VNPAY' : 'Thanh toán tại quán',

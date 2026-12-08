@@ -34,6 +34,8 @@ class PickupTicket extends Equatable {
     required this.buyerPhone,
     this.pickedUpAt,
     this.pickedUpQuantity,
+    this.paymentMethod,
+    this.amountDue,
   });
   final String id;
   final String code;
@@ -49,11 +51,33 @@ class PickupTicket extends Equatable {
   final DateTime? pickedUpAt;
   final int? pickedUpQuantity;
 
+  /// `online` or `cash`; null from servers that predate the choice (treated as pay at the counter).
+  final String? paymentMethod;
+
+  /// VND to collect at the counter for the whole ticket (0 when paid online); null when the server did not say.
+  final int? amountDue;
+
+  bool get isOnline => paymentMethod == 'online';
+  bool get isCash => paymentMethod == 'cash';
+
   @override
   List<Object?> get props => [
-        id, code, status, quantity, unitPrice, totalPrice, pickupStart, pickupEnd, //
-        bagName, buyerName, buyerPhone, pickedUpAt, pickedUpQuantity,
-      ];
+    id,
+    code,
+    status,
+    quantity,
+    unitPrice,
+    totalPrice,
+    pickupStart,
+    pickupEnd, //
+    bagName,
+    buyerName,
+    buyerPhone,
+    pickedUpAt,
+    pickedUpQuantity,
+    paymentMethod,
+    amountDue,
+  ];
 }
 
 class PickupCheck extends Equatable {

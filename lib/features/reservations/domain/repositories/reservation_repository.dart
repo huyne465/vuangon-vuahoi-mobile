@@ -17,6 +17,7 @@ abstract class ReservationRepository {
     required String listingId,
     required int quantity,
     required String idempotencyKey,
+    String? paymentMethod,
   });
 
   /// The signed-in buyer's tickets, latest pickup first.

@@ -10,11 +10,14 @@ import '../../domain/entities/reservation.dart';
 import '../../domain/usecases/reservation_usecases.dart';
 
 class ReserveSubmitted extends Equatable {
-  const ReserveSubmitted(this.quantity);
+  const ReserveSubmitted(this.quantity, {this.paymentMethod});
   final int quantity;
 
+  /// `online` or `cash`; null lets the server pick its default.
+  final String? paymentMethod;
+
   @override
-  List<Object?> get props => [quantity];
+  List<Object?> get props => [quantity, paymentMethod];
 }
 
 class ReserveState extends Equatable {
@@ -43,7 +46,7 @@ class ReserveBloc extends Bloc<ReserveSubmitted, ReserveState> {
 
   Future<void> _onSubmitted(ReserveSubmitted event, Emitter<ReserveState> emit) async {
     emit(const ReserveState(status: Status.loading));
-    final result = await reserveBag((listingId: listingId, quantity: event.quantity, idempotencyKey: _key));
+    final result = await reserveBag((listingId: listingId, quantity: event.quantity, idempotencyKey: _key, paymentMethod: event.paymentMethod));
     result.fold(
       (failure) => emit(ReserveState(status: Status.failure, failure: failure)),
       (reservation) {

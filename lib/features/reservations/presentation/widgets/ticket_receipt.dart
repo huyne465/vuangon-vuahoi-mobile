@@ -26,7 +26,7 @@ class TicketReceipt extends StatelessWidget {
         child: CustomPaint(painter: _DashPainter(), size: const Size.fromHeight(1)),
       ),
       KeyValueRow(
-        label: paid ? 'Đã thanh toán qua VNPAY' : 'Thanh toán tại cửa hàng',
+        label: paid ? 'Đã thanh toán qua VNPAY' : (r.isCash ? 'Trả tại quầy' : 'Thanh toán tại cửa hàng'),
         value: Text(formatVnd(r.totalPrice), style: text.titleLarge?.copyWith(color: AppColors.primaryStrong, fontWeight: FontWeight.w800)),
       ),
       if (!paid) ...[

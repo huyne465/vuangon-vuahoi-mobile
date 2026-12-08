@@ -8,6 +8,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/loading_skeleton.dart';
 import '../../../../core/widgets/status_message.dart';
+import '../../../../core/widgets/tag.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_event.dart';
 import '../../../../core/widgets/form_error.dart';
@@ -328,6 +329,10 @@ class _OrderRow extends StatelessWidget {
                         ),
                       ),
                       Text(formatVnd(o.amount), style: text.titleSmall),
+                      if (o.paymentMethod case final m?)
+                        m == 'cash'
+                            ? const Tag('Tiền mặt')
+                            : const Tag('Đã thanh toán', tone: TagTone.success),
                     ],
                   ),
                   if (onCancel != null)

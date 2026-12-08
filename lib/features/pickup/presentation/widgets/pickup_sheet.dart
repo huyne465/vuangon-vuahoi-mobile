@@ -75,7 +75,9 @@ class _PickupSheetState extends State<PickupSheet> {
             ]),
             SizedBox(height: 4.h),
             Text(
-              done ? 'Đã giao $collected túi. Nhớ thu ${formatVnd(t.unitPrice * collected)} tại quầy.' : pickupStateHint(check.state),
+              done
+                  ? (t.isOnline ? 'Đã giao $collected túi.' : 'Đã giao $collected túi. Nhớ thu ${formatVnd(t.unitPrice * collected)} tại quầy.')
+                  : (t.isOnline && check.state == PickupState.eligible ? 'Giao túi cho khách. Khách đã thanh toán online.' : pickupStateHint(check.state)),
               style: text.bodyMedium?.copyWith(color: AppColors.muted),
             ),
             Divider(height: 28.h),
@@ -97,11 +99,19 @@ class _PickupSheetState extends State<PickupSheet> {
             InfoRow(icon: Icons.shopping_bag_outlined, title: t.bagName, subtitle: 'Mã ${ticketCode(t.code)}'),
             InfoRow(icon: Icons.schedule, title: '${vnDay(t.pickupStart)}, ${vnRange(t.pickupStart, t.pickupEnd)}'),
             if (done || check.state.canConfirm || check.state == PickupState.alreadyPicked)
-              InfoRow(
-              icon: Icons.payments_outlined,
-              title: 'Thu ${formatVnd(t.unitPrice * collected)} tại quầy',
-              subtitle: '$collected túi x ${formatVnd(t.unitPrice)}',
-            ),
+              if (t.isOnline)
+                const InfoRow(icon: Icons.check_circle_outline, title: 'Đã thanh toán online', subtitle: 'Không thu tiền tại quầy')
+              else if (t.isCash)
+                _CashDue(
+                  amount: collected == t.quantity ? (t.amountDue ?? t.unitPrice * collected) : t.unitPrice * collected,
+                  detail: '$collected túi x ${formatVnd(t.unitPrice)}',
+                )
+              else
+                InfoRow(
+                  icon: Icons.payments_outlined,
+                  title: 'Thu ${formatVnd(t.unitPrice * collected)} tại quầy',
+                  subtitle: '$collected túi x ${formatVnd(t.unitPrice)}',
+                ),
             if (canConfirm) ...[
               Row(children: [
                 Expanded(child: Text('Số túi giao', style: text.bodyLarge)),
@@ -147,5 +157,36 @@ class _PickupSheetState extends State<PickupSheet> {
         ),
       ));
     });
+  }
+}
+
+/// The cash the store must take before handing the bags over: a solid block so it cannot be missed.
+class _CashDue extends StatelessWidget {
+  const _CashDue({required this.amount, required this.detail});
+  final int amount;
+  final String detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 8.h),
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: AppColors.primaryStrong, borderRadius: BorderRadius.circular(12.r)),
+        child: Padding(
+          padding: EdgeInsets.all(14.r),
+          child: Row(children: [
+            Icon(Icons.payments_outlined, color: Colors.white, size: 28.r),
+            SizedBox(width: 12.w),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Thu tiền mặt ${formatVnd(amount)}', style: text.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
+                Text(detail, style: text.bodySmall?.copyWith(color: Colors.white)),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    );
   }
 }

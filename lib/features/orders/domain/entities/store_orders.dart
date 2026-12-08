@@ -28,6 +28,7 @@ class StoreOrder extends Equatable {
     required this.pickupEnd,
     this.cancelledBy,
     this.cancelReason,
+    this.paymentMethod,
   });
   final String id;
   final String code;
@@ -43,6 +44,9 @@ class StoreOrder extends Equatable {
   /// For a cancelled ticket: `store` or `buyer`, and the store's reason (`sold_out`, `closed`, `other`).
   final String? cancelledBy;
   final String? cancelReason;
+
+  /// `online` or `cash`; null from servers that predate the choice.
+  final String? paymentMethod;
 
   /// Bags that changed hands for a picked-up ticket, else what was reserved.
   int get bags => status == OrderStatus.pickedUp
@@ -64,6 +68,7 @@ class StoreOrder extends Equatable {
     pickupEnd,
     cancelledBy,
     cancelReason,
+    paymentMethod,
   ];
 }
 

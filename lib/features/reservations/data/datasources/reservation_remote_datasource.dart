@@ -10,10 +10,10 @@ class ReservationRemoteDataSource extends BaseRemoteDataSource {
   ReservationRemoteDataSource(super.dio);
 
   /// 201 for a new booking, 200 when [idempotencyKey] already booked: same body either way.
-  Future<ReservationModel> reserve(String listingId, int quantity, String idempotencyKey) => safeCall(
+  Future<ReservationModel> reserve(String listingId, int quantity, String idempotencyKey, [String? paymentMethod]) => safeCall(
         () => dio.post(
           '/reservations',
-          data: {'listingId': listingId, 'quantity': quantity},
+          data: {'listingId': listingId, 'quantity': quantity, 'paymentMethod': ?paymentMethod},
           options: Options(headers: {'Idempotency-Key': idempotencyKey}),
         ),
         (data) => ReservationModel.fromJson(data as Map<String, dynamic>),

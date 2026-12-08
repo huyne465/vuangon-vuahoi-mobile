@@ -24,6 +24,7 @@ class ReservationModel extends Reservation {
     super.cancelledBy,
     super.cancelReason,
     super.issue,
+    super.paymentMethod,
   });
 
   factory ReservationModel.fromJson(Map<String, dynamic> j) {
@@ -43,6 +44,7 @@ class ReservationModel extends Reservation {
         final Map<String, dynamic> i => ReservationIssue(status: i['status'] as String, note: i['note'] as String?),
         _ => null,
       },
+      paymentMethod: j['paymentMethod'] as String?,
       quantity: j['quantity'] as int,
       unitPrice: j['unitPrice'] as int,
       totalPrice: j['totalPrice'] as int,

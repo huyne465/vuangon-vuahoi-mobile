@@ -32,6 +32,8 @@ PickupCheck pickupCheckFromJson(Map<String, dynamic> j) {
       buyerPhone: buyer['phone'] as String?,
       pickedUpAt: _time(r['pickedUpAt']),
       pickedUpQuantity: r['pickedUpQuantity'] as int?,
+      paymentMethod: r['paymentMethod'] as String?,
+      amountDue: r['amountDue'] as int?,
     ),
   );
 }

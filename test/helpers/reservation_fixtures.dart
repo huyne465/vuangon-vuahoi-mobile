@@ -17,6 +17,7 @@ Map<String, dynamic> ticketJson({
   String? cancelledBy,
   String? cancelReason,
   Map<String, dynamic>? issue,
+  String? paymentMethod,
 }) {
   final bag = bagJson(id: bagId);
   final start = DateTime.now().toUtc().add(startsIn);
@@ -38,6 +39,7 @@ Map<String, dynamic> ticketJson({
     'cancelledBy': cancelledBy,
     'cancelReason': cancelReason,
     'issue': issue,
+    'paymentMethod': paymentMethod,
     'bag': {'id': bag['id'], 'name': bag['name'], 'image': bag['image']},
     'store': bag['store'],
   };
@@ -50,7 +52,7 @@ const fakeReturnUrl = 'https://api.test/payments/vnpay/return';
 /// `POST /reservations` books (code 7K3M9QXP) or answers 409 [error];
 /// `GET /me/reservations[/:id]`; `POST /me/reservations/:id/cancel` cancels or answers 409 [cancelError];
 /// `POST /me/reservations/:id/issue` records a pending report or answers [issueError].
-/// With [payments] (PAYMENTS_MODE=sandbox): `GET /config` says so, bookings are `pending_payment` holds, and
+/// [paymentMethods] is what `GET /config` offers (omitted: old server). With [payments] (PAYMENTS_MODE=sandbox): `GET /config` says so, bookings are `pending_payment` holds, and
 /// `POST /payments/:id/checkout` returns a VNPay-like URL (or 409 [checkoutError]); when [paid], VNPay's IPN is
 /// taken to arrive right away, so the ticket reads `reserved` from then on.
 /// Anything else goes to [fallback].
@@ -60,6 +62,7 @@ Object? Function(RequestOptions options) fakeReservationsApi({
   String? issueError,
   List<Map<String, dynamic>>? tickets,
   bool payments = false,
+  List<String>? paymentMethods,
   bool paid = true,
   String? checkoutError,
   Object? Function(RequestOptions options)? fallback,
@@ -68,7 +71,9 @@ Object? Function(RequestOptions options) fakeReservationsApi({
   var checkouts = 0;
   return (options) {
     final path = options.uri.pathSegments; // [reservations] or [me, reservations, id?, cancel?]
-    if (options.path == '/config') return {'paymentsMode': payments ? 'sandbox' : 'off', 'holdMinutes': 5};
+    if (options.path == '/config') {
+      return {'paymentsMode': payments ? 'sandbox' : 'off', 'holdMinutes': 5, 'paymentMethods': ?paymentMethods};
+    }
     if (options.method == 'POST' && path.length == 3 && path[0] == 'payments' && path[2] == 'checkout') {
       if (checkoutError != null) return FakeReply(409, {'code': checkoutError, 'message': checkoutError});
       final i = saved.indexWhere((t) => t['id'] == path[1]);
@@ -84,12 +89,15 @@ Object? Function(RequestOptions options) fakeReservationsApi({
     if (options.method == 'POST' && options.path == '/reservations') {
       if (error != null) return FakeReply(409, {'code': error, 'message': error});
       final body = options.data as Map;
+      final method = body['paymentMethod'] as String?; // cash: reserved at once, no hold, no payment
+      final hold = method == 'cash' ? false : payments;
       final ticket = ticketJson(
         id: 'res-${saved.length + 1}',
         bagId: body['listingId'] as String,
         quantity: body['quantity'] as int,
-        status: payments ? 'pending_payment' : 'reserved',
-        holdEndsIn: payments ? const Duration(minutes: 5) : null,
+        status: hold ? 'pending_payment' : 'reserved',
+        holdEndsIn: hold ? const Duration(minutes: 5) : null,
+        paymentMethod: method,
       );
       saved.insert(0, ticket);
       return FakeReply(201, ticket);

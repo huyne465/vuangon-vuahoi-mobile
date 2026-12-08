@@ -41,8 +41,9 @@ class ReservationRepositoryImpl with BaseRepository implements ReservationReposi
     required String listingId,
     required int quantity,
     required String idempotencyKey,
+    String? paymentMethod,
   }) =>
-      _changing(() => remote.reserve(listingId, quantity, idempotencyKey)).then((result) {
+      _changing(() => remote.reserve(listingId, quantity, idempotencyKey, paymentMethod)).then((result) {
         result.forEach((r) => _remind(() async {
               await reminders.requestPermission(); // first booking: the moment the buyer sees why
               await reminders.schedule(r);

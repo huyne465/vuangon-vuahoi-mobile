@@ -37,6 +37,7 @@ StoreOrders storeOrdersFromJson(Map<String, dynamic> j) {
           pickupEnd: DateTime.parse(i['pickupEnd'] as String),
           cancelledBy: i['cancelledBy'] as String?,
           cancelReason: i['cancelReason'] as String?,
+          paymentMethod: i['paymentMethod'] as String?,
         ),
     ],
   );
