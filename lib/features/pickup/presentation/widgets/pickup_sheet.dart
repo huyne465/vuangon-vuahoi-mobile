@@ -148,7 +148,7 @@ class _PickupSheetState extends State<PickupSheet> {
                     : const Text('Xác nhận đã giao'),
               )
             else
-              FilledButton.tonal(
+              FilledButton(
                 onPressed: () => Navigator.pop(context),
                 style: FilledButton.styleFrom(minimumSize: Size.fromHeight(buttonHeight())),
                 child: Text(done ? 'Quét vé tiếp' : 'Đóng'),

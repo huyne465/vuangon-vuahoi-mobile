@@ -130,7 +130,7 @@ class _StoreScreenState extends State<StoreScreen> {
                     icon: Icons.lock_outline,
                     title: 'Bạn không còn quyền với quán này',
                     body: 'Nhờ chủ quán thêm lại tài khoản của bạn, rồi tải lại.',
-                    action: FilledButton.tonal(
+                    action: FilledButton(
                       onPressed: () => context.read<AuthBloc>().add(const AuthMeRequested()),
                       child: const Text('Tải lại tài khoản'),
                     ),
@@ -139,7 +139,7 @@ class _StoreScreenState extends State<StoreScreen> {
                     icon: Icons.wifi_off_rounded,
                     title: 'Chưa tải được thông tin quán',
                     body: failureHint(state.failure!),
-                    action: FilledButton.tonal(
+                    action: FilledButton(
                       onPressed: _selectedId == null ? null : () => context.read<StoreBloc>().add(StoreRequested(_selectedId!)),
                       child: const Text('Thử lại'),
                     ),

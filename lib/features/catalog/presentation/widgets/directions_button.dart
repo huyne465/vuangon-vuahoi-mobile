@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/constants/themes/app_theme.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/location/device_location.dart';
 import '../../domain/entities/bag.dart';
@@ -21,11 +20,9 @@ class DirectionsButton extends StatelessWidget {
     // Capped so large text wraps the label instead of pushing the address off the row.
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: 120.w),
-      child: FilledButton.tonalIcon(
+      child: FilledButton.icon(
         onPressed: () => sl<ExternalLauncher>().open(directionsUri(point.lat, point.lng)),
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.soft,
-          foregroundColor: AppColors.primaryStrong,
           minimumSize: const Size(0, 36), // tap area still 48 (padded tap target)
           padding: EdgeInsets.symmetric(horizontal: 12.w),
         ),

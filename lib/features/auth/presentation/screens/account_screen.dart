@@ -132,7 +132,7 @@ class _LoadFailed extends StatelessWidget {
           icon: Icons.cloud_off_outlined,
           title: 'Chưa tải được tài khoản',
           body: hint,
-          action: FilledButton.tonal(
+          action: FilledButton(
             onPressed: () => context.read<AuthBloc>().add(const AuthMeRequested()),
             child: const Text('Thử lại'),
           ),

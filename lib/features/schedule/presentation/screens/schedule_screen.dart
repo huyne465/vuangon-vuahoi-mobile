@@ -137,7 +137,7 @@ class ScheduleScreen extends StatelessWidget {
           icon: Icons.wifi_off_rounded,
           title: 'Chưa tải được lịch bán',
           body: failureHint(failure),
-          action: FilledButton.tonal(
+          action: FilledButton(
             onPressed: () => bloc.add(const ScheduleRefreshed()),
             child: const Text('Thử lại'),
           ),

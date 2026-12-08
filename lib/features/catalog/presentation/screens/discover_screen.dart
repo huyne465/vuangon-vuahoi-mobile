@@ -248,7 +248,7 @@ class _Results extends StatelessWidget {
               icon: Icons.wifi_off_rounded,
               title: 'Chưa tải được túi hôm nay',
               body: failureHint(failure),
-              action: FilledButton.tonal(
+              action: FilledButton(
                 onPressed: () => bloc.add(const DiscoverRequested()),
                 child: const Text('Thử lại'),
               ),

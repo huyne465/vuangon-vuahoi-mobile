@@ -52,7 +52,7 @@ class TicketScreen extends StatelessWidget {
                   icon: Icons.wifi_off_rounded,
                   title: 'Chưa tải được vé',
                   body: failureHint(failure),
-                  action: FilledButton.tonal(
+                  action: FilledButton(
                     onPressed: () => context.read<TicketBloc>().add(const TicketRequested()),
                     child: const Text('Thử lại'),
                   ),
@@ -77,7 +77,7 @@ class _Ticket extends StatelessWidget {
           top: false,
           child: Padding(
             padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 12.h),
-            child: FilledButton.tonal(
+            child: FilledButton(
               onPressed: () => context.go(AppRoutes.discover),
               style: FilledButton.styleFrom(minimumSize: Size.fromHeight(buttonHeight(52))),
               child: const Text('Xem túi khác'),

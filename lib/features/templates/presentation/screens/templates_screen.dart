@@ -52,7 +52,7 @@ class TemplatesScreen extends StatelessWidget {
               icon: Icons.wifi_off_rounded,
               title: 'Chưa tải được túi mẫu',
               body: failureHint(failure),
-              action: FilledButton.tonal(
+              action: FilledButton(
                 onPressed: () => context.read<TemplatesBloc>().add(const TemplatesRequested()),
                 child: const Text('Thử lại'),
               ),

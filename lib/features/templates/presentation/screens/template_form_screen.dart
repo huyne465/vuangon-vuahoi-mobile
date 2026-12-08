@@ -272,7 +272,7 @@ class _TemplateFormScreenState extends State<TemplateFormScreen> {
                 top: false,
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 12.h),
-                  child: FilledButton.tonal(
+                  child: FilledButton(
                     onPressed: () => Navigator.maybePop(context),
                     style: FilledButton.styleFrom(minimumSize: Size.fromHeight(buttonHeight())),
                     child: Text(

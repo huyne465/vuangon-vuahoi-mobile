@@ -97,7 +97,7 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
               icon: Icons.cloud_off_outlined,
               title: 'Chưa tải được hồ sơ',
               body: failureHint(state.failure!),
-              action: FilledButton.tonal(
+              action: FilledButton(
                 onPressed: () => context.read<ApplicationBloc>().add(
                   const ApplicationRequested(),
                 ),

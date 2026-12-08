@@ -99,7 +99,7 @@ class _BagDetail extends StatelessWidget {
                     icon: Icons.wifi_off_rounded,
                     title: 'Chưa tải được túi này',
                     body: failureHint(state.failure!),
-                    action: FilledButton.tonal(
+                    action: FilledButton(
                       onPressed: () => context.read<BagDetailBloc>().add(const BagDetailRequested()),
                       child: const Text('Thử lại'),
                     ),
@@ -119,7 +119,7 @@ class _Gone extends StatelessWidget {
           icon: Icons.storefront_outlined,
           title: 'Túi này không còn mở bán',
           body: 'Quán vừa tạm dừng hoặc gỡ túi này. Xem các túi khác đang mở nhé.',
-          action: FilledButton.tonal(onPressed: () => context.pop(), child: const Text('Xem túi khác')),
+          action: FilledButton(onPressed: () => context.pop(), child: const Text('Xem túi khác')),
         ),
       );
 }

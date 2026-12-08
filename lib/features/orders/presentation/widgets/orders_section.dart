@@ -116,7 +116,7 @@ class _OrdersSectionState extends State<OrdersSection> {
                     title: 'Bạn không còn quyền với quán này',
                     body:
                         'Nhờ chủ quán thêm lại tài khoản của bạn, rồi tải lại.',
-                    action: FilledButton.tonal(
+                    action: FilledButton(
                       onPressed: () =>
                           context.read<AuthBloc>().add(const AuthMeRequested()),
                       child: const Text('Tải lại tài khoản'),
@@ -126,7 +126,7 @@ class _OrdersSectionState extends State<OrdersSection> {
                     icon: Icons.wifi_off_rounded,
                     title: 'Chưa tải được danh sách đơn',
                     body: failureHint(state.failure!),
-                    action: FilledButton.tonal(
+                    action: FilledButton(
                       onPressed: _reload,
                       child: const Text('Thử lại'),
                     ),

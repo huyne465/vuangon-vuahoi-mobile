@@ -54,7 +54,7 @@ class RevenueScreen extends StatelessWidget {
               body: state.lostAccess ? 'Tài khoản của bạn không còn là chủ quán này.' : failureHint(state.failure!),
               action: state.lostAccess
                   ? null
-                  : FilledButton.tonal(onPressed: () => bloc.add(const RevenueRequested()), child: const Text('Thử lại')),
+                  : FilledButton(onPressed: () => bloc.add(const RevenueRequested()), child: const Text('Thử lại')),
             );
           } else {
             body = LoadingSkeleton(child: _Figures(revenue: _placeholder, refreshing: false));

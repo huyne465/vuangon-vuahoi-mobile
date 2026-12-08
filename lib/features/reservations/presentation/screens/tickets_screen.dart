@@ -30,7 +30,7 @@ class TicketsScreen extends StatelessWidget {
               icon: Icons.confirmation_number_outlined,
               title: 'Đăng nhập để xem vé',
               body: 'Túi bạn giữ sẽ có vé ở đây, kèm mã QR để đưa cho quán.',
-              action: FilledButton.tonal(onPressed: () => context.go(AppRoutes.account), child: const Text('Đăng nhập')),
+              action: FilledButton(onPressed: () => context.go(AppRoutes.account), child: const Text('Đăng nhập')),
             );
           }
           final items = state.items;
@@ -47,7 +47,7 @@ class TicketsScreen extends StatelessWidget {
                     icon: Icons.wifi_off_rounded,
                     title: 'Chưa tải được vé',
                     body: failureHint(state.failure!),
-                    action: FilledButton.tonal(
+                    action: FilledButton(
                       onPressed: () => context.read<TicketsBloc>().add(const TicketsRequested()),
                       child: const Text('Thử lại'),
                     ),
@@ -58,7 +58,7 @@ class TicketsScreen extends StatelessWidget {
               icon: Icons.shopping_bag_outlined,
               title: 'Chưa có vé nào',
               body: 'Giữ một túi ở Khám phá, vé sẽ hiện ở đây.',
-              action: FilledButton.tonal(onPressed: () => context.go(AppRoutes.discover), child: const Text('Khám phá túi')),
+              action: FilledButton(onPressed: () => context.go(AppRoutes.discover), child: const Text('Khám phá túi')),
             );
           }
           final now = DateTime.now();
