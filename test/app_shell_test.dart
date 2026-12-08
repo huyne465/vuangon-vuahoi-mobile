@@ -37,6 +37,16 @@ void main() {
     debugDefaultTargetPlatformOverride = null; // before the framework's end-of-test invariant check
   });
 
+  // Regression: item color is the item's background, so it must differ from
+  // the icon/label color or the tab reads as a blank block.
+  testWidgets('tab icons and labels stand out from their background', (tester) async {
+    await tester.pumpWidget(const VnvhApp());
+    await tester.pumpAndSettle();
+    final bar = tester.widget<FloatingModernNavBar>(navBar);
+    expect(bar.selectedLabelColor, isNot(bar.selectedItemColor));
+    expect(bar.unselectedLabelColor, isNot(bar.unselectedItemColor));
+  });
+
   testWidgets('320x568 at text scale 2.0 does not overflow', (tester) async {
     tester.view.physicalSize = const Size(640, 1136);
     tester.view.devicePixelRatio = 2.0;

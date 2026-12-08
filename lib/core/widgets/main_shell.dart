@@ -55,9 +55,11 @@ class MainShell extends StatelessWidget {
         ],
         currentIndex: current < shown.length ? current : 0,
         onTap: (i) => shell.goBranch(i, initialLocation: i == current),
+        // Item colors are the item *background*; label colors tint icon + label.
+        // Selected = solid price-tag block (no tinted chip), others transparent.
         selectedItemColor: AppColors.primaryStrong,
-        selectedLabelColor: AppColors.primaryStrong,
-        unselectedItemColor: AppColors.muted,
+        selectedLabelColor: Colors.white,
+        unselectedItemColor: Colors.transparent,
         unselectedLabelColor: AppColors.muted,
         // Glass keeps the package's frosted defaults; Modern is a white pill with a hairline border.
         backgroundColor: glass ? null : Colors.white,
